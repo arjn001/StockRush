@@ -1,29 +1,29 @@
-# README #
 
-This README would normally document whatever steps are necessary to get your application up and running.
+# Project Name: StockRush
+> Real Time trading simulator and portfolio platform with real market data, virtual money, real competition.
 
-### What is this repository for? ###
+## Description 
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+**Who are We?**
+We are a team of 5 Computer Science students at Texas State University, building StockRush for our Software Engineering Course
+- Arjun Gyawali
+- Sampada Niroula
+- Nikola Markovic
+- Aleena Tomy
+- Angelica Gonzalez
 
-### How do I get set up? ###
+**What are We Creating?**
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
 
-### Contribution guidelines ###
+**Who are We Doing it For? (The Audience?)**
 
-* Writing tests
-* Code review
-* Other guidelines
 
-### Who do I talk to? ###
+**Why are We Building This?**
 
-* Repo owner or admin
-* Other community or team contact
+
+## General Info
+
+## Technologies
+
+## Features
+
