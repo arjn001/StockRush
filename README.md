@@ -23,7 +23,7 @@ StockRush is designed for college students, aspiring investors, and anyone curio
 Financial literacy is one of the most important yet underserved skills for young adults. Most people are intimidated by the stock market because of the fear of losing real money and the complexity of existing platforms. StockRush removes those barriers by providing a risk-free, visually engaging, and gamified environment where users can build real intuition about trading and portfolio management.
 
 ## General Info
-![StockRush Logo](./img/stockrisj-logo.png)
+![StockRush Logo](./img/stockrush_logo.png)
 
 
 ## Technologies
