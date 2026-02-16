@@ -46,24 +46,44 @@ Financial literacy is one of the most important yet underserved skills for young
 
 ## Features
 
-These are the initial features planned for our first sprint:
+The following user stories describe the features planned across Sprint 1, 2, and 3:
 
-### 1. User Registration & Authentication
+### 1. User Registration & Login (Sprint 1)
 
-Allows users to create an account and log in securely. Each new user receives a virtual wallet with a $10,000 starting balance. The system uses JWT tokens for session management and bcrypt for password hashing. All users must authenticate before accessing the platform.
+As a new user, I would like to register an account and log in securely so that I can receive virtual currency and start trading.
 
-### 2. Application Shell & Navigation
+### 2. Market Browsing & Price Display (Sprint 1)
 
-The core layout and navigation structure of the platform including the top navigation bar, sidebar, and client-side routing between all major pages (Dashboard, Markets, Portfolio, Leaderboard). This establishes the dark-themed, trading-platform-inspired visual identity of StockRush with responsive design.
+As a trader, I would like to browse real-time stock and cryptocurrency prices with interactive charts so that I can discover trading opportunities and make informed decisions.
 
-### 3. Database Schema & API Foundation
+### 3. Trading — Buy/Sell (Sprint 2)
 
-The relational database architecture and foundational REST API that all other features build upon. Includes PostgreSQL tables for users, wallets, trades, and portfolios, along with the Express.js server setup with input validation, error handling, and Swagger API documentation.
+As a trader, I would like to buy and sell stocks and cryptocurrencies with my virtual currency so that I can build a portfolio and test my trading strategies.
 
-### 4. Development Environment & DevOps Setup (Tentative)
+### 4. Trade History (Sprint 2)
 
-A fully containerized development environment using Docker Compose that any team member can start with a single command. Includes containers for the React frontend, Express API, PostgreSQL database, and Redis cache. Also includes a Bitbucket Pipelines CI/CD configuration and a Git branching strategy managed through GitKraken.
+As a trader, I would like to view my complete trade history so that I can review past decisions and track my performance over time.
 
-### 5. Market Data Integration & Display
+### 5. Portfolio Dashboard (Sprint 2)
 
-Connects StockRush to real financial data by integrating the CoinGecko API for cryptocurrency prices and the Alpha Vantage API for stock prices. Displays live market data as browsable cards with prices, percentage changes, and interactive charts powered by TradingView's Lightweight Charts library. Includes a Redis caching layer to handle free-tier API rate limits.
+As a trader, I would like to view a dashboard showing all my current holdings and total portfolio value so that I can monitor my investments at a glance.
+
+### 6. Portfolio Performance Charts (Sprint 2)
+
+As a trader, I would like to see interactive charts showing my portfolio value over time so that I can visualize my trading performance and identify trends.
+
+### 7. Leaderboards (Sprint 3)
+
+As a competitive trader, I would like to view leaderboards ranking users by portfolio performance so that I can compare my results and stay motivated to improve my trading strategy.
+
+### 8. User Profiles (Sprint 3)
+
+As a user, I would like to view and manage my profile so that I can personalize my account and track my trading identity.
+
+### 9. Watchlists & Alerts (Sprint 3)
+
+As a trader, I would like to add and manage a watchlist of stocks and cryptocurrencies so that I can monitor assets I'm interested in without trading them.
+
+### 10. App Shell & Navigation (Sprint 1)
+
+As a user, I would like a consistent app layout with navigation so that I can easily move between features.
