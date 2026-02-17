@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockRush — System Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1d27;
+    --border: rgba(255,255,255,0.06);
+    --text: #e8e8f0;
+    --dim: #7a7a8e;
+    --green: #00D26A;
+    --blue: #3B82F6;
+    --purple: #7C5CFC;
+    --red: #FF4D4D;
+    --gold: #FFB800;
+    --cyan: #00CEC9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    padding: 2rem;
+    min-height: 100vh;
+  }
+
+  h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 span { color: var(--green); }
+
+  .subtitle {
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.9rem;
+    margin-bottom: 3rem;
+  }
+
+  /* Architecture Diagram */
+  .arch {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    position: relative;
+  }
+
+  .layer {
+    position: relative;
+  }
+
+  .layer-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.75rem;
+    padding-left: 4px;
+  }
+
+  .layer-content {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .node:hover {
+    border-color: rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .node::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .node.frontend::before { background: var(--green); }
+  .node.backend::before { background: var(--blue); }
+  .node.data::before { background: var(--purple); }
+  .node.external::before { background: var(--gold); }
+  .node.devops::before { background: var(--cyan); }
+  .node.auth::before { background: var(--red); }
+
+  .node-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .node-name {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .node-tech {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .node-desc {
+    font-size: 0.78rem;
+    color: var(--dim);
+    line-height: 1.5;
+  }
+
+  .node-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-top: 0.5rem;
+  }
+
+  .tag-green { background: rgba(0,210,106,0.15); color: var(--green); }
+  .tag-blue { background: rgba(59,130,246,0.15); color: var(--blue); }
+  .tag-purple { background: rgba(124,92,252,0.15); color: var(--purple); }
+  .tag-gold { background: rgba(255,184,0,0.15); color: var(--gold); }
+  .tag-cyan { background: rgba(0,206,201,0.15); color: var(--cyan); }
+  .tag-red { background: rgba(255,77,77,0.15); color: var(--red); }
+
+  /* Connection arrows */
+  .connector {
+    display: flex;
+    justify-content: center;
+    padding: 0.25rem 0;
+  }
+
+  .arrow-group {
+    display: flex;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .arrow-line {
+    width: 2px;
+    height: 20px;
+    background: rgba(255,255,255,0.1);
+  }
+
+  .arrow-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--dim);
+    padding: 2px 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+  }
+
+  .arrow-head {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid rgba(255,255,255,0.15);
+  }
+
+  /* Data Flow Section */
+  .flow-section {
+    margin-top: 3rem;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .flow-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .flow-title span { color: var(--blue); }
+
+  .flow-container {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+  }
+
+  .flow-step {
+    flex: 1;
+    min-width: 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .flow-step:first-child { border-radius: 14px 0 0 14px; }
+  .flow-step:last-child { border-radius: 0 14px 14px 0; }
+
+  .flow-step:not(:last-child)::after {
+    content: '→';
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: var(--green);
+    z-index: 2;
+    background: var(--bg);
+    padding: 0 2px;
+  }
+
+  .flow-num {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    opacity: 0.15;
+    margin-bottom: 0.25rem;
+  }
+
+  .flow-label {
+    font-weight: 600;
+    font-size: 0.82rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .flow-detail {
+    font-size: 0.7rem;
+    color: var(--dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Why Section */
+  .why-section {
+    margin-top: 3rem;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1rem;
+  }
+
+  .why-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+  }
+
+  .why-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .why-card-icon {
+    font-size: 1.3rem;
+  }
+
+  .why-card-name {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .why-card-tech {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--dim);
+  }
+
+  .why-card-reason {
+    font-size: 0.8rem;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+
+  .why-card-reason strong {
+    color: var(--text);
+  }
+
+  @media (max-width: 768px) {
+    .layer-content { flex-direction: column; }
+    .arrow-group { gap: 1rem; }
+    .flow-container { flex-direction: column; }
+    .flow-step:first-child { border-radius: 14px 14px 0 0; }
+    .flow-step:last-child { border-radius: 0 0 14px 14px; }
+    .flow-step:not(:last-child)::after { content: '↓'; right: 50%; bottom: -8px; top: auto; transform: translateX(50%); }
+  }
+</style>
+</head>
+<body>
+
+<h1><span>StockRush</span> System Architecture</h1>
+<p class="subtitle">Full-stack trading simulator — how every piece connects</p>
+
+<!-- ARCHITECTURE DIAGRAM -->
+<div class="arch">
+
+  <!-- CLIENT LAYER -->
+  <div class="layer">
+    <div class="layer-label">Client Layer</div>
+    <div class="layer-content">
+      <div class="node frontend">
+        <div class="node-icon">⚛️</div>
+        <div class="node-name">React Frontend</div>
+        <div class="node-tech">React 18 + Vite + Tailwind CSS</div>
+        <div class="node-desc">Single-page application. Handles all UI rendering, routing, form validation, and state management. Communicates with backend via REST API and WebSocket.</div>
+        <div class="node-tag tag-green">SPA</div>
+      </div>
+      <div class="node frontend">
+        <div class="node-icon">📊</div>
+        <div class="node-name">TradingView Charts</div>
+        <div class="node-tech">Lightweight Charts Library</div>
+        <div class="node-desc">Renders interactive candlestick and line charts for market prices and portfolio performance. Receives data from React components as props.</div>
+        <div class="node-tag tag-green">Visualization</div>
+      </div>
+      <div class="node frontend">
+        <div class="node-icon">🔌</div>
+        <div class="node-name">Socket.io Client</div>
+        <div class="node-tech">WebSocket Connection</div>
+        <div class="node-desc">Maintains persistent connection to server for receiving real-time price updates and notifications without polling.</div>
+        <div class="node-tag tag-green">Real-Time</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector">
+    <div class="arrow-group">
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">REST API (JSON)</div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">WebSocket</div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">JWT Auth Header</div>
+        <div class="arrow-head"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVER LAYER -->
+  <div class="layer">
+    <div class="layer-label">Server Layer</div>
+    <div class="layer-content">
+      <div class="node backend">
+        <div class="node-icon">🖥️</div>
+        <div class="node-name">Express API Server</div>
+        <div class="node-tech">Node.js + Express</div>
+        <div class="node-desc">RESTful API handling all business logic: authentication, trading engine, portfolio calculations, leaderboard rankings. Organized by route modules.</div>
+        <div class="node-tag tag-blue">REST API</div>
+      </div>
+      <div class="node auth">
+        <div class="node-icon">🔐</div>
+        <div class="node-name">Auth Middleware</div>
+        <div class="node-tech">JWT + bcrypt</div>
+        <div class="node-desc">Verifies JWT tokens on protected routes. Hashes passwords on registration. Rejects unauthorized requests before they reach route handlers.</div>
+        <div class="node-tag tag-red">Security</div>
+      </div>
+      <div class="node backend">
+        <div class="node-icon">⚡</div>
+        <div class="node-name">WebSocket Server</div>
+        <div class="node-tech">Socket.io</div>
+        <div class="node-desc">Broadcasts live price updates to all connected clients. Sends personalized notifications for watchlist alerts and trade confirmations.</div>
+        <div class="node-tag tag-blue">Real-Time</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector">
+    <div class="arrow-group">
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">SQL Queries</div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">Cache Read/Write</div>
+        <div class="arrow-head"></div>
+      </div>
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">HTTP Requests</div>
+        <div class="arrow-head"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA LAYER -->
+  <div class="layer">
+    <div class="layer-label">Data Layer</div>
+    <div class="layer-content">
+      <div class="node data">
+        <div class="node-icon">🐘</div>
+        <div class="node-name">PostgreSQL Database</div>
+        <div class="node-tech">Relational Database</div>
+        <div class="node-desc">Stores users, trades, portfolios, watchlists, prediction markets, and leaderboard data. Enforces data integrity with foreign keys and constraints.</div>
+        <div class="node-tag tag-purple">Persistent Storage</div>
+      </div>
+      <div class="node data">
+        <div class="node-icon">⚡</div>
+        <div class="node-name">Redis Cache</div>
+        <div class="node-tech">In-Memory Store</div>
+        <div class="node-desc">Caches API responses from CoinGecko (60s TTL) and Alpha Vantage (5min TTL). Prevents hitting free-tier rate limits. Also stores session data.</div>
+        <div class="node-tag tag-purple">Cache Layer</div>
+      </div>
+      <div class="node external">
+        <div class="node-icon">🌐</div>
+        <div class="node-name">External APIs</div>
+        <div class="node-tech">CoinGecko + Alpha Vantage</div>
+        <div class="node-desc">Real-time crypto prices (CoinGecko, free, no key). Stock prices (Alpha Vantage, free key). Data normalized through adapter pattern into common format.</div>
+        <div class="node-tag tag-gold">Market Data</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONNECTOR -->
+  <div class="connector">
+    <div class="arrow-group">
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">Docker Network</div>
+        <div class="arrow-head"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVOPS LAYER -->
+  <div class="layer">
+    <div class="layer-label">DevOps Layer</div>
+    <div class="layer-content">
+      <div class="node devops">
+        <div class="node-icon">🐳</div>
+        <div class="node-name">Docker Compose</div>
+        <div class="node-tech">Containerization</div>
+        <div class="node-desc">4 containers: React app, Express API, PostgreSQL, Redis. One command to start everything. Consistent environment across all team members.</div>
+        <div class="node-tag tag-cyan">Infrastructure</div>
+      </div>
+      <div class="node devops">
+        <div class="node-icon">🔄</div>
+        <div class="node-name">Bitbucket Pipelines</div>
+        <div class="node-tech">CI/CD</div>
+        <div class="node-desc">Runs lint, unit tests, and build on every pull request. Prevents broken code from merging. Automated quality checks.</div>
+        <div class="node-tag tag-cyan">Automation</div>
+      </div>
+      <div class="node devops">
+        <div class="node-icon">🌿</div>
+        <div class="node-name">GitKraken + Bitbucket</div>
+        <div class="node-tech">Version Control</div>
+        <div class="node-desc">Feature branch workflow. Visual branch management in GitKraken. Code reviews via Bitbucket pull requests. Protected main branch.</div>
+        <div class="node-tag tag-cyan">Source Control</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- DATA FLOW -->
+<div class="flow-section">
+  <div class="flow-title">How A <span>Trade</span> Flows Through The System</div>
+  <div class="flow-container">
+    <div class="flow-step">
+      <div class="flow-num">01</div>
+      <div class="flow-label">User Clicks Buy</div>
+      <div class="flow-detail">React frontend</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">02</div>
+      <div class="flow-label">API Request + JWT</div>
+      <div class="flow-detail">POST /api/v1/trades</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">03</div>
+      <div class="flow-label">Auth Middleware</div>
+      <div class="flow-detail">Verify JWT token</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">04</div>
+      <div class="flow-label">Fetch Price</div>
+      <div class="flow-detail">Redis → CoinGecko</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">05</div>
+      <div class="flow-label">Execute Trade</div>
+      <div class="flow-detail">PostgreSQL transaction</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">06</div>
+      <div class="flow-label">Update Portfolio</div>
+      <div class="flow-detail">Balance + holdings</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">07</div>
+      <div class="flow-label">Response + Live Update</div>
+      <div class="flow-detail">REST + WebSocket</div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY EACH TECH -->
+<div class="why-section">
+  <div class="flow-title">Why We Chose Each <span>Technology</span></div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">⚛️</div>
+        <div><div class="why-card-name">React 18</div><div class="why-card-tech">Frontend Library</div></div>
+      </div>
+      <div class="why-card-reason"><strong>Component-based</strong> so 5 teammates can build different pages simultaneously without conflicts. Most popular frontend library = most learning resources and job relevance.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">⚡</div>
+        <div><div class="why-card-name">Vite</div><div class="why-card-tech">Build Tool</div></div>
+      </div>
+      <div class="why-card-reason"><strong>Instant hot reload</strong> during development. Modern replacement for Create React App. Faster builds, better developer experience.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">🎨</div>
+        <div><div class="why-card-name">Tailwind CSS</div><div class="why-card-tech">Styling</div></div>
+      </div>
+      <div class="why-card-reason"><strong>Utility classes</strong> mean no separate CSS files to manage. Consistent dark theme across the app. Rapid UI development without context-switching.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">📊</div>
+        <div><div class="why-card-name">Lightweight Charts</div><div class="why-card-tech">TradingView</div></div>
+      </div>
+      <div class="why-card-reason"><strong>Professional financial charts</strong> out of the box. Same library TradingView uses. Candlesticks, line charts, timeframe toggles — we don't build from scratch.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">🖥️</div>
+        <div><div class="why-card-name">Node.js + Express</div><div class="why-card-tech">Backend</div></div>
+      </div>
+      <div class="why-card-reason"><strong>JavaScript everywhere</strong> — one language for frontend and backend. Express is minimal and flexible. Industry standard for REST APIs.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">🐘</div>
+        <div><div class="why-card-name">PostgreSQL</div><div class="why-card-tech">Database</div></div>
+      </div>
+      <div class="why-card-reason"><strong>Relational data integrity</strong> for financial operations. Foreign keys prevent orphaned trades. ACID transactions ensure balance updates are atomic.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">🔴</div>
+        <div><div class="why-card-name">Redis</div><div class="why-card-tech">Cache</div></div>
+      </div>
+      <div class="why-card-reason"><strong>Solves API rate limits.</strong> Free APIs cap requests. Redis caches responses in memory (60s for crypto, 5min for stocks) so we serve 100+ users from one API call.</div>
+    </div>
+    <div class="why-card">
+      <div class="why-card-header">
+        <div class="why-card-icon">🔐</div>
+        <div><div class="why-card-name">JWT + bcrypt</div><div class="why-card-tech">Auth</div></div>
+      </div>
+      <div class="why-card-reason"><strong>Stateless authentication.</strong> JWT means no server-side sessions. bcrypt makes passwords unreadable even if database is compromised. Industry best practice.</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
