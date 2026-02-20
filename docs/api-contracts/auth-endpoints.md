@@ -48,3 +48,40 @@ Creates a new user account with a $10,000 virtual wallet.
 | 409 | Email already exists | `{"error": "An account with this email already exists"}` |
 | 409 | Username already exists | `{"error": "This username is already taken"}` |
 | 500 | Server error | `{"error": "Internal server error"}` |
+
+
+
+---
+
+## POST /api/v1/auth/login
+
+Authenticates a user and returns a JWT token.
+
+**Request Body:**
+```json
+{
+    "email": "arjun@example.com",
+    "password": "SecurePass123!"
+}
+```
+
+**Validation Rules:**
+- `email`: Required, valid email format
+- `password`: Required
+
+**Success Response (200 OK):**
+```json
+{
+    "message": "Login successful",
+    "user": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "arjun_trader",
+        "email": "arjun@example.com",
+        "balance": 10000.00,
+        "xp": 0,
+        "level": 1,
+        "created_at": "2026-02-16T10:30:00Z"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
