@@ -131,3 +131,27 @@ Authorization: Bearer <JWT_TOKEN>
 
 ---
 
+## JWT Token Configuration
+
+- **Algorithm:** HS256
+- **Expiration:** 24 hours
+- **Secret:** Stored in environment variable `JWT_SECRET`
+- **Payload:** `{ id, email, iat, exp }`
+
+---
+
+## Auth Middleware
+
+Runs on all protected routes.
+
+**Flow:**
+1. Extract token from `Authorization: Bearer <token>` header
+2. If no token → return 401
+3. Verify token using `JWT_SECRET`
+4. If invalid/expired → return 401
+5. Attach `req.user = { id, email }` to request
+6. Call `next()`
+
+**Protected Routes:** All `/api/v1/trades/*`, `/api/v1/portfolio/*`, `/api/v1/leaderboard/*`, `/api/v1/watchlist/*`, `GET /api/v1/auth/me`
+
+**Public Routes:** `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/markets/*`
