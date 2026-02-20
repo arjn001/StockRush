@@ -38,3 +38,13 @@ Creates a new user account with a $10,000 virtual wallet.
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 ```
+**Error Responses:**
+
+| Status | Condition | Response |
+|--------|-----------|----------|
+| 400 | Missing required fields | `{"error": "Username, email, and password are required"}` |
+| 400 | Password too weak | `{"error": "Password must be at least 8 characters with uppercase, lowercase, and a number"}` |
+| 400 | Invalid email format | `{"error": "Please provide a valid email address"}` |
+| 409 | Email already exists | `{"error": "An account with this email already exists"}` |
+| 409 | Username already exists | `{"error": "This username is already taken"}` |
+| 500 | Server error | `{"error": "Internal server error"}` |
