@@ -85,3 +85,49 @@ Authenticates a user and returns a JWT token.
     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 ```
+**Error Responses:**
+
+| Status | Condition | Response |
+|--------|-----------|----------|
+| 400 | Missing fields | `{"error": "Email and password are required"}` |
+| 401 | Wrong credentials | `{"error": "Invalid email or password"}` |
+| 500 | Server error | `{"error": "Internal server error"}` |
+
+**Security Note:** Error message does not reveal whether the email or password was incorrect to prevent account enumeration.
+
+---
+
+## GET /api/v1/auth/me
+
+Returns the currently authenticated user's profile.
+
+**Headers:**
+```
+Authorization: Bearer <JWT_TOKEN>
+```
+
+**Success Response (200 OK):**
+```json
+{
+    "user": {
+        "id": "550e8400-e29b-41d4-a716-446655440000",
+        "username": "arjun_trader",
+        "email": "arjun@example.com",
+        "balance": 10000.00,
+        "xp": 0,
+        "level": 1,
+        "created_at": "2026-02-16T10:30:00Z"
+    }
+}
+```
+
+**Error Responses:**
+
+| Status | Condition | Response |
+|--------|-----------|----------|
+| 401 | No token provided | `{"error": "Access denied. No token provided."}` |
+| 401 | Invalid/expired token | `{"error": "Invalid or expired token"}` |
+| 404 | User not found | `{"error": "User not found"}` |
+
+---
+
