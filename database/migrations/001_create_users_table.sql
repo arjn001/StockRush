@@ -55,3 +55,26 @@ CREATE TABLE IF NOT EXISTS portfolios (
 );
 
 CREATE INDEX idx_portfolios_user_id ON portfolios(user_id);
+
+-- Watchlists table
+CREATE TABLE IF NOT EXISTS watchlists (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    symbol VARCHAR(20) NOT NULL,
+    market_type market_type NOT NULL,
+    alert_price DECIMAL(18, 8),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(user_id, symbol)
+);
+
+-- Portfolio snapshots for historical charts
+CREATE TABLE IF NOT EXISTS portfolio_snapshots (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    total_value DECIMAL(12, 2) NOT NULL,
+    snapshot_date DATE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(user_id, snapshot_date)
+);
+
+CREATE INDEX idx_snapshots_user_date ON portfolio_snapshots(user_id, snapshot_date);
