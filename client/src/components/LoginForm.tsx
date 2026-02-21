@@ -5,51 +5,61 @@ function LoginForm() {
 
   return (
     <div>
-      <div className="flex">
+      <div className="flex mb-6">
         <button
           type="button"
           onClick={() => setMode('login')}
-          className={mode === 'login' ? 'active' : ''}
+          className={`flex-1 py-2 text-sm font-medium rounded-l-lg border border-gray-600 ${
+            mode === 'login' ? 'bg-green-600 text-white border-green-600' : 'bg-gray-700 text-gray-300'
+          }`}
         >
           Log In
-        </button>+
+        </button>
         <button
           type="button"
           onClick={() => setMode('signup')}
-          className={mode === 'signup' ? 'active' : ''}
+          className={`flex-1 py-2 text-sm font-medium rounded-r-lg border border-gray-600 ${
+            mode === 'signup' ? 'bg-green-600 text-white border-green-600' : 'bg-gray-700 text-gray-300'
+          }`}
         >
           Sign Up
         </button>
       </div>
 
-      <form>
+      <form className="space-y-4">
         <div>
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email" className="block text-sm text-gray-300 mb-1">Email</label>
           <input
             id="email"
             type="email"
+            className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
           />
         </div>
 
         <div>
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password" className="block text-sm text-gray-300 mb-1">Password</label>
           <input
             id="password"
             type="password"
+            className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
           />
         </div>
 
         {mode === 'signup' && (
           <div>
-            <label htmlFor="confirmPassword">Confirm Password</label>
+            <label htmlFor="confirmPassword" className="block text-sm text-gray-300 mb-1">Confirm Password</label>
             <input
               id="confirmPassword"
               type="password"
+              className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
             />
           </div>
         )}
 
-        <button type="submit">
+        <button
+          type="submit"
+          className="w-full py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors"
+        >
           {mode === 'login' ? 'Log In' : 'Sign Up'}
         </button>
       </form>
