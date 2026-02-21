@@ -41,7 +41,40 @@ const register = async (req, res) => {
       return res.status(409).json({ error: 'This username is already taken' });
     }
 
-    // TODO: Hash password, create user, generate token
+// Hash password
+const saltRounds = 10;
+const passwordHash = await bcrypt.hash(password, saltRounds);
+
+// Create user with $10,000 default balance
+const result = await db.query(
+  `INSERT INTO users (username, email, password_hash)
+   VALUES ($1, $2, $3)
+   RETURNING id, username, email, balance, xp, level, created_at`,
+  [username, email, passwordHash]
+);
+
+const user = result.rows[0];
+
+// Generate JWT token
+const token = jwt.sign(
+  { id: user.id, email: user.email },
+  process.env.JWT_SECRET,
+  { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
+);
+
+res.status(201).json({
+  message: 'Registration successful',
+  user: {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    balance: parseFloat(user.balance),
+    xp: user.xp,
+    level: user.level,
+    created_at: user.created_at,
+  },
+  token,
+});
 
   } catch (error) {
     console.error('Registration error:', error);
