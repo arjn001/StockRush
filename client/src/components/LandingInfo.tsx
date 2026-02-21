@@ -9,9 +9,20 @@
 // Challenge friends and earn rewards
 // Make your own dashboard!
 
-// 3.
 
 function LandingInfo() {
-    return ()
+    return (
+        <div>
+            <div>
+                <h2>Welcome to StockRush</h2>
+            </div>
+
+            <ul>
+                <li>Learn how to invest</li>
+                <li>Challenge friends and earn rewards</li>
+                <li>Make your own dashboard!</li>
+            </ul>
+        </div>
+    )
 }
 export default LandingInfo
