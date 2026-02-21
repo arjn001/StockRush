@@ -22,6 +22,21 @@ StockRush is designed for college students, aspiring investors, and anyone curio
 **Why are We Building This?**
 Financial literacy is one of the most important yet underserved skills for young adults. Most people are intimidated by the stock market because of the fear of losing real money and the complexity of existing platforms. StockRush removes those barriers by providing a risk-free, visually engaging, and gamified environment where users can build real intuition about trading and portfolio management.
 
+## Project Structure
+
+```
+stockrush/
+├── client/src/            ← Frontend (React + TypeScript + Tailwind)
+│   ├── pages/             ← Page-level views (Dashboard, Login, etc.)
+│   ├── components/        ← Reusable UI components (Navbar, StockCard, etc.)
+│   ├── hooks/             ← Custom React hooks (useAuth, useFetch, etc.)
+│   ├── types/             ← TypeScript interfaces and type definitions
+│   └── assets/            ← Images, icons, and static files
+├── server/                ← Backend
+├── database/migrations/   ← SQL migration scripts
+└── docs/                  ← Architecture and documentation
+```
+
 ## General Info
 ![StockRush Logo](./img/stockrush_logo.png)
 
