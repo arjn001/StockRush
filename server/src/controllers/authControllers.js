@@ -82,6 +82,22 @@ const register = async (req, res) => {
 }
 };
 
+/**
+ * Login endpoint - Authenticates user and returns JWT token
+ * 
+ * Steps:
+ * 1. Validate email and password are provided
+ * 2. Check email format with regex
+ * 3. Query database for user with matching email
+ * 4. Use bcrypt.compare() to verify password against stored hash
+ * 5. Generate JWT token with user id and email
+ * 6. Return token and user data (excluding password_hash)
+ * 
+ * Security notes:
+ * - Never return different errors for "email not found" vs "wrong password"
+ * - This prevents attackers from discovering which emails have accounts
+ * - Password hash is never sent in the response
+ */
 
 const login = async (req, res) => {
   try {
