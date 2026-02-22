@@ -120,9 +120,29 @@ const isPasswordValid = await bcrypt.compare(password, user.password_hash);
 if (!isPasswordValid) {
 return res.status(401).json({ error: 'Invalid email or password' });
 }
-// TODO: Generate JWT token
 
-res.status(200).json({ message: 'User found', userId: user.id });
+//Generate JWT token
+
+const token = jwt.sign(
+  { id: user.id, email: user.email },
+  process.env.JWT_SECRET,
+  { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
+);
+
+// Return success response matching API contract
+res.status(200).json({
+  message: 'Login successful',
+  user: {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    balance: parseFloat(user.balance),
+    xp: user.xp,
+    level: user.level,
+    created_at: user.created_at,
+  },
+  token,
+});
 
 } catch (error) {
 console.error('Login error:', error);
