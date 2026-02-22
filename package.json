@@ -1,0 +1,15 @@
+{
+  "name": "stockrush",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Real-time trading simulator and portfolio platform",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev --workspace=client",
+    "build:client": "npm run build --workspace=client",
+    "preview:client": "npm run preview --workspace=client"
+  }
+}
