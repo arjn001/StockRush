@@ -99,15 +99,44 @@ const login = async (req, res) => {
     }
 
     // TODO: Find user in database
-    // TODO: Compare password
-    // TODO: Generate token
+
+    const login = async (req, res) => {
+      try {
+        const { email, password } = req.body;
     
-    res.status(200).json({ message: 'Login endpoint working' });
-
-  } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-};
-
+        // Validate required fields
+        if (!email || !password) {
+          return res.status(400).json({ error: 'Email and password are required' });
+        }
+    
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          return res.status(400).json({ error: 'Please provide a valid email address' });
+        }
+    
+        // Find user by email
+        const result = await db.query(
+          'SELECT * FROM users WHERE email = $1',
+          [email]
+        );
+    
+        // If user doesn't exist, return error (don't reveal which field is wrong)
+        if (result.rows.length === 0) {
+          return res.status(401).json({ error: 'Invalid email or password' });
+        }
+    
+        const user = result.rows[0];
+    
+        // TODO: Compare password with hash
+        // TODO: Generate JWT token
+        
+        res.status(200).json({ message: 'User found', userId: user.id });
+    
+      } catch (error) {
+        console.error('Login error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+      }
+    };
+    
 module.exports = { register, login };
