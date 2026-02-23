@@ -1,4 +1,10 @@
 import { useState } from 'react'
+import {
+  validateEmail,
+  validatePassword,
+  validateUsername,
+  validateConfirmPassword,
+} from '../utils/validators'
 
 function LoginForm() {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -15,12 +21,44 @@ function LoginForm() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
+  // Switches between form modes and clears all feedback
+  function switchMode(next: 'login' | 'signup') {
+    setMode(next)
+    setFieldErrors({})
+    setServerError(null)
+    setSuccessMsg(null)
+  }
+
+  // Run client-side validation; returns true if the form is valid
+  function validate(): boolean {
+    const errors: Record<string, string> = {}
+
+    if (mode === 'signup') {
+      const uErr = validateUsername(username)
+      if (uErr) errors.username = uErr
+    }
+
+    const eErr = validateEmail(email)
+    if (eErr) errors.email = eErr
+
+    const pErr = validatePassword(password)
+    if (pErr) errors.password = pErr
+
+    if (mode === 'signup') {
+      const cErr = validateConfirmPassword(password, confirmPassword)
+      if (cErr) errors.confirmPassword = cErr
+    }
+
+    setFieldErrors(errors)
+    return Object.keys(errors).length === 0
+  }
+
   return (
     <div>
       <div className="flex mb-6">
         <button
           type="button"
-          onClick={() => setMode('login')}
+          onClick={() => switchMode('login')}
           className={`flex-1 py-2 text-sm font-medium rounded-l-lg border border-gray-600 ${
             mode === 'login' ? 'bg-green-600 text-white border-green-600' : 'bg-gray-700 text-gray-300'
           }`}
@@ -29,7 +67,7 @@ function LoginForm() {
         </button>
         <button
           type="button"
-          onClick={() => setMode('signup')}
+          onClick={() => switchMode('signup')}
           className={`flex-1 py-2 text-sm font-medium rounded-r-lg border border-gray-600 ${
             mode === 'signup' ? 'bg-green-600 text-white border-green-600' : 'bg-gray-700 text-gray-300'
           }`}
