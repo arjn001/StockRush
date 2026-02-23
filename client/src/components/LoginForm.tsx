@@ -81,13 +81,13 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
   }
 
   function title() {
-   return (mode === 'login' ? 'get back to it!' : 'start learning and investing!')
+   return (mode === 'login' ? 'Get back to it!' : 'Start learning and investing!')
   }
 
   return (
     <div>
       <div className="flex items-start gap-3"> 
-        <h1 className="text-2xl font-bold text-honeydew">{title()}</h1> 
+        <h1 className="text-2xl font-bold text-peach">{title()}</h1> 
       </div>
       <div className="flex mb-6">
         <button

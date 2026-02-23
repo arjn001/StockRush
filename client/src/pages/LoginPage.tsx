@@ -1,5 +1,5 @@
-import LandingInfo from '../components/LandingInfo'
 import LoginForm from '../components/LoginForm'
+import LandingInfo from '../components/LandingInfo'
 import MarketPreview from '../components/MarketPreview'
 
 /**
