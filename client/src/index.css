@@ -24,4 +24,5 @@
 
 body {
   @apply bg-grape-dark text-honeydew antialiased;
+  font-family: 'Inter', system-ui, sans-serif;
 }
