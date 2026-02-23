@@ -1,31 +1,29 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import AppLayout from './components/AppLayout'
-import ProtectedRoute from './components/ProtectedRoute'
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
-import MarketsPage from './pages/MarketsPage'
-import PortfolioPage from './pages/PortfolioPage'
-import WatchlistPage from './pages/WatchlistPage'
-import DashboardPage from './pages/DashboardPage'
+import { RouterProvider } from 'react-router-dom';
+import router from './router';
 
 function App() {
   return (
- <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-
-        <Route element={<ProtectedRoute />}>
-          <Route element={<AppLayout />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/markets" element={<MarketsPage />} />
-            <Route path="/portfolio" element={<PortfolioPage />} />
-            <Route path="/watchlist" element={<WatchlistPage />} />
-          </Route>
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  )
+    <div className="min-h-screen bg-gray-950 text-gray-100">
+      <RouterProvider router={router} />
+    </div>
+  );
 }
 
-export default App
+export default App;
+
+// function App() {
+//   return (
+//     <div className="min-h-screen bg-gray-950 text-gray-100 flex items-center justify-center">
+//       <div className="text-center">
+//         <h1 className="text-4xl font-bold mb-2">
+//           Stock<span className="text-green-500">Rush</span>
+//         </h1>
+//         <p className="text-gray-400">
+//           Real-time trading simulator
+//         </p>
+//       </div>
+//     </div>
+//   )
+// }
+
+// export default App
