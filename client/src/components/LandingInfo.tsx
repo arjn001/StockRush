@@ -25,6 +25,7 @@ function LandingInfo() {
       {/* ── Feature highlights ───────────────────────── */}
       <ul className="space-y-4">
         <li className="flex items-start gap-3">
+          <span className="flex-shrink-0 w-9 h-9 rounded-full bg-celadon/20 flex items-center justify-center text-celadon text-lg">💰</span>
           <div>
             <h3 className="font-semibold text-peach">$10,000 Fake Cash</h3>
             <p className="text-sm text-honeydew/70">
@@ -35,6 +36,7 @@ function LandingInfo() {
         </li>
 
         <li className="flex items-start gap-3">
+          <span className="flex-shrink-0 w-9 h-9 rounded-full bg-peony/20 flex items-center justify-center text-peony text-lg">🏆</span>
           <div>
             <h3 className="font-semibold text-peach">Competitive Leagues</h3>
             <p className="text-sm text-honeydew/70">
@@ -45,6 +47,7 @@ function LandingInfo() {
         </li>
 
         <li className="flex items-start gap-3">
+          <span className="flex-shrink-0 w-9 h-9 rounded-full bg-peach/20 flex items-center justify-center text-peach text-lg">📊</span>
           <div>
             <h3 className="font-semibold text-peach">DIY Dashboards</h3>
             <p className="text-sm text-honeydew/70">
