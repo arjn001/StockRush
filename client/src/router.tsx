@@ -1,0 +1,30 @@
+import { createBrowserRouter } from 'react-router-dom';
+
+import DashboardPage from './pages/DashboardPage';
+import MarketsPage from './pages/MarketsPage';
+import PortfolioPage from './pages/PortfolioPage';
+import WatchlistPage from './pages/WatchlistPage';
+import LeaderboardPage from './pages/LeaderboardPage';
+import ProfilePage from './pages/ProfilePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import NotFoundPage from './pages/NotFoundPage';
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: 'markets', element: <MarketsPage /> },
+      { path: 'portfolio', element: <PortfolioPage /> },
+      { path: 'watchlist', element: <WatchlistPage /> },
+      { path: 'leaderboard', element: <LeaderboardPage /> },
+      { path: 'profile', element: <ProfilePage /> },
+    ],
+  },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '*', element: <NotFoundPage /> },
+]);
+
+export default router;
