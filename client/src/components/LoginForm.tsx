@@ -9,6 +9,12 @@ function LoginForm() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
 
+  // ── feedback state ────────────────────────────────────
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [successMsg, setSuccessMsg] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+
   return (
     <div>
       <div className="flex mb-6">
@@ -32,6 +38,14 @@ function LoginForm() {
         </button>
       </div>
 
+      {/* ── server / success banners ─────────────────── */}
+      {serverError && (
+        <p className="mb-4 text-sm text-red-400">{serverError}</p>
+      )}
+      {successMsg && (
+        <p className="mb-4 text-sm text-green-400">{successMsg}</p>
+      )}
+
       <form className="space-y-4">
         <div>
           <label htmlFor="email" className="block text-sm text-gray-300 mb-1">Email</label>
@@ -42,6 +56,7 @@ function LoginForm() {
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
           />
+          {fieldErrors.email && <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>}
         </div>
 
         <div>
@@ -53,6 +68,7 @@ function LoginForm() {
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
           />
+          {fieldErrors.password && <p className="mt-1 text-xs text-red-400">{fieldErrors.password}</p>}
         </div>
 
         {/* username (signup only) */}
@@ -66,6 +82,7 @@ function LoginForm() {
               onChange={(e) => setUsername(e.target.value)}
               className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
             />
+            {fieldErrors.username && <p className="mt-1 text-xs text-red-400">{fieldErrors.username}</p>}
           </div>
         )}
 
@@ -80,14 +97,16 @@ function LoginForm() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
             />
+            {fieldErrors.confirmPassword && <p className="mt-1 text-xs text-red-400">{fieldErrors.confirmPassword}</p>}
           </div>
         )}
 
         <button
           type="submit"
-          className="w-full py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-medium transition-colors"
+          disabled={loading}
+          className="w-full py-2 rounded-lg bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-medium transition-colors"
         >
-          {mode === 'login' ? 'Log In' : 'Sign Up'}
+          {loading ? 'Please wait…' : mode === 'login' ? 'Log In' : 'Sign Up'}
         </button>
       </form>
     </div>
