@@ -24,9 +24,125 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-describe('Authentication Endpoints', () => {
-  // Tests will go here
-  test('Placeholder test', () => {
-    expect(true).toBe(true);
+describe('POST /api/v1/auth/register', () => {
+  
+    test('Should register a new user successfully', async () => {
+      // Mock database responses
+      db.query
+        .mockResolvedValueOnce({ rows: [] }) // Email check - not found
+        .mockResolvedValueOnce({ rows: [] }) // Username check - not found
+        .mockResolvedValueOnce({ // User creation
+          rows: [{
+            id: '123e4567-e89b-12d3-a456-426614174000',
+            username: 'testuser',
+            email: 'test@example.com',
+            balance: 10000.00,
+            xp: 0,
+            level: 1,
+            created_at: new Date()
+          }]
+        });
+  
+      const response = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          username: 'testuser',
+          email: 'test@example.com',
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(201);
+      expect(response.body.message).toBe('Registration successful');
+      expect(response.body.user).toHaveProperty('id');
+      expect(response.body.user.email).toBe('test@example.com');
+      expect(response.body.user.balance).toBe(10000);
+      expect(response.body).toHaveProperty('token');
+    });
+  
+    test('Should return 400 if required fields are missing', async () => {
+      const response = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          email: 'test@example.com'
+          // Missing username and password
+        });
+  
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Username, email, and password are required');
+    });
+  
+    test('Should return 400 if username format is invalid', async () => {
+      const response = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          username: 'ab', // Too short
+          email: 'test@example.com',
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Username must be 3-50 characters, alphanumeric and underscores only');
+    });
+  
+    test('Should return 400 if email format is invalid', async () => {
+      const response = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          username: 'testuser',
+          email: 'invalid-email', // Invalid format
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Please provide a valid email address');
+    });
+  
+    test('Should return 400 if password is too weak', async () => {
+      const response = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          username: 'testuser',
+          email: 'test@example.com',
+          password: 'weak' // No uppercase, no number, too short
+        });
+  
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Password must be at least 8 characters with uppercase, lowercase, and a number');
+    });
+  
+    test('Should return 409 if email already exists', async () => {
+      // Mock email already exists
+      db.query.mockResolvedValueOnce({
+        rows: [{ id: 'existing-id' }]
+      });
+  
+      const response = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          username: 'testuser',
+          email: 'existing@example.com',
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(409);
+      expect(response.body.error).toBe('An account with this email already exists');
+    });
+  
+    test('Should return 409 if username already exists', async () => {
+      // Mock email check passes, username exists
+      db.query
+        .mockResolvedValueOnce({ rows: [] }) // Email not found
+        .mockResolvedValueOnce({ rows: [{ id: 'existing-id' }] }); // Username found
+  
+      const response = await request(app)
+        .post('/api/v1/auth/register')
+        .send({
+          username: 'existinguser',
+          email: 'test@example.com',
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(409);
+      expect(response.body.error).toBe('This username is already taken');
+    });
   });
-});
