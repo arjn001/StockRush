@@ -7,8 +7,8 @@ import {
   validateConfirmPassword,
 } from '../utils/validators'
 
-function LoginForm() {
-  const [mode, setMode] = useState<'login' | 'signup'>('login')
+function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup' }) {
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode)
 
   // ── form field state ──────────────────────────────────
   const [username, setUsername] = useState('')
