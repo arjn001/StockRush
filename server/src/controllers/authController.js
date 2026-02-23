@@ -82,4 +82,88 @@ const register = async (req, res) => {
 }
 };
 
-module.exports = { register };
+/**
+ * Login endpoint - Authenticates user and returns JWT token
+ * 
+ * Steps:
+ * 1. Validate email and password are provided
+ * 2. Check email format with regex
+ * 3. Query database for user with matching email
+ * 4. Use bcrypt.compare() to verify password against stored hash
+ * 5. Generate JWT token with user id and email
+ * 6. Return token and user data (excluding password_hash)
+ * 
+ * Security notes:
+ * - Never return different errors for "email not found" vs "wrong password"
+ * - This prevents attackers from discovering which emails have accounts
+ * - Password hash is never sent in the response
+ */
+
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Validate required fields
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ error: 'Please provide a valid email address' });
+    }
+
+ // Find user in database
+    
+ // Find user by email
+ const result = await db.query(
+  'SELECT * FROM users WHERE email = $1',
+  [email]
+);
+
+// If user doesn't exist, return error (don't reveal which field is wrong)
+if (result.rows.length === 0) {
+  return res.status(401).json({ error: 'Invalid email or password' });
+}
+
+const user = result.rows[0];
+
+
+// Compare submitted password with stored hash
+const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+
+if (!isPasswordValid) {
+return res.status(401).json({ error: 'Invalid email or password' });
+}
+
+//Generate JWT token
+
+const token = jwt.sign(
+  { id: user.id, email: user.email },
+  process.env.JWT_SECRET,
+  { expiresIn: process.env.JWT_EXPIRES_IN || '24h' }
+);
+
+// Return success response matching API contract
+res.status(200).json({
+  message: 'Login successful',
+  user: {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    balance: parseFloat(user.balance),
+    xp: user.xp,
+    level: user.level,
+    created_at: user.created_at,
+  },
+  token,
+});
+
+} catch (error) {
+console.error('Login error:', error);
+res.status(500).json({ error: 'Internal server error' });
+}
+};       
+
+module.exports = { register, login };
