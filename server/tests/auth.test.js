@@ -287,3 +287,155 @@ describe('POST /api/v1/auth/register', () => {
       expect(response1.body.error).toBe('Invalid email or password');
     });
   });
+
+  // Tests for the authentication middleware
+  
+  describe('Auth Middleware', () => {
+
+    test('Should allow access with valid JWT token', async () => {
+      // Create a valid token
+      const token = jwt.sign(
+        { id: '123e4567-e89b-12d3-a456-426614174000', email: 'test@example.com' },
+        process.env.JWT_SECRET,
+        { expiresIn: '24h' }
+      );
+  
+      // Mock a protected route to test the middleware
+      const authMiddleware = require('../src/middleware/authMiddleware');
+      
+      const req = {
+        headers: {
+          authorization: `Bearer ${token}`
+        }
+      };
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+      };
+      const next = jest.fn();
+  
+      authMiddleware(req, res, next);
+  
+      expect(next).toHaveBeenCalled();
+      expect(req.user).toBeDefined();
+      expect(req.user.email).toBe('test@example.com');
+      expect(res.status).not.toHaveBeenCalled();
+    });
+  
+    test('Should return 401 if no token is provided', async () => {
+      const authMiddleware = require('../src/middleware/authMiddleware');
+      
+      const req = {
+        headers: {}
+      };
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+      };
+      const next = jest.fn();
+  
+      authMiddleware(req, res, next);
+  
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Access denied. No token provided.' });
+      expect(next).not.toHaveBeenCalled();
+    });
+  
+    test('Should return 401 if Authorization header is malformed', async () => {
+      const authMiddleware = require('../src/middleware/authMiddleware');
+      
+      const req = {
+        headers: {
+          authorization: 'InvalidFormat'
+        }
+      };
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+      };
+      const next = jest.fn();
+  
+      authMiddleware(req, res, next);
+  
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Access denied. No token provided.' });
+      expect(next).not.toHaveBeenCalled();
+    });
+  
+    test('Should return 401 if token is invalid', async () => {
+      const authMiddleware = require('../src/middleware/authMiddleware');
+      
+      const req = {
+        headers: {
+          authorization: 'Bearer invalid.token.here'
+        }
+      };
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+      };
+      const next = jest.fn();
+  
+      authMiddleware(req, res, next);
+  
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Invalid or expired token' });
+      expect(next).not.toHaveBeenCalled();
+    });
+  
+    test('Should return 401 if token is expired', async () => {
+      // Create an expired token
+      const expiredToken = jwt.sign(
+        { id: '123', email: 'test@example.com' },
+        process.env.JWT_SECRET,
+        { expiresIn: '-1h' } // Already expired
+      );
+  
+      const authMiddleware = require('../src/middleware/authMiddleware');
+      
+      const req = {
+        headers: {
+          authorization: `Bearer ${expiredToken}`
+        }
+      };
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+      };
+      const next = jest.fn();
+  
+      authMiddleware(req, res, next);
+  
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Invalid or expired token' });
+      expect(next).not.toHaveBeenCalled();
+    });
+  
+    test('Should return 401 if token uses wrong secret', async () => {
+      // Create token with different secret
+      const wrongToken = jwt.sign(
+        { id: '123', email: 'test@example.com' },
+        'wrong-secret-key',
+        { expiresIn: '24h' }
+      );
+  
+      const authMiddleware = require('../src/middleware/authMiddleware');
+      
+      const req = {
+        headers: {
+          authorization: `Bearer ${wrongToken}`
+        }
+      };
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn()
+      };
+      const next = jest.fn();
+  
+      authMiddleware(req, res, next);
+  
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({ error: 'Invalid or expired token' });
+      expect(next).not.toHaveBeenCalled();
+    });
+  });
