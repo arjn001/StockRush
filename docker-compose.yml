@@ -1,0 +1,21 @@
+# Usage:
+#   docker compose up -d        Start Redis in the background
+#   docker compose down         Stop and remove the container
+#   docker compose logs redis   View Redis logs
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: stockrush-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+volumes:
+  redis-data:
