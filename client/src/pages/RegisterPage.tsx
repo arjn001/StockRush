@@ -1,15 +1,33 @@
+import LoginForm from '../components/LoginForm'
+import LandingInfo from '../components/LandingInfo'
+import MarketPreview from '../components/MarketPreview'
+
+/**
+ * RegisterPage — same layout as LoginPage but defaults to the Sign Up tab.
+ */
 function RegisterPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold mb-2">
-          Stock<span className="text-green-500">Rush</span>
-        </h1>
-        <p className="text-gray-400 mb-6">Create your account</p>
-        <p className="text-gray-500 text-sm">Registration form coming soon.</p>
+    <div className="min-h-screen bg-grape-dark text-honeydew flex items-center justify-center p-4 md:p-8">
+      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left: Welcome + About */}
+        <div className="lg:col-span-1 flex flex-col justify-center space-y-6">
+          <LandingInfo />
+        </div>
+
+        {/* Center: Market preview */}
+        <div className="lg:col-span-1 flex flex-col justify-end">
+          <MarketPreview />
+        </div>
+
+        {/* Right: Auth form (signup mode) */}
+        <div className="lg:col-span-1 flex flex-col justify-center">
+          <div className="rounded-2xl border border-grape-light bg-grape/80 p-8 shadow-lg">
+            <LoginForm initialMode="signup" />
+          </div>
+        </div>
       </div>
     </div>
-  );
+  )
 }
 
-export default RegisterPage;
+export default RegisterPage

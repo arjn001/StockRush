@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+/*
+ * ── StockRush brand palette ────────────────────────────
+ * Registered as Tailwind theme tokens so every component
+ * can use utility classes
+ *
+ * Vintage Grape  #493657  — primary dark / card backgrounds
+ * Sweet Peony    #CE7DA5  — accent / CTAs / active states
+ * Celadon        #BEE5BF  — positive indicators / highlights
+ * Honeydew       #DFF3E3  — default text / light surfaces
+ * Peach Fuzz     #FFD1BA  — warm accent / sub-headings
+ */
+@theme {
+  --color-grape: #493657;
+  --color-grape-dark: #2E1F3A;
+  --color-grape-light: #5E4570;
+  --color-peony: #CE7DA5;
+  --color-celadon: #5FAF73;
+  --color-honeydew: #DFF3E3;
+  --color-peach: #FFD1BA;
+}
+
+
+body {
+  @apply bg-grape-dark text-honeydew antialiased;
+  font-family: 'Inter', system-ui, sans-serif;
+}

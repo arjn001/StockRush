@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background circle -->
+  <circle cx="32" cy="32" r="30" fill="#493657"/>
+
+  <!-- Candle wick (upper shadow) -->
+  <rect x="29" y="4" width="6" height="14" rx="3" fill="#BEE5BF"/>
+
+  <!-- Candle wick (lower shadow) -->
+  <rect x="29" y="48" width="6" height="12" rx="3" fill="#BEE5BF"/>
+
+  <!-- Candle body (bullish green) -->
+  <rect x="17" y="16" width="30" height="34" rx="5" fill="#BEE5BF"/>
+
+  <!-- Left eye -->
+  <circle cx="27" cy="29" r="3" fill="#2E1F3A"/>
+  <!-- Left eye sparkle -->
+  <circle cx="28.2" cy="27.8" r="1" fill="#DFF3E3"/>
+
+  <!-- Right eye -->
+  <circle cx="37" cy="29" r="3" fill="#2E1F3A"/>
+  <!-- Right eye sparkle -->
+  <circle cx="38.2" cy="27.8" r="1" fill="#DFF3E3"/>
+
+  <!-- Smile -->
+  <path d="M25 38 Q32 45 39 38" stroke="#2E1F3A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Cheek blush left -->
+  <ellipse cx="21" cy="37" rx="3" ry="2" fill="#CE7DA5" opacity="0.5"/>
+  <!-- Cheek blush right -->
+  <ellipse cx="43" cy="37" rx="3" ry="2" fill="#CE7DA5" opacity="0.5"/>
+</svg>
