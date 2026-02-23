@@ -20,3 +20,8 @@
   --color-honeydew: #DFF3E3;
   --color-peach: #FFD1BA;
 }
+
+
+body {
+  @apply bg-grape-dark text-honeydew antialiased;
+}
