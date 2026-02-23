@@ -3,6 +3,12 @@ import { useState } from 'react'
 function LoginForm() {
   const [mode, setMode] = useState<'login' | 'signup'>('login')
 
+  // ── form field state ──────────────────────────────────
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+
   return (
     <div>
       <div className="flex mb-6">
@@ -32,6 +38,8 @@ function LoginForm() {
           <input
             id="email"
             type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
           />
         </div>
@@ -41,16 +49,35 @@ function LoginForm() {
           <input
             id="password"
             type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
           />
         </div>
 
+        {/* username (signup only) */}
+        {mode === 'signup' && (
+          <div>
+            <label htmlFor="username" className="block text-sm text-gray-300 mb-1">Username</label>
+            <input
+              id="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
+            />
+          </div>
+        )}
+
+        {/* confirm password (signup only) */}
         {mode === 'signup' && (
           <div>
             <label htmlFor="confirmPassword" className="block text-sm text-gray-300 mb-1">Confirm Password</label>
             <input
               id="confirmPassword"
               type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full rounded-lg bg-gray-700 border border-gray-600 px-3 py-2 text-gray-100 focus:outline-none focus:border-green-500"
             />
           </div>
