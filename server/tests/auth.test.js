@@ -6,8 +6,7 @@ const db = require('../src/config/db');
 // Mock the database module
 jest.mock('../src/config/db');
 
-// We'll need to create a mock Express app for testing
-// For now, we'll import it - you'll need to export app from server.js or app.js
+
 let app;
 
 beforeAll(() => {
@@ -23,6 +22,8 @@ afterEach(() => {
   // Clear all mocks after each test
   jest.clearAllMocks();
 });
+
+// Tests for the registration endpoint
 
 describe('POST /api/v1/auth/register', () => {
   
@@ -144,5 +145,145 @@ describe('POST /api/v1/auth/register', () => {
   
       expect(response.status).toBe(409);
       expect(response.body.error).toBe('This username is already taken');
+    });
+  });
+
+  // Tests for the login endpoint
+
+  describe('POST /api/v1/auth/login', () => {
+
+    test('Should login successfully with correct credentials', async () => {
+      const hashedPassword = await bcrypt.hash('SecurePass123!', 10);
+      
+      // Mock database returning a user
+      db.query.mockResolvedValueOnce({
+        rows: [{
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          username: 'testuser',
+          email: 'test@example.com',
+          password_hash: hashedPassword,
+          balance: 10000.00,
+          xp: 0,
+          level: 1,
+          created_at: new Date()
+        }]
+      });
+  
+      const response = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'test@example.com',
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(200);
+      expect(response.body.message).toBe('Login successful');
+      expect(response.body.user.email).toBe('test@example.com');
+      expect(response.body.user.balance).toBe(10000);
+      expect(response.body).toHaveProperty('token');
+      
+      // Verify the token is valid
+      const decoded = jwt.verify(response.body.token, process.env.JWT_SECRET);
+      expect(decoded.email).toBe('test@example.com');
+    });
+  
+    test('Should return 400 if email or password is missing', async () => {
+      const response = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'test@example.com'
+          // Missing password
+        });
+  
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Email and password are required');
+    });
+  
+    test('Should return 400 if email format is invalid', async () => {
+      const response = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'invalid-email',
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(400);
+      expect(response.body.error).toBe('Please provide a valid email address');
+    });
+  
+    test('Should return 401 if email does not exist', async () => {
+      // Mock no user found
+      db.query.mockResolvedValueOnce({ rows: [] });
+  
+      const response = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'nonexistent@example.com',
+          password: 'SecurePass123!'
+        });
+  
+      expect(response.status).toBe(401);
+      expect(response.body.error).toBe('Invalid email or password');
+    });
+  
+    test('Should return 401 if password is incorrect', async () => {
+      const hashedPassword = await bcrypt.hash('CorrectPass123!', 10);
+      
+      // Mock database returning a user
+      db.query.mockResolvedValueOnce({
+        rows: [{
+          id: '123e4567-e89b-12d3-a456-426614174000',
+          username: 'testuser',
+          email: 'test@example.com',
+          password_hash: hashedPassword,
+          balance: 10000.00,
+          xp: 0,
+          level: 1,
+          created_at: new Date()
+        }]
+      });
+  
+      const response = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'test@example.com',
+          password: 'WrongPassword123!' // Wrong password
+        });
+  
+      expect(response.status).toBe(401);
+      expect(response.body.error).toBe('Invalid email or password');
+    });
+  
+    test('Should not reveal whether email or password was wrong', async () => {
+      // Test 1: Wrong email
+      db.query.mockResolvedValueOnce({ rows: [] });
+      
+      const response1 = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'wrong@example.com',
+          password: 'SecurePass123!'
+        });
+  
+      // Test 2: Wrong password
+      const hashedPassword = await bcrypt.hash('CorrectPass123!', 10);
+      db.query.mockResolvedValueOnce({
+        rows: [{
+          id: '123',
+          email: 'test@example.com',
+          password_hash: hashedPassword
+        }]
+      });
+  
+      const response2 = await request(app)
+        .post('/api/v1/auth/login')
+        .send({
+          email: 'test@example.com',
+          password: 'WrongPass123!'
+        });
+  
+      // Both should return the same generic error message
+      expect(response1.body.error).toBe(response2.body.error);
+      expect(response1.body.error).toBe('Invalid email or password');
     });
   });
