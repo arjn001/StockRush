@@ -24,3 +24,26 @@ const get = async (key) => {
   }
 };
 
+const set = async (key, data, ttlSeconds) => {
+    try {
+      await connectRedis();
+      await redisClient.set(key, JSON.stringify(data), { EX: ttlSeconds });
+    } catch (error) {
+      console.error('Redis set error:', error);
+    }
+  };
+  
+  const del = async (key) => {
+    try {
+      await connectRedis();
+      await redisClient.del(key);
+    } catch (error) {
+      console.error('Redis del error:', error);
+    }
+  };
+  
+  module.exports = { get, set, del, redisClient };
+
+//   ```
+//   REDIS_URL=redis://localhost:6379
+  
