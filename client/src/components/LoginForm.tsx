@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { login, register } from '../services/authService'
 import {
   validateEmail,
   validatePassword,
@@ -53,6 +54,32 @@ function LoginForm() {
     return Object.keys(errors).length === 0
   }
 
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    setServerError(null)
+    setSuccessMsg(null)
+
+    if (!validate()) return
+
+    setLoading(true)
+    try {
+      const res =
+        mode === 'login'
+          ? await login({ email, password })
+          : await register({ username, email, password })
+
+      // Store the JWT so protected routes can use it later
+      localStorage.setItem('token', res.token)
+
+      setSuccessMsg(res.message)
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Something went wrong'
+      setServerError(message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div>
       <div className="flex mb-6">
@@ -84,7 +111,7 @@ function LoginForm() {
         <p className="mb-4 text-sm text-green-400">{successMsg}</p>
       )}
 
-      <form className="space-y-4">
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div>
           <label htmlFor="email" className="block text-sm text-gray-300 mb-1">Email</label>
           <input
