@@ -3,6 +3,8 @@ const cors = require('cors');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
+const marketRoutes = require('./routes/markets');
+
 
 const app = express();
 
@@ -12,6 +14,8 @@ app.use(express.json());
 
 // Routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/markets', marketRoutes);
+
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -25,3 +29,4 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+

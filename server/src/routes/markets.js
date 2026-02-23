@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const marketController = require('../controllers/marketController');
+
+router.get('/crypto', marketController.getCryptoMarkets);
+router.get('/stocks', marketController.getStockMarkets);
+router.get('/:symbol/price', marketController.getPrice);
+router.get('/:symbol/history', marketController.getHistory);
+
+module.exports = router; 
