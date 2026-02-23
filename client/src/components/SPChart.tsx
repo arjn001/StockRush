@@ -27,7 +27,7 @@ import type { StockQuote } from '../services/marketService';
 // ── Constants ───────────────────────────────────────────────────────
 
 /** Every new StockRush user receives this amount in virtual currency */
-const STARTING_BALANCE = 100_000;
+const STARTING_BALANCE = 10_000;
 
 /** SPY ETF tracks the S&P 500 index — available on Alpha Vantage */
 const SP500_SYMBOL = 'SPY';
@@ -41,7 +41,6 @@ const TIMEFRAMES = [
   { label: '1W', days: 5 },
   { label: '1M', days: 22 },
   { label: '3M', days: 66 },
-  { label: 'ALL', days: Infinity },
 ] as const;
 
 type TimeframeLabel = (typeof TIMEFRAMES)[number]['label'];
@@ -199,7 +198,7 @@ function SPChart() {
     const startPrice = filteredData[0].value;
     const endPrice = filteredData[filteredData.length - 1].value;
     const isPositive = endPrice >= startPrice;
-    const lineColor = isPositive ? '#22c55e' : '#ef4444'; // Tailwind green-500 / red-500
+    const lineColor = isPositive ? '#BEE5BF' : '#CE7DA5'; // celadon / peony
 
     // ── Create the chart ──────────────────────────
     const chart = createChart(container, {
@@ -207,12 +206,12 @@ function SPChart() {
       height: 200,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: '#9ca3af', // gray-400
+        textColor: '#DFF3E3', // honeydew
         fontSize: 11,
       },
       grid: {
         vertLines: { visible: false },
-        horzLines: { color: '#1f2937' }, // gray-800
+        horzLines: { color: '#5E4570' }, // grape-light
       },
       rightPriceScale: {
         borderVisible: false,
@@ -341,7 +340,7 @@ function SPChart() {
   // Loading state
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-gray-400">
+      <div className="flex flex-col items-center justify-center h-64 text-honeydew/60">
         <div className="animate-pulse text-lg">Loading S&P 500 data…</div>
       </div>
     );
@@ -351,22 +350,17 @@ function SPChart() {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center h-64">
-        <p className="text-red-400 text-sm mb-2">Unable to load market data</p>
-        <p className="text-gray-500 text-xs">{error}</p>
+        <p className="text-peony text-sm mb-2">Unable to load market data</p>
+        <p className="text-honeydew/40 text-xs">{error}</p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col h-full">
-      {/* ── Branding ─────────────────────────────────── */}
-      <h2 className="text-3xl font-bold mb-4">
-        Stock<span className="text-green-500">Rush</span>
-      </h2>
-
       {/* ── Symbol + Price Header ────────────────────── */}
       <div className="mb-3">
-        <span className="text-sm text-gray-400">S&P 500 (SPY)</span>
+        <span className="text-sm text-honeydew/60">S&P 500 (SPY)</span>
 
         <div className="flex items-baseline gap-2 mt-1">
           {/* Price updates on hover; falls back to latest quote */}
@@ -378,7 +372,7 @@ function SPChart() {
           {periodReturn && !hoverPrice && (
             <span
               className={`text-sm font-medium ${
-                periodReturn.isPositive ? 'text-green-500' : 'text-red-500'
+                periodReturn.isPositive ? 'text-celadon' : 'text-peony'
               }`}
             >
               {periodReturn.isPositive ? '▲' : '▼'}{' '}
@@ -390,7 +384,7 @@ function SPChart() {
 
         {/* Show the hovered date when actively hovering */}
         {hoverPrice && (
-          <p className="text-xs text-gray-500 mt-0.5">{displayDate}</p>
+          <p className="text-xs text-honeydew/40 mt-0.5">{displayDate}</p>
         )}
       </div>
 
@@ -405,8 +399,8 @@ function SPChart() {
             onClick={() => setSelectedTimeframe(tf.label)}
             className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-colors ${
               selectedTimeframe === tf.label
-                ? 'bg-green-600 text-white'
-                : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-gray-200'
+                ? 'bg-celadon/20 text-celadon'
+                : 'bg-grape-dark text-honeydew/60 hover:bg-grape-light hover:text-honeydew'
             }`}
           >
             {tf.label}
@@ -416,23 +410,23 @@ function SPChart() {
 
       {/* ── Investment Return Calculator ──────────────── */}
       {investmentCalc && (
-        <div className="mt-4 p-3 rounded-lg bg-gray-800/50 border border-gray-700/50">
-          <p className="text-xs text-gray-400 mb-1">
+        <div className="mt-4 p-3 rounded-lg bg-grape-dark/50 border border-grape-light/50">
+          <p className="text-xs text-honeydew/60 mb-1">
             If you invested{' '}
-            <span className="text-white font-medium">
+            <span className="text-honeydew font-medium">
               {formatUSD(STARTING_BALANCE)}
             </span>{' '}
             on {formatDate(investmentCalc.entryDate)}:
           </p>
 
           <div className="flex items-baseline justify-between mt-2">
-            <span className="text-lg font-semibold text-white">
+            <span className="text-lg font-semibold text-honeydew">
               {formatUSD(investmentCalc.currentValue)}
             </span>
 
             <span
               className={`text-sm font-medium ${
-                investmentCalc.isPositive ? 'text-green-500' : 'text-red-500'
+                investmentCalc.isPositive ? 'text-celadon' : 'text-peony'
               }`}
             >
               {investmentCalc.isPositive ? '+' : ''}

@@ -7,7 +7,7 @@
 
 function LandingInfo() {
   return (
-    <section className="space-y-6">
+    <section className="rounded-2xl border border-grape-light bg-grape/60 p-6 space-y-6">
       {/* ── Brand title ──────────────────────────────── */}
       <h1 className="text-4xl font-extrabold tracking-tight">
         Stock<span className="text-celadon">Rush</span>

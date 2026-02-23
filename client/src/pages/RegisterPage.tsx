@@ -1,5 +1,5 @@
-import SPChart from '../components/SPChart'
 import LoginForm from '../components/LoginForm'
+import LandingInfo from '../components/LandingInfo'
 import MarketPreview from '../components/MarketPreview'
 
 /**
