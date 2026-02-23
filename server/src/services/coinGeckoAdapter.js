@@ -25,3 +25,42 @@ const fetchCryptoList = async (page = 1, limit = 20) => {
   }));
 };
 
+const fetchCryptoPrice = async (coinId) => {
+    const response = await axios.get(`${BASE_URL}/coins/${coinId}`, {
+      params: {
+        localization: false,
+        tickers: false,
+        community_data: false,
+        developer_data: false,
+      },
+    });
+  
+    const coin = response.data;
+    return {
+      symbol: coin.symbol.toUpperCase(),
+      name: coin.name,
+      price: coin.market_data.current_price.usd,
+      change_24h: coin.market_data.price_change_percentage_24h,
+      high_24h: coin.market_data.high_24h.usd,
+      low_24h: coin.market_data.low_24h.usd,
+      market_type: 'crypto',
+      last_updated: coin.last_updated,
+    };
+  };
+  
+  const fetchCryptoHistory = async (coinId, days) => {
+    const response = await axios.get(`${BASE_URL}/coins/${coinId}/market_chart`, {
+      params: {
+        vs_currency: 'usd',
+        days: days,
+      },
+    });
+  
+    return response.data.prices.map(([timestamp, price]) => ({
+      timestamp: new Date(timestamp).toISOString(),
+      price: price,
+    }));
+  };
+  
+  module.exports = { fetchCryptoList, fetchCryptoPrice, fetchCryptoHistory };
+  
