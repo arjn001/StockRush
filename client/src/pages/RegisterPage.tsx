@@ -1,4 +1,4 @@
-import LandingInfo from '../components/LandingInfo'
+import SPChart from '../components/SPChart'
 import LoginForm from '../components/LoginForm'
 import MarketPreview from '../components/MarketPreview'
 
