@@ -9,10 +9,12 @@ import ProfilePage from './pages/ProfilePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import NotFoundPage from './pages/NotFoundPage';
+import AppLayout from './components/AppLayout';
 
 const router = createBrowserRouter([
   {
     path: '/',
+    element: <AppLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'markets', element: <MarketsPage /> },
