@@ -9,11 +9,18 @@ import ProfilePage from './pages/ProfilePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import NotFoundPage from './pages/NotFoundPage';
+import AppLayout from './components/AppLayout';
+import ProtectedRoute from './components/ProtectedRoute';
 
 const router = createBrowserRouter([
   {
     path: '/',
+    element: <AppLayout />,
     children: [
+    {
+      element: <ProtectedRoute />,
+      children: [
+    
       { index: true, element: <DashboardPage /> },
       { path: 'markets', element: <MarketsPage /> },
       { path: 'portfolio', element: <PortfolioPage /> },
@@ -22,6 +29,8 @@ const router = createBrowserRouter([
       { path: 'profile', element: <ProfilePage /> },
     ],
   },
+],
+},
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
   { path: '*', element: <NotFoundPage /> },
