@@ -1,6 +1,7 @@
 const axios = require('axios');
 
 const BASE_URL = 'https://api.coingecko.com/api/v3';
+const API_KEY = process.env.COINGECKO_API_KEY;
 
 const fetchCryptoList = async (page = 1, limit = 20) => {
   const response = await axios.get(`${BASE_URL}/coins/markets`, {
@@ -10,6 +11,7 @@ const fetchCryptoList = async (page = 1, limit = 20) => {
       per_page: limit,
       page: page,
       sparkline: false,
+      x_cg_demo_api_key: CG-tkRGtg4pGjRdhycg5NbNQeMW
     },
   });
 
@@ -32,6 +34,7 @@ const fetchCryptoPrice = async (coinId) => {
         tickers: false,
         community_data: false,
         developer_data: false,
+        x_cg_demo_api_key: CG-tkRGtg4pGjRdhycg5NbNQeMW
       },
     });
   
@@ -53,6 +56,7 @@ const fetchCryptoPrice = async (coinId) => {
       params: {
         vs_currency: 'usd',
         days: days,
+        x_cg_demo_api_key: CG-tkRGtg4pGjRdhycg5NbNQeMW
       },
     });
   
