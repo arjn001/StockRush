@@ -124,7 +124,7 @@ const getCryptoHistory = async (symbol, range = '7d') => {
   // Check cache first
   const cached = await cache.get(cacheKey);
   if (cached) {
-    console.log(`✅ Cache hit: ${symbol} history`);
+    console.log(`Cache hit: ${symbol} history`);
     return cached;
   }
 
