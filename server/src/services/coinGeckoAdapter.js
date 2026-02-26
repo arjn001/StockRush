@@ -11,7 +11,7 @@ const fetchCryptoList = async (page = 1, limit = 20) => {
       per_page: limit,
       page: page,
       sparkline: false,
-      x_cg_demo_api_key: CG-tkRGtg4pGjRdhycg5NbNQeMW
+      x_cg_demo_api_key: API_KEY
     },
   });
 
@@ -34,7 +34,7 @@ const fetchCryptoPrice = async (coinId) => {
         tickers: false,
         community_data: false,
         developer_data: false,
-        x_cg_demo_api_key: CG-tkRGtg4pGjRdhycg5NbNQeMW
+        x_cg_demo_api_key: API_KEY
       },
     });
   
@@ -56,7 +56,7 @@ const fetchCryptoPrice = async (coinId) => {
       params: {
         vs_currency: 'usd',
         days: days,
-        x_cg_demo_api_key: CG-tkRGtg4pGjRdhycg5NbNQeMW
+        x_cg_demo_api_key: API_KEY
       },
     });
   
