@@ -1,4 +1,5 @@
-const marketService = require('../services/marketService');
+const alphaVantageService = require('../services/alphaVantageService');
+const coinGeckoService = require('../services/coinGeckoService');
 
 /**
  * GET /markets/crypto
@@ -8,7 +9,7 @@ const marketService = require('../services/marketService');
 const getCryptoMarkets = async (req, res) => {
   try {
     const { page = 1, limit = 20, search = '' } = req.query;
-    const markets = await marketService.getCryptoList(
+    const markets = await coinGeckoService.getCryptoList(
       parseInt(page),
       parseInt(limit),
       search
@@ -43,7 +44,7 @@ const getStockMarkets = async (req, res) => {
     // Fetch each stock sequentially (AV rate-limits concurrent calls)
     const results = [];
     for (const symbol of popularStocks) {
-      const stock = await marketService.getStockPrice(symbol);
+      const stock = await alphaVantageService.getStockPrice(symbol);
       if (stock) results.push(stock); // skip symbols that returned null
     }
 
@@ -83,9 +84,9 @@ const getPrice = async (req, res) => {
     // Dispatch to the correct service based on market type
     let data;
     if (type === 'crypto') {
-      data = await marketService.getCryptoPrice(symbol.toLowerCase());
+      data = await coinGeckoService.getCryptoPrice(symbol.toLowerCase());
     } else {
-      data = await marketService.getStockPrice(symbol.toUpperCase());
+      data = await alphaVantageService.getStockPrice(symbol.toUpperCase());
     }
 
     if (!data) {
@@ -117,9 +118,9 @@ const getHistory = async (req, res) => {
     // Dispatch to the correct history service
     let prices;
     if (type === 'crypto') {
-      prices = await marketService.getCryptoHistory(symbol.toLowerCase(), range);
+      prices = await coinGeckoService.getCryptoHistory(symbol.toLowerCase(), range);
     } else {
-      prices = await marketService.getStockHistory(symbol.toUpperCase());
+      prices = await alphaVantageService.getStockHistory(symbol.toUpperCase());
     }
 
     res.json({
