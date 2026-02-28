@@ -1,3 +1,4 @@
+// @deprecated — use alphaVantageService.js (stocks) and coinGeckoService.js (crypto) directly.
 const cache = require('../utils/cache');
 const coinGecko = require('./coinGeckoAdapter');
 const alphaVantage = require('./alphaVantageAdapter');
