@@ -60,7 +60,8 @@ describe('coinGeckoAdapter', () => {
 
       await coinGeckoAdapter.fetchCryptoList(2, 10);
 
-      expect(axios.get).toHaveBeenCalledWith(
+      expect(axios.get).to
+      HaveBeenCalledWith(
         'https://api.coingecko.com/api/v3/coins/markets',
         expect.objectContaining({
           params: expect.objectContaining({ vs_currency: 'usd', per_page: 10, page: 2 }),
