@@ -1,0 +1,93 @@
+/**
+ * PriceCard — displays a single asset's price, change, and mini sparkline.
+ *
+ * Used on the Markets page in a responsive grid layout.
+ * Clicking a card navigates to the asset detail page.
+ */
+
+import { useNavigate } from 'react-router-dom';
+
+interface PriceCardProps {
+  symbol: string;
+  name: string;
+  price: number;
+  change24h: number;
+  marketType: 'stock' | 'crypto';
+}
+
+/** Format a number as USD currency */
+function formatUSD(amount: number): string {
+  if (amount >= 1) {
+    return amount.toLocaleString('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+  // For tiny crypto prices, show more decimals
+  return amount.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  });
+}
+
+function PriceCard({ symbol, name, price, change24h, marketType }: PriceCardProps) {
+  const navigate = useNavigate();
+  const isPositive = change24h >= 0;
+
+  function handleClick() {
+    navigate(`/markets/${marketType}/${symbol}`);
+  }
+
+  return (
+    <button
+      onClick={handleClick}
+      className="w-full text-left rounded-xl border border-grape-light/40 bg-grape/60
+                 p-4 transition-all duration-200
+                 hover:border-celadon/40 hover:bg-grape/80 hover:shadow-lg hover:shadow-celadon/5
+                 focus:outline-none focus:ring-2 focus:ring-celadon/30"
+    >
+      {/* Symbol + Name */}
+      <div className="flex items-start justify-between mb-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-base font-semibold text-honeydew tracking-wide">
+            {symbol.toUpperCase()}
+          </h3>
+          <p className="text-xs text-honeydew/50 truncate mt-0.5">{name}</p>
+        </div>
+
+        {/* Change badge */}
+        <span
+          className={`ml-2 shrink-0 inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
+            isPositive
+              ? 'bg-celadon/15 text-celadon'
+              : 'bg-peony/15 text-peony'
+          }`}
+        >
+          {isPositive ? '▲' : '▼'} {isPositive ? '+' : ''}
+          {change24h.toFixed(2)}%
+        </span>
+      </div>
+
+      {/* Price */}
+      <p className="text-xl font-bold text-honeydew">{formatUSD(price)}</p>
+
+      {/* Market type indicator */}
+      <div className="mt-3 flex items-center gap-1.5">
+        <span
+          className={`inline-block h-1.5 w-1.5 rounded-full ${
+            marketType === 'stock' ? 'bg-celadon' : 'bg-peach'
+          }`}
+        />
+        <span className="text-[10px] uppercase tracking-widest text-honeydew/30 font-medium">
+          {marketType}
+        </span>
+      </div>
+    </button>
+  );
+}
+
+export default PriceCard;

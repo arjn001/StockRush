@@ -18,7 +18,6 @@
  */
 
 // ── Response Types ──────────────────────────────────────────────────
-// These mirror the JSON shapes defined in docs/api-contracts/market-endpoints.md
 
 /** A single timestamp + price pair returned by the /history endpoint */
 export interface PricePoint {
@@ -45,17 +44,41 @@ export interface HistoryResponse {
   prices: PricePoint[];
 }
 
+/** Response shape from /markets/stocks and /markets/crypto */
+export interface MarketListResponse {
+  markets: StockQuote[];
+  page?: number;
+  limit?: number;
+  total?: number;
+}
+
 // ── API Base URL ────────────────────────────────────────────────────
 const BASE_URL = '/api/v1/markets';
 
-// ── API Functions ───────────────────────────────────────────────────
+// ── Stock API Functions ─────────────────────────────────────────────
+
+/**
+ * Fetches the list of popular stocks with current prices.
+ *
+ * GET /api/v1/markets/stocks?search=...
+ *
+ * Example: getStockMarkets('AAPL') → { markets: [{ symbol: 'AAPL', ... }] }
+ */
+export async function getStockMarkets(search?: string): Promise<MarketListResponse> {
+  const params = search ? `?search=${encodeURIComponent(search)}` : '';
+  const res = await fetch(`${BASE_URL}/stocks${params}`);
+
+  if (!res.ok) {
+    throw new Error('Failed to fetch stock markets');
+  }
+
+  return res.json();
+}
 
 /**
  * Fetches the current price for a stock symbol.
  *
  * GET /api/v1/markets/:symbol/price?type=stock
- *
- * Example: getStockPrice('SPY') → { symbol: 'SPY', price: 503.42, ... }
  */
 export async function getStockPrice(symbol: string): Promise<StockQuote> {
   const res = await fetch(`${BASE_URL}/${symbol}/price?type=stock`);
@@ -69,14 +92,71 @@ export async function getStockPrice(symbol: string): Promise<StockQuote> {
 
 /**
  * Fetches historical daily prices for a stock symbol.
- * Returns ~100 trading days of data (Alpha Vantage "compact" output).
  *
  * GET /api/v1/markets/:symbol/history?type=stock
- *
- * Example: getStockHistory('SPY') → { prices: [{ timestamp, price }, ...] }
  */
 export async function getStockHistory(symbol: string): Promise<HistoryResponse> {
   const res = await fetch(`${BASE_URL}/${symbol}/history?type=stock`);
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch history for ${symbol}`);
+  }
+
+  return res.json();
+}
+
+// ── Crypto API Functions ────────────────────────────────────────────
+
+/**
+ * Fetches a paginated list of cryptocurrencies with current prices.
+ *
+ * GET /api/v1/markets/crypto?page=1&limit=20&search=...
+ */
+export async function getCryptoMarkets(
+  page = 1,
+  limit = 20,
+  search?: string
+): Promise<MarketListResponse> {
+  const params = new URLSearchParams({
+    page: page.toString(),
+    limit: limit.toString(),
+  });
+  if (search) params.set('search', search);
+
+  const res = await fetch(`${BASE_URL}/crypto?${params}`);
+
+  if (!res.ok) {
+    throw new Error('Failed to fetch crypto markets');
+  }
+
+  return res.json();
+}
+
+/**
+ * Fetches the current price for a crypto symbol.
+ *
+ * GET /api/v1/markets/:symbol/price?type=crypto
+ */
+export async function getCryptoPrice(symbol: string): Promise<StockQuote> {
+  const res = await fetch(`${BASE_URL}/${symbol}/price?type=crypto`);
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch price for ${symbol}`);
+  }
+
+  return res.json();
+}
+
+/**
+ * Fetches historical prices for a crypto symbol.
+ *
+ * GET /api/v1/markets/:symbol/history?type=crypto&range=7d
+ */
+export async function getCryptoHistory(
+  symbol: string,
+  range = '7d'
+): Promise<HistoryResponse> {
+  const res = await fetch(`${BASE_URL}/${symbol}/history?type=crypto&range=${range}`);
 
   if (!res.ok) {
     throw new Error(`Failed to fetch history for ${symbol}`);

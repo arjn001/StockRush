@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
-
+import AssetDetailPage from './pages/AssetDetailPage';
 import DashboardPage from './pages/DashboardPage';
 import MarketsPage from './pages/MarketsPage';
 import PortfolioPage from './pages/PortfolioPage';
@@ -18,6 +18,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage /> },
       { path: 'markets', element: <MarketsPage /> },
+      { path: 'markets/:type/:symbol', element: <AssetDetailPage /> },
       { path: 'portfolio', element: <PortfolioPage /> },
       { path: 'watchlist', element: <WatchlistPage /> },
       { path: 'leaderboard', element: <LeaderboardPage /> },
