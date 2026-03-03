@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
+import LandingPage from './pages/LandingPage';
 import AssetDetailPage from './pages/AssetDetailPage';
 import DashboardPage from './pages/DashboardPage';
 import MarketsPage from './pages/MarketsPage';
@@ -13,6 +14,14 @@ import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 
 const router = createBrowserRouter([
+
+  //public pages - no layout wrapper
+  { path: '/',         element: <LandingPage /> },
+  { path: '/login',    element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+
+
+  //authenticated app - wrapped in AppLayout which includes navbar/sidebar and auth check + outlet 
   {
     path: '/',
     element: <AppLayout />,
@@ -21,7 +30,7 @@ const router = createBrowserRouter([
       element: <ProtectedRoute />,
       children: [
     
-      { index: true, element: <DashboardPage /> },
+      { path: 'dashboard', element: <DashboardPage /> },
       { path: 'markets', element: <MarketsPage /> },
       { path: 'markets/:type/:symbol', element: <AssetDetailPage /> },
       { path: 'portfolio', element: <PortfolioPage /> },
@@ -32,9 +41,7 @@ const router = createBrowserRouter([
   },
 ],
 },
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
-  { path: '*', element: <NotFoundPage /> },
+  {path: '*', element: <NotFoundPage /> },
 ]);
 
 export default router;
