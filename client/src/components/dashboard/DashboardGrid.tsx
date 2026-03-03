@@ -63,7 +63,6 @@ function DashboardGrid() {
         rowHeight={80}
         dragConfig={{ enabled: editMode }}
         resizeConfig={{ enabled: editMode }}
-        compactor={editMode ? undefined : undefined}
         onLayoutChange={handleLayoutChange}
       >
         {widgets.map((w) => (
