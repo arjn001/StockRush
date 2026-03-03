@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { login, register } from '../services/authService'
 import {
@@ -9,7 +10,8 @@ import {
 
 function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup' }) {
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode)
-
+  const navigate = useNavigate()
+  
   // ── form field state ──────────────────────────────────
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -70,8 +72,8 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
 
       // Store the JWT so protected routes can use it later
       localStorage.setItem('token', res.token)
-
-      setSuccessMsg(res.message)
+      localStorage.setItem('user', JSON.stringify(res.user))
+      navigate('/dashboard', { replace: true })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Something went wrong'
       setServerError(message)
