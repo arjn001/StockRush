@@ -8,7 +8,7 @@ import SPChart from './SPChart'
 
 function MarketPreview() {
   return (
-    <section className="rounded-2xl border border-grape-light bg-grape/60 p-6 space-y-4">
+    <section className="w-full h-full rounded-2xl border border-grape-light bg-grape/60 p-6 space-y-4 flex flex-col">
       <SPChart />
     </section>
   )

@@ -13,20 +13,20 @@ import MarketPreview from '../components/MarketPreview'
 function LoginPage() {
   return (
     <div className="min-h-screen bg-grape-dark text-honeydew flex items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {/* Left: Welcome + About */}
-        <div className="lg:col-span-1 flex flex-col justify-center space-y-6">
+        <div className="flex">
           <LandingInfo />
         </div>
 
         {/* Center: Market preview */}
-        <div className="lg:col-span-1 flex flex-col justify-end">
+        <div className="flex">
           <MarketPreview />
         </div>
 
         {/* Right: Auth form */}
-        <div className="lg:col-span-1 flex flex-col justify-center">
-          <div className="rounded-2xl border border-grape-light bg-grape/80 p-8 shadow-lg">
+        <div className="flex">
+          <div className="w-full rounded-2xl border border-grape-light bg-grape/80 p-8 shadow-lg flex flex-col">
             <LoginForm />
           </div>
         </div>
