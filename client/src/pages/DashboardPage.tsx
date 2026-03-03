@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import DashboardGrid from '../components/dashboard/DashboardGrid'
 
 const quickLinks = [
   { label: 'Browse Markets', href: '/markets', desc: 'Live stock and crypto prices' },
@@ -60,10 +61,8 @@ function DashboardPage() {
         </div>
       </div>
 
-      {/* Placeholder */}
-      <div className="rounded-xl border border-border bg-surface p-10 text-center text-muted text-sm">
-        Portfolio performance chart coming soon
-      </div>
+      {/* Widget Grid */}
+      <DashboardGrid />
     </div>
   )
 }

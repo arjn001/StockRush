@@ -34,3 +34,37 @@ body {
   @apply bg-navy text-text antialiased;
   font-family: 'Inter', system-ui, sans-serif;
 }
+
+/* ── Dashboard Grid ─────────────────────────────────────── */
+
+.react-grid-item {
+  transition: all 200ms ease;
+}
+
+.react-grid-item.cssTransforms {
+  transition: transform 200ms ease, width 200ms ease, height 200ms ease;
+}
+
+.react-grid-item.react-draggable-dragging {
+  transition: none;
+  z-index: 50;
+  opacity: 0.9;
+}
+
+.react-grid-item > .react-resizable-handle {
+  width: 14px;
+  height: 14px;
+  bottom: 4px;
+  right: 4px;
+  background: none;
+  border-right: 2px solid var(--color-border, #1F2D40);
+  border-bottom: 2px solid var(--color-border, #1F2D40);
+  border-radius: 0 0 4px 0;
+  cursor: se-resize;
+}
+
+.react-grid-placeholder {
+  background-color: color-mix(in srgb, var(--color-blue) 12%, transparent) !important;
+  border: 2px dashed color-mix(in srgb, var(--color-blue) 35%, transparent) !important;
+  border-radius: 12px;
+}
