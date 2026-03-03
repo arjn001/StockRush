@@ -3,9 +3,9 @@ import Navbar from './Navbar'
 
 function AppLayout() {
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100">
-      { <Navbar />}
-      <main className="p-6">
+    <div className="min-h-screen bg-navy text-text">
+      <Navbar />
+      <main className="max-w-6xl mx-auto px-6 py-8">
         <Outlet />
       </main>
     </div>

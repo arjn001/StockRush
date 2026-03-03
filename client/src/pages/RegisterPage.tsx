@@ -1,29 +1,42 @@
+import { Link } from 'react-router-dom'
 import LoginForm from '../components/LoginForm'
-import LandingInfo from '../components/LandingInfo'
-import MarketPreview from '../components/MarketPreview'
 
-/**
- * RegisterPage — same layout as LoginPage but defaults to the Sign Up tab.
- */
 function RegisterPage() {
   return (
-    <div className="min-h-screen bg-grape-dark text-honeydew flex items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Welcome + About */}
-        <div className="lg:col-span-1 flex flex-col justify-center space-y-6">
-          <LandingInfo />
-        </div>
+    <div className="min-h-screen bg-navy text-text flex flex-col">
 
-        {/* Center: Market preview */}
-        <div className="lg:col-span-1 flex flex-col justify-end">
-          <MarketPreview />
+      <header className="w-full px-6 md:px-16 py-4 flex items-center justify-between border-b border-border bg-navy/95 sticky top-0 z-50">
+        <Link to="/" className="text-xl font-extrabold tracking-tight">
+          Stock<span className="text-blue">Rush</span>
+        </Link>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted">Already have an account?</span>
+          <Link to="/login" className="px-4 py-2 text-sm font-semibold rounded-lg border border-border hover:bg-surface-alt text-text transition-colors">
+            Log In
+          </Link>
         </div>
+      </header>
 
-        {/* Right: Auth form (signup mode) */}
-        <div className="lg:col-span-1 flex flex-col justify-center">
-          <div className="rounded-2xl border border-grape-light bg-grape/80 p-8 shadow-lg">
+      <div className="flex-1 flex items-center justify-center px-6 py-16">
+        <div className="w-full max-w-sm space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-text">Create your account</h1>
+            <p className="text-sm text-muted mt-1">Get $10,000 in virtual cash instantly</p>
+          </div>
+          {/* $10K callout banner */}
+          <div className="rounded-lg border border-green/20 bg-green/5 px-4 py-3 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-green/10 border border-green/20 flex items-center justify-center text-green font-bold text-sm">$</div>
+            <div>
+              <p className="text-sm font-semibold text-green">$10,000 virtual balance included</p>
+              <p className="text-xs text-muted mt-0.5">No real money. No credit card required.</p>
+            </div>
+          </div>
+          <div className="rounded-xl border border-border bg-surface p-6 shadow-lg">
             <LoginForm initialMode="signup" />
           </div>
+          <p className="text-xs text-muted text-center">
+            Paper trading simulator · No real money involved
+          </p>
         </div>
       </div>
     </div>

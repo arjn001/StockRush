@@ -1,27 +1,53 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 
 function Navbar() {
+  const navigate = useNavigate()
+  const raw = localStorage.getItem('user')
+  const user = raw ? JSON.parse(raw) : null
+
+  function handleLogout() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    navigate('/', { replace: true })
+  }
+
+  const link = ({ isActive }: { isActive: boolean }) =>
+    `text-sm font-medium transition-colors ${isActive ? 'text-blue' : 'text-muted hover:text-text'}`
+
   return (
-    <nav className="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between">
-      <div className="text-xl font-bold">
-        Stock<span className="text-green-500">Rush</span>
+    <nav className="bg-surface border-b border-border px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+      <div className="text-lg font-extrabold tracking-tight">
+        Stock<span className="text-blue">Rush</span>
       </div>
-      <div className="flex gap-6">
-        <NavLink to="/" end className={({ isActive }) => isActive ? "text-green-500" : "text-gray-400 hover:text-white"}>
-          Dashboard
-        </NavLink>
-        <NavLink to="/markets" className={({ isActive }) => isActive ? "text-green-500" : "text-gray-400 hover:text-white"}>
-          Markets
-        </NavLink>
-        <NavLink to="/portfolio" className={({ isActive }) => isActive ? "text-green-500" : "text-gray-400 hover:text-white"}>
-          Portfolio
-        </NavLink>
-        <NavLink to="/watchlist" className={({ isActive }) => isActive ? "text-green-500" : "text-gray-400 hover:text-white"}>
-          Watchlist
-        </NavLink>
-        <NavLink to="/leaderboard" className={({ isActive }) => isActive ? "text-green-500" : "text-gray-400 hover:text-white"}>
-          Leaderboard
-        </NavLink>
+
+      <div className="flex items-center gap-6">
+        <NavLink to="/dashboard"   end className={link}>Dashboard</NavLink>
+        <NavLink to="/markets"         className={link}>Markets</NavLink>
+        <NavLink to="/portfolio"       className={link}>Portfolio</NavLink>
+        <NavLink to="/watchlist"       className={link}>Watchlist</NavLink>
+        <NavLink to="/leaderboard"     className={link}>Leaderboard</NavLink>
+      </div>
+
+      <div className="flex items-center gap-4">
+        {user && (
+          <>
+            <div className="px-3 py-1.5 rounded-lg border border-green/20 bg-green/5 text-right">
+              <div className="text-xs text-muted">Balance</div>
+              <div className="text-sm font-bold text-green">
+                ${parseFloat(user.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </div>
+            </div>
+            <NavLink to="/profile" className="text-sm text-muted hover:text-text transition-colors">
+              @{user.username}
+            </NavLink>
+          </>
+        )}
+        <button
+          onClick={handleLogout}
+          className="px-3 py-1.5 text-xs font-medium rounded-lg border border-border text-muted hover:text-text hover:bg-surface-alt transition-colors"
+        >
+          Log Out
+        </button>
       </div>
     </nav>
   )

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { login, register } from '../services/authService'
 import {
@@ -9,7 +10,8 @@ import {
 
 function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup' }) {
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode)
-
+  const navigate = useNavigate()
+  
   // ── form field state ──────────────────────────────────
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -70,8 +72,8 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
 
       // Store the JWT so protected routes can use it later
       localStorage.setItem('token', res.token)
-
-      setSuccessMsg(res.message)
+      localStorage.setItem('user', JSON.stringify(res.user))
+      navigate('/dashboard', { replace: true })
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Something went wrong'
       setServerError(message)
@@ -86,15 +88,17 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
 
   return (
     <div>
-      <div className="flex items-start gap-3"> 
-        <h1 className="text-2xl font-bold text-peach">{title()}</h1> 
+      <div className="flex items-start gap-3">
+        <h1 className="text-xl font-bold text-text mb-4">{title()}</h1>
       </div>
       <div className="flex mb-6">
         <button
           type="button"
           onClick={() => switchMode('login')}
           className={`flex-1 py-2 text-sm font-medium rounded-l-lg border transition-colors ${
-            mode === 'login' ? 'bg-peony text-white border-peony' : 'bg-grape-dark text-honeydew/70 border-grape-light hover:bg-grape-light'
+            mode === 'login'
+              ? 'bg-blue text-white border-blue'
+              : 'bg-navy text-muted border-border hover:bg-surface-alt'
           }`}
         >
           Log In
@@ -103,7 +107,9 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
           type="button"
           onClick={() => switchMode('signup')}
           className={`flex-1 py-2 text-sm font-medium rounded-r-lg border transition-colors ${
-            mode === 'signup' ? 'bg-peony text-white border-peony' : 'bg-grape-dark text-honeydew/70 border-grape-light hover:bg-grape-light'
+            mode === 'signup'
+              ? 'bg-blue text-white border-blue'
+              : 'bg-navy text-muted border-border hover:bg-surface-alt'
           }`}
         >
           Sign Up
@@ -112,71 +118,71 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
 
       {/* ── server / success banners ─────────────────── */}
       {serverError && (
-        <p className="mb-4 text-sm text-red-400">{serverError}</p>
+        <p className="mb-4 text-sm text-red">{serverError}</p>
       )}
       {successMsg && (
-        <p className="mb-4 text-sm text-celadon">{successMsg}</p>
+        <p className="mb-4 text-sm text-green">{successMsg}</p>
       )}
 
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div>
-          <label htmlFor="email" className="block text-sm text-honeydew/80 mb-1">Email</label>
+          <label htmlFor="email" className="block text-sm text-muted mb-1">Email</label>
           <input
             id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg bg-grape-dark border border-grape-light px-3 py-2 text-honeydew placeholder:text-honeydew/40 focus:outline-none focus:border-peony focus:ring-1 focus:ring-peony"
+            className="w-full rounded-lg bg-navy border border-border px-3 py-2 text-text placeholder:text-muted/40 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue"
           />
-          {fieldErrors.email && <p className="mt-1 text-xs text-red-400">{fieldErrors.email}</p>}
+          {fieldErrors.email && <p className="mt-1 text-xs text-red">{fieldErrors.email}</p>}
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-sm text-honeydew/80 mb-1">Password</label>
+          <label htmlFor="password" className="block text-sm text-muted mb-1">Password</label>
           <input
             id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-lg bg-grape-dark border border-grape-light px-3 py-2 text-honeydew placeholder:text-honeydew/40 focus:outline-none focus:border-peony focus:ring-1 focus:ring-peony"
+            className="w-full rounded-lg bg-navy border border-border px-3 py-2 text-text placeholder:text-muted/40 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue"
           />
-          {fieldErrors.password && <p className="mt-1 text-xs text-red-400">{fieldErrors.password}</p>}
+          {fieldErrors.password && <p className="mt-1 text-xs text-red">{fieldErrors.password}</p>}
         </div>
 
         {/* username (signup only) */}
         {mode === 'signup' && (
           <div>
-            <label htmlFor="username" className="block text-sm text-honeydew/80 mb-1">Username</label>
+            <label htmlFor="username" className="block text-sm text-muted mb-1">Username</label>
             <input
               id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-lg bg-grape-dark border border-grape-light px-3 py-2 text-honeydew placeholder:text-honeydew/40 focus:outline-none focus:border-peony focus:ring-1 focus:ring-peony"
+              className="w-full rounded-lg bg-navy border border-border px-3 py-2 text-text placeholder:text-muted/40 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue"
             />
-            {fieldErrors.username && <p className="mt-1 text-xs text-red-400">{fieldErrors.username}</p>}
+            {fieldErrors.username && <p className="mt-1 text-xs text-red">{fieldErrors.username}</p>}
           </div>
         )}
 
         {/* confirm password (signup only) */}
         {mode === 'signup' && (
           <div>
-            <label htmlFor="confirmPassword" className="block text-sm text-honeydew/80 mb-1">Confirm Password</label>
+            <label htmlFor="confirmPassword" className="block text-sm text-muted mb-1">Confirm Password</label>
             <input
               id="confirmPassword"
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-lg bg-grape-dark border border-grape-light px-3 py-2 text-honeydew placeholder:text-honeydew/40 focus:outline-none focus:border-peony focus:ring-1 focus:ring-peony"
+              className="w-full rounded-lg bg-navy border border-border px-3 py-2 text-text placeholder:text-muted/40 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue"
             />
-            {fieldErrors.confirmPassword && <p className="mt-1 text-xs text-red-400">{fieldErrors.confirmPassword}</p>}
+            {fieldErrors.confirmPassword && <p className="mt-1 text-xs text-red">{fieldErrors.confirmPassword}</p>}
           </div>
         )}
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-2 rounded-lg bg-peony hover:bg-peony/80 disabled:opacity-50 text-white font-medium transition-colors"
+          className="w-full py-2 rounded-lg bg-blue hover:bg-blue-dim disabled:opacity-50 text-white font-medium transition-colors"
         >
           {loading ? 'Please wait…' : mode === 'login' ? 'Log In' : 'Sign Up'}
         </button>
