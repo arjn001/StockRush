@@ -31,6 +31,6 @@
 
 
 body {
-  @apply bg-navy text-honeydew antialiased;
+  @apply bg-navy text-text antialiased;
   font-family: 'Inter', system-ui, sans-serif;
 }
