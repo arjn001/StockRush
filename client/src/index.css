@@ -1,28 +1,36 @@
 @import "tailwindcss";
 
 /*
- * ── StockRush brand palette ────────────────────────────
- * Registered as Tailwind theme tokens so every component
- * can use utility classes
- *
- * Vintage Grape  #493657  — primary dark / card backgrounds
- * Sweet Peony    #CE7DA5  — accent / CTAs / active states
- * Celadon        #BEE5BF  — positive indicators / highlights
- * Honeydew       #DFF3E3  — default text / light surfaces
- * Peach Fuzz     #FFD1BA  — warm accent / sub-headings
+ * ── StockRush brand palette ─────────────────────────────
+ * Dark Navy     #0A0E1A  — primary background
+ * Surface       #111827  — card / panel backgrounds  
+ * Surface-alt   #1C2333  — elevated cards
+ * Border        #1F2D40  — subtle borders
+ * Blue          #3B82F6  — primary accent / CTAs
+ * Blue-dim      #1D4ED8  — hover states
+ * Green         #10B981  — gains / positive
+ * Green-dim     #059669  — hover gains
+ * Red           #EF4444  — losses / negative
+ * Muted         #6B7280  — secondary text
+ * Text          #F9FAFB  — primary text
  */
+
 @theme {
-  --color-grape: #493657;
-  --color-grape-dark: #2E1F3A;
-  --color-grape-light: #5E4570;
-  --color-peony: #CE7DA5;
-  --color-celadon: #5FAF73;
-  --color-honeydew: #DFF3E3;
-  --color-peach: #FFD1BA;
+  --color-navy:        #0A0E1A;
+  --color-surface:     #111827;
+  --color-surface-alt: #1C2333;
+  --color-border:      #1F2D40;
+  --color-blue:        #3B82F6;
+  --color-blue-dim:    #1D4ED8;
+  --color-green:       #10B981;
+  --color-green-dim:   #059669;
+  --color-red:         #EF4444;
+  --color-muted:       #6B7280;
+  --color-text:        #F9FAFB;
 }
 
 
 body {
-  @apply bg-grape-dark text-honeydew antialiased;
+  @apply bg-navy text-honeydew antialiased;
   font-family: 'Inter', system-ui, sans-serif;
 }
