@@ -1,34 +1,34 @@
+import { Link } from 'react-router-dom'
 import LoginForm from '../components/LoginForm'
-import LandingInfo from '../components/LandingInfo'
-import MarketPreview from '../components/MarketPreview'
 
-/**
- * LoginPage — full-screen landing layout.
- *
- * Three columns on large screens (stack on mobile):
- *   1. Welcome / About (LandingInfo)
- *   2. Market snapshot placeholder (MarketPreview)
- *   3. Login / Sign-up form (LoginForm)
- */
 function LoginPage() {
   return (
-    <div className="min-h-screen bg-grape-dark text-honeydew flex items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Welcome + About */}
-        <div className="lg:col-span-1 flex flex-col justify-center space-y-6">
-          <LandingInfo />
-        </div>
+    <div className="min-h-screen bg-navy text-text flex flex-col">
 
-        {/* Center: Market preview */}
-        <div className="lg:col-span-1 flex flex-col justify-end">
-          <MarketPreview />
+      <header className="w-full px-6 md:px-16 py-4 flex items-center justify-between border-b border-border bg-navy/95 sticky top-0 z-50">
+        <Link to="/" className="text-xl font-extrabold tracking-tight">
+          Stock<span className="text-blue">Rush</span>
+        </Link>
+        <div className="flex items-center gap-3">
+          <span className="text-sm text-muted">No account yet?</span>
+          <Link to="/register" className="px-4 py-2 text-sm font-semibold rounded-lg bg-blue hover:bg-blue-dim text-white transition-colors">
+            Sign Up Free
+          </Link>
         </div>
+      </header>
 
-        {/* Right: Auth form */}
-        <div className="lg:col-span-1 flex flex-col justify-center">
-          <div className="rounded-2xl border border-grape-light bg-grape/80 p-8 shadow-lg">
-            <LoginForm />
+      <div className="flex-1 flex items-center justify-center px-6 py-16">
+        <div className="w-full max-w-sm space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-text">Welcome back</h1>
+            <p className="text-sm text-muted mt-1">Sign in to your StockRush account</p>
           </div>
+          <div className="rounded-xl border border-border bg-surface p-6 shadow-lg">
+            <LoginForm initialMode="login" />
+          </div>
+          <p className="text-xs text-muted text-center">
+            Paper trading simulator · No real money involved
+          </p>
         </div>
       </div>
     </div>
