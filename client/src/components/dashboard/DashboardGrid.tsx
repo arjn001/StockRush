@@ -10,6 +10,7 @@ import { Responsive, useContainerWidth } from 'react-grid-layout'
 import type { LayoutItem } from 'react-grid-layout'
 import { DEFAULT_WIDGETS } from '../../types/dashboard'
 import type { DashboardWidget } from '../../types/dashboard'
+import LineChartWidget from './widgets/LineChartWidget'
 
 /** Convert our DashboardWidget[] → LayoutItem[] for react-grid-layout */
 function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
@@ -19,11 +20,25 @@ function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
   }))
 }
 
+/** Resolve a DashboardWidget to the correct React component */
+function renderWidget(widget: DashboardWidget) {
+  switch (widget.type) {
+    case 'line-chart':
+      return <LineChartWidget config={widget.config} />
+    default:
+      return (
+        <div className="w-full h-full flex items-center justify-center">
+          <span className="text-sm text-muted">{widget.type}</span>
+        </div>
+      )
+  }
+}
+
 function DashboardGrid() {
   const { width, containerRef } = useContainerWidth()
 
   const [editMode, setEditMode] = useState(false)
-  const [widgets] = useState<DashboardWidget[]>(DEFAULT_WIDGETS)
+  const [widgets] = useState<DashboardWidget[]>(DEFAULT_WIDGETS) 
   const [gridLayout, setGridLayout] = useState<LayoutItem[]>(() => toGridLayout(DEFAULT_WIDGETS))
 
   const handleLayoutChange = useCallback((newLayout: readonly LayoutItem[]) => {
@@ -68,11 +83,9 @@ function DashboardGrid() {
         {widgets.map((w) => (
           <div
             key={w.id}
-            className="rounded-xl border border-border bg-surface flex items-center justify-center"
+            className="rounded-xl border border-border bg-surface overflow-hidden"
           >
-            <span className="text-sm text-muted">
-              {w.type === 'line-chart' ? ` ${(w.config.symbol as string).toUpperCase()}` : w.type}
-            </span>
+            {renderWidget(w)}
           </div>
         ))}
       </Responsive>}
