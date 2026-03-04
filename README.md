@@ -136,7 +136,7 @@ stockrush/
   - Deliverables: `server/src/controllers/marketController.js`, `server/src/routes/markets.js`, `server/src/services/alphaVantageAdapter.js`, `server/src/services/coinGeckoAdapter.js`, `server/src/utils/cache.js`
 
 - **[STOCK-72](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-72) — Create database seed script with test data**
-  - Branch: [`STOCK-72-create-database-seed-script-with-test-data`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-72-create-database-seed-script-with-test-data)
+  - Branch: [`STOCK-72-create-database-seed-script-with-test-data`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-72-create-database-seed-script-with-test-data)
   - Deliverables: `database/seeds/seeds_data.sql`
 
 - **[STOCK-84](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-84) — Post-sprint: Create landing page for all users and dashboard for registered users**
@@ -144,8 +144,23 @@ stockrush/
   - [PR #13](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/13) — Merged into dev
   - Deliverables: `client/src/pages/LandingPage.tsx`, `client/src/pages/DashboardPage.tsx`, `client/src/index.css` (navy theme), `client/src/router.tsx`, `client/src/components/Navbar.tsx`, `client/src/components/LoginForm.tsx`, `client/src/pages/LoginPage.tsx`, `client/src/pages/RegisterPage.tsx`
 
-### Sampada
-_To be filled in by Sampada_
+### Sampada — "Implemented the login endpoint with JWT authentication, wrote unit tests for auth flows, integrated CoinGecko and Alpha Vantage APIs, and researched JWT and bcrypt authentication."
+
+- **[STOCK-22](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-22) — Implement login endpoint with JWT token generation and auth middleware for protected routes**
+  - Branch: [`feature/STOCK-22-3.-implement-login-endpoint-wit`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-22-3.-implement-login-endpoint-wit)
+  - Deliverables: `server/src/controllers/authController.js` (login), `server/src/middleware/authMiddleware.js`
+
+- **[STOCK-28](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-28) — Write unit tests for registration, login, and auth middleware**
+  - Branch: [`feature/STOCK-28-5-write-unit-tests-for-registra`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-28-5-write-unit-tests-for-registra)
+  - Deliverables: `server/tests/auth.test.js`
+
+- **[STOCK-41](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-41) — Implement CoinGecko and Alpha Vantage API integration with data normalization**
+  - Branch: [`feature/STOCK-41-implement-coingecko-and-alpha-v`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-41-implement-coingecko-and-alpha-v)
+  - Deliverables: `server/src/services/coinGeckoService.js`, `server/src/services/alphaVantageService.js`
+
+- **[STOCK-62](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-62) — Design project logo and research JWT and bcrypt authentication flow in Express**
+  - [PR #2](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/2) — Merged into dev
+  - Deliverables: `img/stockrush_logo.png`, `research/Jwt-bcrypt-research.md`
 
 ### Nikola
 _To be filled in by Nikola_
@@ -153,8 +168,23 @@ _To be filled in by Nikola_
 ### Aleena
 _To be filled in by Aleena_
 
-### Angelica
-_To be filled in by Angelica_
+### Angelica — "Designed the app layout structure, implemented the navigation component, added protected routes for authenticated users, and researched CoinGecko and Alpha Vantage API rate limit strategies."
+
+- **[STOCK-36](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-36) — Design app layout structure using React Router**
+  - Branch: [`feature/STOCK-36-design-app-layout-structure-usi`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-36-design-app-layout-structure-usi)
+  - Deliverables: `client/src/components/AppLayout.tsx`, `client/src/router.tsx`
+
+- **[STOCK-37](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-37) — Implement navigation component (Navbar/Sidebar)**
+  - Branch: [`feature/STOCK-37-implement-navigation-component-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-37-implement-navigation-component-)
+  - Deliverables: `client/src/components/Navbar.tsx`
+
+- **[STOCK-39](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-39) — Add protected routes for authenticated users**
+  - Branch: [`feature/STOCK-39-add-protected-routes-for-authen`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-39-add-protected-routes-for-authen)
+  - Deliverables: `client/src/components/ProtectedRoute.tsx`
+
+- **[STOCK-66](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-66) — CoinGecko and Alpha Vantage API documentation and rate limit strategies**
+  - Branch: [`feature/STOCK-66-coingecko-and-alpha-vantage-api`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-66-coingecko-and-alpha-vantage-api)
+  - Deliverables: `research/coingecko-alpha-research.md`
 
 ---
 
