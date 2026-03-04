@@ -162,11 +162,47 @@ stockrush/
   - [PR #2](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/2) — Merged into dev
   - Deliverables: `img/stockrush_logo.png`, `research/Jwt-bcrypt-research.md`
 
-### Nikola
-_To be filled in by Nikola_
 
-### Aleena
-_To be filled in by Aleena_
+### Nikola — "Set up the frontend project, built registration and login UI, wrote comprehensive unit tests for API and caching logic, containerized the database setup, and created an interactive dashboard system."
+
+- **[STOCK-63](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-63) — Created the initial frontend project setup and configuration using React 18, Vite, and Tailwind CSS**
+  - Branch: [`STOCK-63-research-react-18-vite-and-tail`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-63-research-react-18-vite-and-tail)
+  - Deliverables: `client/vite.config.ts`, `client/tsconfig.json`, `client/package.json`
+
+- **[STOCK-26](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-26) — Built registration and login UI functionality with form validation, error handling, and redirect on success**
+  - Branch: [`feature/STOCK-26-4.-build-registration-and-login`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-26-4.-build-registration-and-login)
+  - Deliverables: `client/src/components/LoginForm.tsx`, `client/src/pages/LoginPage.tsx`, `client/src/pages/RegisterPage.tsx`, `client/src/utils/validators.ts`
+
+- **[STOCK-49](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-49) — Wrote comprehensive unit tests for the API and caching logic**
+  - Branch: [`feature/STOCK-49-5.write-unit-tests-for-api-adap`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-49-5.write-unit-tests-for-api-adap)
+  - Deliverables: `server/tests/adapters.test.js`, `server/tests/markets.test.js`
+
+- **[STOCK-64](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-64) — Containerized database setup; added PostgreSQL and Redis images and connected to the backend**
+  - Branch: [`feature/STOCK-64-research-postgresql-schema-setu`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-64-research-postgresql-schema-setu)
+  - Deliverables: `docker-compose.yml`, `docs/postgresql-setup.md`
+
+- **[STOCK-82](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-82) — Created an interactive dashboard system with which users can edit their portfolio view**
+  - Branch: [`feature/STOCK-82-post-sprint-fix-2-implement-drag`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-82-post-sprint-fix-2-implement-drag)
+  - Deliverables: `client/src/components/dashboard/DashboardGrid.tsx`, `client/src/components/dashboard/widgets/LineChartWidget.tsx`, `client/src/types/dashboard.ts`, `docs/adding-dashboard-widgets.md`
+
+### Aleena — "Created the route configuration for all main pages, wrote unit tests for routing and navigation, built the market browsing UI with price cards, and researched TradingView Lightweight Charts integration with React."
+
+- **[STOCK-38](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-38) — Create route configuration for all main pages**
+  - Branch: [`feature/STOCK-38-route-configuration`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-38-route-configuration)
+  - Deliverables: `client/src/router.tsx`
+
+- **[STOCK-40](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-40) — Write unit tests for routing and navigation behavior**
+  - Branch: [`feature/STOCK-40-unit-tests-routing-navigation`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-40-unit-tests-routing-navigation)
+  - Deliverables: `client/src/__tests__/routing.test.tsx`
+
+- **[STOCK-48](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-48) — Build market browsing UI with price cards and TradingView Lightweight Charts detail page**
+  - Branch: [`STOCK-48-build-market-browsing-ui`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-48-build-market-browsing-ui)
+  - Deliverables: `client/src/pages/MarketsPage.tsx`, `client/src/components/PriceCard.tsx`, `client/src/pages/AssetDetailPage.tsx`, `client/src/components/AssetChart.tsx`
+
+- **[STOCK-61](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-61) — TradingView Lightweight Charts integration with React**
+  - Branch: [`STOCK-61_ResearchChart`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-61_ResearchChart)
+  - Deliverables: `research/TradingView-charts.md`, `client/src/components/SPChart.tsx`
+
 
 ### Angelica — "Designed the app layout structure, implemented the navigation component, added protected routes for authenticated users, and researched CoinGecko and Alpha Vantage API rate limit strategies."
 
