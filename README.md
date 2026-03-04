@@ -159,18 +159,23 @@ _To be filled in by Angelica_
 ---
 
 ## Burn-Up Chart
-_[Insert Jira Burn-Up Chart screenshot here]_
+
+![Burn-Up Chart Sprint 1](./img/burnup_sprint1.png)
 
 ---
 
 ## Next Steps — Sprint 2
 
-### Arjun
-- Write trading API contracts (`POST /api/v1/trades/buy`, `POST /api/v1/trades/sell`, `GET /api/v1/portfolio`)
-- Implement full buy/sell trade engine with balance validation, portfolio upsert, and P&L tracking
-- Replace Alpha Vantage with Yahoo Finance (`yahoo-finance2`) to eliminate rate limits and ensure all 10 stocks always load
-- Build portfolio and trade history API endpoints (`GET /api/v1/portfolio`, `GET /api/v1/trades/history`)
-- Add portfolio snapshot endpoint to power the performance chart over time
+- Implement full buy/sell trading engine with balance validation and portfolio tracking
+- Replace Alpha Vantage with Yahoo Finance to eliminate API rate limits
+- Build portfolio page showing live holdings, P&L per asset, and total value
+- Build trade history page showing past buy/sell transactions
+- Add portfolio performance chart showing value over time using TradingView
+- Expand draggable dashboard widget system with portfolio and price card widgets
+- Persist dashboard layout to localStorage so customizations survive page refresh
+- Build watchlist page — add/remove assets with live prices
+- Build profile page showing user stats, balance, level, and XP
+- Restyle remaining pages (Markets, Asset Detail) to match navy theme
 
 ---
 
