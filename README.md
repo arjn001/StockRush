@@ -1,104 +1,282 @@
+# StockRush
+> Real-time trading simulator and portfolio platform with real market data, virtual money, and real competition.
 
-# Project Name: StockRush
-> Real Time trading simulator and portfolio platform with real market data, virtual money, real competition.
+## Table of Contents
+- [Our Team](#our-team)
+- [Description](#description)
+- [Technologies](#technologies)
+- [Project Structure](#project-structure)
+- [Features](#features)
+- [Sprint 1 Contributions](#sprint-1-contributions)
+- [Setup](#setup)
+- [Project Status](#project-status)
 
-## Description 
+---
 
-**Who are We?**
-We are a team of 5 Computer Science students at Texas State University, building StockRush for our Software Engineering Course
-- Arjun Gyawali
-- Sampada Niroula
-- Nikola Markovic
-- Aleena Tomy
-- Angelica Gonzalez
+## Our Team
+- **Arjun Gyawali**
+- **Sampada Niroula**
+- **Nikola Markovic**
+- **Aleena Tomy**
+- **Angelica Gonzalez**
 
-**What are We Creating?**
-A web-based trading simulator where users receive $10,000 in virtual money to trade in real time stocks and cryptocurrency.
-Users acan browse live markets, execute trades, track their portfolio with interactive charts. Additionally, they can also compete on leaderboards, and create custom prediction markets on any topic.
+Texas State University — CS3398 Software Engineering, Spring 2026
 
-**Who are We Doing it For? (The Audience?)**
+---
+
+## Description
+
+**What are we creating?**
+A web-based paper trading simulator where users receive **$10,000 in virtual money** to trade real-time stocks and cryptocurrency. Users can browse live markets, execute trades, track their portfolio with interactive charts, compete on leaderboards, and manage a personal watchlist.
+
+**Who is it for?**
 StockRush is designed for college students, aspiring investors, and anyone curious about trading but hesitant to risk real money. It is also for competitive users who enjoy fantasy sports-style competition and want to test their market instincts against friends.
 
-**Why are We Building This?**
-Financial literacy is one of the most important yet underserved skills for young adults. Most people are intimidated by the stock market because of the fear of losing real money and the complexity of existing platforms. StockRush removes those barriers by providing a risk-free, visually engaging, and gamified environment where users can build real intuition about trading and portfolio management.
+**Why are we building this?**
+Financial literacy is one of the most important yet underserved skills for young adults. Most people are intimidated by the stock market because of the fear of losing real money. StockRush removes those barriers by providing a risk-free, visually engaging, and gamified environment where users can build real intuition about trading and portfolio management.
+
+---
+
+## Technologies
+- [React 19](https://react.dev/) — Frontend UI library
+- [TypeScript](https://www.typescriptlang.org/) — Type-safe frontend development
+- [Tailwind CSS v4](https://tailwindcss.com/) — Utility-first CSS framework
+- [Lightweight Charts](https://tradingview.github.io/lightweight-charts/) — TradingView's financial charting library
+- [Node.js](https://nodejs.org/) + [Express](https://expressjs.com/) — Backend runtime and web framework
+- [PostgreSQL](https://www.postgresql.org/) — Relational database
+- [Redis](https://redis.io/) — In-memory caching for API rate limit management
+- [JWT](https://jwt.io/) + [bcrypt](https://www.npmjs.com/package/bcrypt) — Authentication and password hashing
+- [CoinGecko API](https://www.coingecko.com/en/api) — Live cryptocurrency data
+- [Alpha Vantage API](https://www.alphavantage.co/) — Live stock market data
+- [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) — Draggable/resizable dashboard widgets
+- [Vitest](https://vitest.dev/) — Testing framework
+- [Docker](https://www.docker.com/) — Containerized development environment
+- [GitKraken](https://www.gitkraken.com/) — Git client for version control
+- [Jira](https://www.atlassian.com/software/jira) — Project management and sprint tracking
+
+---
 
 ## Project Structure
 
 ```
 stockrush/
-├── client/src/            ← Frontend (React + TypeScript + Tailwind)
-│   ├── pages/             ← Page-level views (Dashboard, Login, etc.)
-│   ├── components/        ← Reusable UI components (Navbar, StockCard, etc.)
-│   ├── hooks/             ← Custom React hooks (useAuth, useFetch, etc.)
-│   ├── types/             ← TypeScript interfaces and type definitions
-│   └── assets/            ← Images, icons, and static files
-├── server/                ← Backend
-├── database/migrations/   ← SQL migration scripts
-└── docs/                  ← Architecture and documentation
+├── client/                    ← Frontend (React + TypeScript + Tailwind)
+│   └── src/
+│       ├── pages/             ← Page-level views (Dashboard, Markets, etc.)
+│       ├── components/        ← Reusable UI components (Navbar, PriceCard, etc.)
+│       ├── services/          ← API call functions (authService, marketService)
+│       ├── types/             ← TypeScript interfaces and type definitions
+│       └── utils/             ← Validators and helper functions
+├── server/                    ← Backend (Node.js + Express)
+│   └── src/
+│       ├── controllers/       ← Route handler logic
+│       ├── middleware/        ← Auth middleware (JWT verification)
+│       ├── routes/            ← Express route definitions
+│       └── services/          ← External API adapters + Redis cache
+├── database/
+│   ├── migrations/            ← SQL migration scripts
+│   └── seeds/                 ← Test data seed scripts
+├── docs/                      ← Architecture docs and API contracts
+└── research/                  ← Sprint research documents
 ```
 
-## General Info
-![StockRush Logo](./img/stockrush_logo.png)
-
-
-## Technologies
-- [React 18](https://react.dev/) — Frontend UI library
-- [Tailwind CSS](https://tailwindcss.com/) — Utility-first CSS framework
-- [Lightweight Charts](https://tradingview.github.io/lightweight-charts/) — TradingView's financial charting library
-- [Node.js](https://nodejs.org/) + [Express](https://expressjs.com/) — Backend runtime and web framework
-- [PostgreSQL](https://www.postgresql.org/) — Relational database
-- [Redis](https://redis.io/) — In-memory caching for API rate limit management
-- [Socket.io](https://socket.io/) — WebSocket library for real-time updates
-- [JWT](https://jwt.io/) + [bcrypt](https://www.npmjs.com/package/bcrypt) — Authentication and password hashing
-- [Jest](https://jestjs.io/) — Testing framework
-- [Docker](https://www.docker.com/) — Containerized development environment
-- [Bitbucket Pipelines](https://bitbucket.org/product/features/pipelines) — CI/CD pipeline
-- [GitKraken](https://www.gitkraken.com/) — Git client for version control
-- [Jira](https://www.atlassian.com/software/jira) — Project management and sprint tracking
-- [Swagger](https://swagger.io/) — API documentation
-
-
+---
 
 ## Features
 
-The following user stories describe the features planned across Sprint 1, 2, and 3:
+### Sprint 1 ✅
+- User registration and login with JWT authentication
+- $10,000 virtual balance on account creation
+- Live stock prices via Alpha Vantage API
+- Live crypto prices via CoinGecko API
+- Redis caching layer to manage API rate limits
+- Markets page with stocks and crypto browsing
+- Asset detail page with TradingView interactive chart
+- Public landing page with navy dark theme
+- Protected routes — dashboard requires login
+- Navbar with live balance display and logout
 
-### 1. User Registration & Login (Sprint 1)
+### Sprint 2 (In Progress)
+- Buy / Sell trading engine with balance validation
+- Portfolio page showing holdings and P&L
+- Trade history page
+- Portfolio performance chart over time
+- Draggable/resizable dashboard widget system
+- Watchlist page
+- Profile page
+- Yahoo Finance integration (replacing Alpha Vantage)
 
-As a new user, I would like to register an account and log in securely so that I can receive virtual currency and start trading.
+### Sprint 3 (Planned)
+- Global leaderboard ranked by portfolio return
+- Price alerts on watchlist assets
+- XP and leveling system tied to trading activity
 
-### 2. Market Browsing & Price Display (Sprint 1)
+---
 
-As a trader, I would like to browse real-time stock and cryptocurrency prices with interactive charts so that I can discover trading opportunities and make informed decisions.
+## Sprint 1 Contributions
 
-### 3. Trading — Buy/Sell (Sprint 2)
+### Arjun — "Designed and built the backend foundation: user database schema, authentication API, and the full market data layer with Redis caching and external API adapters."
 
-As a trader, I would like to buy and sell stocks and cryptocurrencies with my virtual currency so that I can build a portfolio and test my trading strategies.
+- **[STOCK-16](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-16) — Design users database table and API contracts for register, login, and me endpoints**
+  - Branch: [`feature/STOCK-16-1.-design-users-database-table-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-16-1.-design-users-database-table-)
+  - [PR #1](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/1) — Merged into dev
+  - Deliverables: `database/migrations/001_create_users_table.sql`, `docs/api-contracts/auth-endpoints.md`, system architecture diagram
 
-### 4. Trade History (Sprint 2)
+- **[STOCK-19](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-19) — Implement registration endpoint with input validation, bcrypt hashing, and $10K default balance**
+  - Branch: [`STOCK-19-2.-implement-registration-endpoints-with-input-validation-bcrypt-hashing-10K-default-balance`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-19-2.-implement-registration-endpoints-with-input-validation-bcrypt-hashing-10K-default-balance)
+  - [PR #3](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/3) — Merged into dev
+  - Deliverables: `server/src/controllers/authController.js`, `server/src/routes/auth.js`, `server/src/config/db.js`, `server/src/app.js`, `server/server.js`
 
-As a trader, I would like to view my complete trade history so that I can review past decisions and track my performance over time.
+- **[STOCK-65](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-65) — Design market data API layer with adapter pattern and Redis caching strategy**
+  - Branch: [`STOCK-65-design-market-data-api-layer-with-redis-caching`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-65-design-market-data-api-layer-with-redis-caching)
+  - Deliverables: `docs/api-contracts/market-endpoints.md`, `docs/architecture/market-data-design.md`, adapter pattern design, Redis TTL strategy
 
-### 5. Portfolio Dashboard (Sprint 2)
+- **[STOCK-47](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-47) — Build market REST API endpoints for listing, price, and history with search and filtering**
+  - Branch: [`STOCK-47-3.-build-market-rest-api-endpoints`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-47-3.-build-market-rest-api-endpoints)
+  - Deliverables: `server/src/controllers/marketController.js`, `server/src/routes/markets.js`, `server/src/services/alphaVantageAdapter.js`, `server/src/services/coinGeckoAdapter.js`, `server/src/utils/cache.js`
 
-As a trader, I would like to view a dashboard showing all my current holdings and total portfolio value so that I can monitor my investments at a glance.
+- **[STOCK-72](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-72) — Create database seed script with test data**
+  - Branch: [`STOCK-72-create-database-seed-script-with-test-data`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-72-create-database-seed-script-with-test-data)
+  - Deliverables: `database/seeds/seeds_data.sql`
 
-### 6. Portfolio Performance Charts (Sprint 2)
+- **[STOCK-84](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-84) — Post-sprint: Create landing page for all users and dashboard for registered users**
+  - Branch: [`feature/STOCK-84-post-sprint-create-a-landing-page-for-all-users-and-dashboard-for-registered-users`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-84-post-sprint-create-a-landing-page-for-all-users-and-dashboard-for-registered-users)
+  - [PR #13](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/13) — Merged into dev
+  - Deliverables: `client/src/pages/LandingPage.tsx`, `client/src/pages/DashboardPage.tsx`, `client/src/index.css` (navy theme), `client/src/router.tsx`, `client/src/components/Navbar.tsx`, `client/src/components/LoginForm.tsx`, `client/src/pages/LoginPage.tsx`, `client/src/pages/RegisterPage.tsx`
 
-As a trader, I would like to see interactive charts showing my portfolio value over time so that I can visualize my trading performance and identify trends.
+### Sampada — "Implemented the login endpoint with JWT authentication, wrote unit tests for auth flows, integrated CoinGecko and Alpha Vantage APIs, and researched JWT and bcrypt authentication."
 
-### 7. Leaderboards (Sprint 3)
+- **[STOCK-22](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-22) — Implement login endpoint with JWT token generation and auth middleware for protected routes**
+  - Branch: [`feature/STOCK-22-3.-implement-login-endpoint-wit`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-22-3.-implement-login-endpoint-wit)
+  - Deliverables: `server/src/controllers/authController.js` (login), `server/src/middleware/authMiddleware.js`
 
-As a competitive trader, I would like to view leaderboards ranking users by portfolio performance so that I can compare my results and stay motivated to improve my trading strategy.
+- **[STOCK-28](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-28) — Write unit tests for registration, login, and auth middleware**
+  - Branch: [`feature/STOCK-28-5-write-unit-tests-for-registra`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-28-5-write-unit-tests-for-registra)
+  - Deliverables: `server/tests/auth.test.js`
 
-### 8. User Profiles (Sprint 3)
+- **[STOCK-41](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-41) — Implement CoinGecko and Alpha Vantage API integration with data normalization**
+  - Branch: [`feature/STOCK-41-implement-coingecko-and-alpha-v`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-41-implement-coingecko-and-alpha-v)
+  - Deliverables: `server/src/services/coinGeckoService.js`, `server/src/services/alphaVantageService.js`
 
-As a user, I would like to view and manage my profile so that I can personalize my account and track my trading identity.
+- **[STOCK-62](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-62) — Design project logo and research JWT and bcrypt authentication flow in Express**
+  - [PR #2](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/2) — Merged into dev
+  - Deliverables: `img/stockrush_logo.png`, `research/Jwt-bcrypt-research.md`
 
-### 9. Watchlists & Alerts (Sprint 3)
 
-As a trader, I would like to add and manage a watchlist of stocks and cryptocurrencies so that I can monitor assets I'm interested in without trading them.
+### Nikola — "Set up the frontend project, built registration and login UI, wrote comprehensive unit tests for API and caching logic, containerized the database setup, and created an interactive dashboard system."
 
-### 10. App Shell & Navigation (Sprint 1)
+- **[STOCK-63](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-63) — Created the initial frontend project setup and configuration using React 18, Vite, and Tailwind CSS**
+  - Branch: [`STOCK-63-research-react-18-vite-and-tail`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-63-research-react-18-vite-and-tail)
+  - Deliverables: `client/vite.config.ts`, `client/tsconfig.json`, `client/package.json`
 
-As a user, I would like a consistent app layout with navigation so that I can easily move between features.
+- **[STOCK-26](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-26) — Built registration and login UI functionality with form validation, error handling, and redirect on success**
+  - Branch: [`feature/STOCK-26-4.-build-registration-and-login`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-26-4.-build-registration-and-login)
+  - Deliverables: `client/src/components/LoginForm.tsx`, `client/src/pages/LoginPage.tsx`, `client/src/pages/RegisterPage.tsx`, `client/src/utils/validators.ts`
+
+- **[STOCK-49](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-49) — Wrote comprehensive unit tests for the API and caching logic**
+  - Branch: [`feature/STOCK-49-5.write-unit-tests-for-api-adap`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-49-5.write-unit-tests-for-api-adap)
+  - Deliverables: `server/tests/adapters.test.js`, `server/tests/markets.test.js`
+
+- **[STOCK-64](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-64) — Containerized database setup; added PostgreSQL and Redis images and connected to the backend**
+  - Branch: [`feature/STOCK-64-research-postgresql-schema-setu`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-64-research-postgresql-schema-setu)
+  - Deliverables: `docker-compose.yml`, `docs/postgresql-setup.md`
+
+- **[STOCK-82](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-82) — Created an interactive dashboard system with which users can edit their portfolio view**
+  - Branch: [`feature/STOCK-82-post-sprint-fix-2-implement-drag`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-82-post-sprint-fix-2-implement-drag)
+  - Deliverables: `client/src/components/dashboard/DashboardGrid.tsx`, `client/src/components/dashboard/widgets/LineChartWidget.tsx`, `client/src/types/dashboard.ts`, `docs/adding-dashboard-widgets.md`
+
+### Aleena — "Created the route configuration for all main pages, wrote unit tests for routing and navigation, built the market browsing UI with price cards, and researched TradingView Lightweight Charts integration with React."
+
+- **[STOCK-38](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-38) — Create route configuration for all main pages**
+  - Branch: [`feature/STOCK-38-route-configuration`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-38-route-configuration)
+  - Deliverables: `client/src/router.tsx`
+
+- **[STOCK-40](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-40) — Write unit tests for routing and navigation behavior**
+  - Branch: [`feature/STOCK-40-unit-tests-routing-navigation`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-40-unit-tests-routing-navigation)
+  - Deliverables: `client/src/__tests__/routing.test.tsx`
+
+- **[STOCK-48](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-48) — Build market browsing UI with price cards and TradingView Lightweight Charts detail page**
+  - Branch: [`STOCK-48-build-market-browsing-ui`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-48-build-market-browsing-ui)
+  - Deliverables: `client/src/pages/MarketsPage.tsx`, `client/src/components/PriceCard.tsx`, `client/src/pages/AssetDetailPage.tsx`, `client/src/components/AssetChart.tsx`
+
+- **[STOCK-61](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-61) — TradingView Lightweight Charts integration with React**
+  - Branch: [`STOCK-61_ResearchChart`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-61_ResearchChart)
+  - Deliverables: `research/TradingView-charts.md`, `client/src/components/SPChart.tsx`
+
+
+### Angelica — "Designed the app layout structure, implemented the navigation component, added protected routes for authenticated users, and researched CoinGecko and Alpha Vantage API rate limit strategies."
+
+- **[STOCK-36](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-36) — Design app layout structure using React Router**
+  - Branch: [`feature/STOCK-36-design-app-layout-structure-usi`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-36-design-app-layout-structure-usi)
+  - Deliverables: `client/src/components/AppLayout.tsx`, `client/src/router.tsx`
+
+- **[STOCK-37](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-37) — Implement navigation component (Navbar/Sidebar)**
+  - Branch: [`feature/STOCK-37-implement-navigation-component-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-37-implement-navigation-component-)
+  - Deliverables: `client/src/components/Navbar.tsx`
+
+- **[STOCK-39](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-39) — Add protected routes for authenticated users**
+  - Branch: [`feature/STOCK-39-add-protected-routes-for-authen`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-39-add-protected-routes-for-authen)
+  - Deliverables: `client/src/components/ProtectedRoute.tsx`
+
+- **[STOCK-66](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-66) — CoinGecko and Alpha Vantage API documentation and rate limit strategies**
+  - Branch: [`feature/STOCK-66-coingecko-and-alpha-vantage-api`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-66-coingecko-and-alpha-vantage-api)
+  - Deliverables: `research/coingecko-alpha-research.md`
+
+---
+
+## Burn-Up Chart
+
+![Burn-Up Chart Sprint 1](./img/burnup_sprint1.png)
+
+---
+
+## Next Steps — Sprint 2
+
+- Implement full buy/sell trading engine with balance validation and portfolio tracking
+- Replace Alpha Vantage with Yahoo Finance to eliminate API rate limits
+- Build portfolio page showing live holdings, P&L per asset, and total value
+- Build trade history page showing past buy/sell transactions
+- Add portfolio performance chart showing value over time using TradingView
+- Expand draggable dashboard widget system with portfolio and price card widgets
+- Persist dashboard layout to localStorage so customizations survive page refresh
+- Build watchlist page — add/remove assets with live prices
+- Build profile page showing user stats, balance, level, and XP
+- Restyle remaining pages (Markets, Asset Detail) to match navy theme
+
+---
+
+## Setup
+
+### Prerequisites
+- Node.js v18+
+- PostgreSQL 14+
+- Redis 7+
+- Docker (optional)
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://bitbucket.org/cs3398-jawa-s26/stockrush.git
+cd stockrush
+
+# Install all dependencies (client + server)
+npm install
+
+# Set up environment variables
+cp server/.env.example server/.env
+# Fill in your PostgreSQL, Redis, JWT secret, and API keys in server/.env
+
+# Run database migrations
+psql -U postgres -d stockrush -f database/migrations/001_create_users_table.sql
+
+# Start development servers (both client and server)
+npm run dev
+```
+
+The client runs on `http://localhost:3000` and the server on `http://localhost:3001`.
+
+---
+
+## Project Status
+**In Progress** — Sprint 1 complete, Sprint 2 underway.
