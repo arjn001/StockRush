@@ -1,4 +1,4 @@
-const alphaVantageService = require('../services/alphaVantageService');
+const yahooFinance = require('../services/yahooFinanceAdapter');
 const coinGeckoService = require('../services/coinGeckoService');
 
 /**
@@ -37,18 +37,16 @@ const getCryptoMarkets = async (req, res) => {
 const getStockMarkets = async (req, res) => {
   try {
     const { search = '' } = req.query;
-    // Alpha Vantage doesn't have a list endpoint on free tier
-    // Return a curated list of popular stocks
     const popularStocks = ['AAPL', 'GOOGL', 'MSFT', 'AMZN', 'TSLA', 'META', 'NVDA', 'JPM', 'V', 'WMT'];
 
-    // Fetch each stock sequentially (AV rate-limits concurrent calls)
-    const results = [];
-    for (const symbol of popularStocks) {
-      const stock = await alphaVantageService.getStockPrice(symbol);
-      if (stock) results.push(stock); // skip symbols that returned null
-    }
+    // Fetch all stocks in parallel — Yahoo Finance has no rate limits
+    const settled = await Promise.allSettled(
+      popularStocks.map((symbol) => yahooFinance.fetchStockPrice(symbol))
+    );
+    const results = settled
+      .filter((r) => r.status === 'fulfilled' && r.value)
+      .map((r) => r.value);
 
-    // Optional client-side search filter on the populated results
     if (search) {
       const filtered = results.filter((stock) =>
         stock.symbol.toLowerCase().includes(search.toLowerCase()) ||
@@ -86,7 +84,7 @@ const getPrice = async (req, res) => {
     if (type === 'crypto') {
       data = await coinGeckoService.getCryptoPrice(symbol.toLowerCase());
     } else {
-      data = await alphaVantageService.getStockPrice(symbol.toUpperCase());
+      data = await yahooFinance.fetchStockPrice(symbol.toUpperCase());
     }
 
     if (!data) {
@@ -120,7 +118,7 @@ const getHistory = async (req, res) => {
     if (type === 'crypto') {
       prices = await coinGeckoService.getCryptoHistory(symbol.toLowerCase(), range);
     } else {
-      prices = await alphaVantageService.getStockHistory(symbol.toUpperCase());
+      prices = await yahooFinance.fetchStockHistory(symbol.toUpperCase());
     }
 
     res.json({

@@ -5,7 +5,8 @@
  * Author: Arjun
  */
 
-const yahooFinance = require('yahoo-finance2').default;
+const YahooFinance = require('yahoo-finance2').default;
+const yahooFinance = new YahooFinance({ suppressNotices: ['ripHistorical'] });
 
 const fetchStockPrice = async (symbol) => {
   const quote = await yahooFinance.quote(symbol);
