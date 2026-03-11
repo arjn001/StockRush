@@ -21,3 +21,20 @@ const fetchStockPrice = async (symbol) => {
     last_updated: new Date().toISOString(),
   };
 };
+
+const fetchStockHistory = async (symbol) => {
+    const result = await yahooFinance.historical(symbol, {
+      period1: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
+      period2: new Date(),
+      interval: '1d',
+    });
+  
+    if (!result || result.length === 0) return [];
+  
+    return result.map((entry) => ({
+      timestamp: new Date(entry.date).toISOString(),
+      price: entry.close,
+    }));
+  };
+  
+  module.exports = { fetchStockPrice, fetchStockHistory };
