@@ -36,7 +36,7 @@ function MarketsPage() {
       if (activeTab === 'stocks') {
         result = await getStockMarkets(search || undefined);
       } else {
-        result = await getCryptoMarkets(1, 5, search || undefined);
+        result = await getCryptoMarkets(1, 20, search || undefined);
       }
 
       setAssets(result.markets);
