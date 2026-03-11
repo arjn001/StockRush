@@ -27,6 +27,7 @@ export interface PricePoint {
 
 /** Current quote for a stock or crypto asset (from /:symbol/price) */
 export interface StockQuote {
+  id?: string;       // ← CoinGecko coin ID e.g. 'bitcoin', 'ethereum'
   symbol: string;
   name: string;
   price: number;

@@ -8,6 +8,7 @@
 import { useNavigate } from 'react-router-dom';
 
 interface PriceCardProps {
+  id?: string;         // ← CoinGecko ID for crypto (e.g. 'bitcoin')
   symbol: string;
   name: string;
   price: number;
@@ -34,12 +35,14 @@ function formatUSD(amount: number): string {
   });
 }
 
-function PriceCard({ symbol, name, price, change24h, marketType }: PriceCardProps) {
+function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCardProps) {
   const navigate = useNavigate();
   const isPositive = change24h >= 0;
 
   function handleClick() {
-    navigate(`/markets/${marketType}/${symbol}`);
+    // For crypto use the CoinGecko ID (e.g. 'bitcoin'), for stocks use symbol (e.g. 'AAPL')
+    const identifier = marketType === 'crypto' ? (id ?? symbol.toLowerCase()) : symbol;
+    navigate(`/markets/${marketType}/${identifier}`);
   }
 
   return (

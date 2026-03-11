@@ -85,12 +85,20 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
   const [hoverPrice, setHoverPrice] = useState<number | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
 
-  // Transform API data → chart format
+  // Transform API data → chart format, deduplicate and sort by time
   const allData: ChartDataPoint[] = useMemo(() => {
-    return prices.map((point) => ({
-      time: point.timestamp.split('T')[0],
-      value: point.price,
-    }));
+    const seen = new Set<string>();
+    return prices
+      .map((point) => ({
+        time: point.timestamp.split('T')[0],
+        value: point.price,
+      }))
+      .filter((point) => {
+        if (seen.has(point.time)) return false;
+        seen.add(point.time);
+        return true;
+      })
+      .sort((a, b) => (a.time > b.time ? 1 : -1));
   }, [prices]);
 
   // Slice to selected timeframe

@@ -168,6 +168,7 @@ function MarketsPage() {
           {assets.map((asset) => (
             <PriceCard
               key={asset.symbol}
+              id={asset.id}
               symbol={asset.symbol}
               name={asset.name}
               price={asset.price}

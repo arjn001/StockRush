@@ -11,11 +11,11 @@ const fetchCryptoList = async (page = 1, limit = 20) => {
       per_page: limit,
       page: page,
       sparkline: false,
-      x_cg_demo_api_key: API_KEY
     },
   });
 
   return response.data.map((coin) => ({
+    id: coin.id,          // ← e.g. 'bitcoin', 'ethereum'
     symbol: coin.symbol.toUpperCase(),
     name: coin.name,
     price: coin.current_price,
@@ -67,4 +67,3 @@ const fetchCryptoPrice = async (coinId) => {
   };
   
   module.exports = { fetchCryptoList, fetchCryptoPrice, fetchCryptoHistory };
-  

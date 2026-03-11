@@ -35,6 +35,7 @@ const getCryptoList = async (page = 1, limit = 20, search = '') => {
 
     // Normalize the data
     const normalized = response.data.map(coin => ({
+      id: coin.id,          // ← e.g. 'bitcoin', 'ethereum'
       symbol: coin.symbol.toUpperCase(),
       name: coin.name,
       price: coin.current_price,
@@ -98,6 +99,7 @@ const getCryptoPrice = async (symbol) => {
       change_24h: coin.market_data.price_change_percentage_24h,
       high_24h: coin.market_data.high_24h.usd,
       low_24h: coin.market_data.low_24h.usd,
+      volume_24h: coin.market_data.total_volume.usd,
       market_type: 'crypto',
       last_updated: coin.last_updated
     };
