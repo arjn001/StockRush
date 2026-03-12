@@ -42,7 +42,8 @@ function formatUSD(amount: number): string {
 }
 
 /** Format large numbers with suffix */
-function formatVolume(volume: number): string {
+function formatVolume(volume: number | undefined): string {
+  if (volume == null || isNaN(volume)) return '—';
   if (volume >= 1_000_000_000) return `$${(volume / 1_000_000_000).toFixed(2)}B`;
   if (volume >= 1_000_000) return `$${(volume / 1_000_000).toFixed(2)}M`;
   if (volume >= 1_000) return `$${(volume / 1_000).toFixed(2)}K`;

@@ -1,7 +1,7 @@
 // @deprecated — use alphaVantageService.js (stocks) and coinGeckoService.js (crypto) directly.
 const cache = require('../utils/cache');
 const coinGecko = require('./coinGeckoAdapter');
-const alphaVantage = require('./alphaVantageAdapter');
+const alphaVantage = require('./yahooFinanceAdapter');
 
 // TTL values in seconds
 const CRYPTO_LIST_TTL = 60;
