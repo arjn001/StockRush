@@ -228,6 +228,15 @@ function AssetDetailPage() {
         />
       </div>
 
+      {/* ── Trade Toolbar ──────────────────────────────────────── */}
+      <div className="mb-4">
+        <TradePanel
+          symbol={assetSymbol}
+          marketType={assetType as 'stock' | 'crypto'}
+          currentPrice={quote.price}
+        />
+      </div>
+
       {/* ── Chart Section ────────────────────────────────────── */}
       <div className="rounded-2xl border border-border bg-surface-alt p-6 mb-6">
         <AssetChart prices={prices} height={350} />
