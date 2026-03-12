@@ -15,6 +15,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AssetChart from '../components/AssetChart';
+import TradePanel from '../components/TradePanel';
 import {
   getStockPrice,
   getStockHistory,
@@ -216,6 +217,15 @@ function AssetDetailPage() {
           </span>
         </div>
         <p className="text-honeydew/50">{quote.name}</p>
+      </div>
+
+      {/* ── Trade Toolbar ──────────────────────────────────────── */}
+      <div className="mb-4">
+        <TradePanel
+          symbol={assetSymbol}
+          marketType={assetType as 'stock' | 'crypto'}
+          currentPrice={quote.price}
+        />
       </div>
 
       {/* ── Chart Section ────────────────────────────────────── */}
