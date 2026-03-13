@@ -1,33 +1,80 @@
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck
 import { useState, useEffect } from 'react';
+import { getStockMarkets, getCryptoMarkets } from '../../../services/marketService';
+import type { StockQuote } from '../../../services/marketService';
 import type { WidgetType } from '../../../types/dashboard';
 
 interface AddWidgetModalProps {
   isOpen: boolean;
   onClose: () => void;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onAdd: (type: WidgetType, config: Record<string, unknown>) => void;
 }
 
-export default function AddWidgetModal({ isOpen, onClose }: AddWidgetModalProps) {
+export default function AddWidgetModal({ isOpen, onClose, onAdd }: AddWidgetModalProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedType, setSelectedType] = useState<WidgetType | null>(null);
+
+  // Search Step State
+  const [marketType, setMarketType] = useState<'stock' | 'crypto'>('stock');
+  const [search, setSearch] = useState('');
+  const [results, setResults] = useState<StockQuote[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedAsset, setSelectedAsset] = useState<StockQuote | null>(null);
 
   // Reset state when modal opens
   useEffect(() => {
     if (isOpen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStep(1);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedType(null);
+      setMarketType('stock');
+      setSearch('');
+      setResults([]);
+      setSelectedAsset(null);
+      setError(null);
     }
   }, [isOpen]);
+
+  // Fetch results based on search input
+  useEffect(() => {
+    if (step !== 2) return;
+
+    const timeout = setTimeout(async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        let res;
+        if (marketType === 'stock') {
+          res = await getStockMarkets(search || undefined);
+        } else {
+          res = await getCryptoMarkets(1, 10, search || undefined);
+        }
+        setResults(res.markets || []);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Search failed');
+        setResults([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [search, marketType, step]);
 
   if (!isOpen) return null;
 
   const handleNext = () => {
     if (selectedType) setStep(2);
+  };
+
+  const handleAdd = () => {
+    if (selectedType && selectedAsset) {
+      // Use the id for crypto if available, otherwise fallback to lowercase symbol
+      const symbol = marketType === 'crypto' 
+        ? (selectedAsset.id ?? selectedAsset.symbol.toLowerCase()) 
+        : selectedAsset.symbol;
+      
+      onAdd(selectedType, { symbol, marketType });
+    }
   };
 
   return (
@@ -36,9 +83,14 @@ export default function AddWidgetModal({ isOpen, onClose }: AddWidgetModalProps)
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border bg-surface-alt">
           <h2 className="text-lg font-bold text-text">
-            {step === 1 ? 'Choose a Widget' : 'Configure Widget'}
+            {step === 1 ? 'Choose a Widget' : 'Select an Asset'}
           </h2>
-          <button onClick={onClose} className="text-muted hover:text-text p-1">✕</button>
+          <button
+            onClick={onClose}
+            className="text-muted hover:text-text transition-colors p-1"
+          >
+            ✕
+          </button>
         </div>
 
         {/* Content Body */}
@@ -74,8 +126,68 @@ export default function AddWidgetModal({ isOpen, onClose }: AddWidgetModalProps)
               </button>
             </div>
           ) : (
-            <div className="min-h-[200px] flex items-center justify-center">
-              <p className="text-muted text-sm">Step 2: Asset Search UI goes here.</p>
+            <div className="space-y-4 flex flex-col h-full">
+              {/* Asset Type Toggle */}
+              <div className="flex rounded-lg bg-surface-alt/50 border border-border p-1">
+                <button
+                  onClick={() => { setMarketType('stock'); setSearch(''); setSelectedAsset(null); }}
+                  className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                    marketType === 'stock' ? 'bg-celadon/20 text-celadon' : 'text-muted hover:text-text'
+                  }`}
+                >
+                  Stocks
+                </button>
+                <button
+                  onClick={() => { setMarketType('crypto'); setSearch(''); setSelectedAsset(null); }}
+                  className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+                    marketType === 'crypto' ? 'bg-celadon/20 text-celadon' : 'text-muted hover:text-text'
+                  }`}
+                >
+                  Crypto
+                </button>
+              </div>
+
+              {/* Search Bar */}
+              <input
+                type="text"
+                placeholder={`Search ${marketType}…`}
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setSelectedAsset(null); }}
+                className="w-full bg-surface-alt border border-border rounded-lg px-3 py-2 text-sm text-text placeholder-muted focus:outline-none focus:border-blue"
+              />
+
+              {/* Results List */}
+              <div className="flex-1 overflow-y-auto border border-border rounded-lg bg-surface-alt/30 min-h-[200px]">
+                {loading ? (
+                  <div className="p-4 text-center text-xs text-muted">Searching...</div>
+                ) : error ? (
+                  <div className="p-4 text-center text-xs text-peony">{error}</div>
+                ) : results.length === 0 ? (
+                  <div className="p-4 text-center text-xs text-muted">No results found</div>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {results.map((asset) => {
+                      const isSelected = selectedAsset?.symbol === asset.symbol;
+                      return (
+                        <li key={asset.symbol}>
+                          <button
+                            onClick={() => setSelectedAsset(asset)}
+                            className={`w-full text-left px-3 py-2 text-sm flex justify-between items-center transition-colors ${
+                              isSelected ? 'bg-blue/20 text-blue font-medium' : 'hover:bg-surface-alt text-text'
+                            }`}
+                          >
+                            <div>
+                              <span className="font-bold">{asset.symbol.toUpperCase()}</span>
+                              <span className="text-xs text-muted ml-2">{asset.name}</span>
+                            </div>
+                            {isSelected && <span className="text-blue">✓</span>}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -84,7 +196,7 @@ export default function AddWidgetModal({ isOpen, onClose }: AddWidgetModalProps)
         <div className="p-4 border-t border-border bg-surface-alt flex justify-between">
           {step === 2 ? (
             <button
-              onClick={() => setStep(1)}
+              onClick={() => { setStep(1); setSelectedAsset(null); }}
               className="px-4 py-2 text-sm text-text bg-surface border border-border rounded-lg hover:bg-surface-alt"
             >
               Back
@@ -93,7 +205,7 @@ export default function AddWidgetModal({ isOpen, onClose }: AddWidgetModalProps)
             <div /> // Spacer
           )}
 
-          {step === 1 && (
+          {step === 1 ? (
             <button
               onClick={handleNext}
               disabled={!selectedType}
@@ -104,6 +216,18 @@ export default function AddWidgetModal({ isOpen, onClose }: AddWidgetModalProps)
               }`}
             >
               Continue
+            </button>
+          ) : (
+            <button
+              onClick={handleAdd}
+              disabled={!selectedAsset}
+              className={`px-4 py-2 text-sm font-semibold rounded-lg ${
+                selectedAsset
+                  ? 'bg-blue text-white hover:bg-blue/90'
+                  : 'bg-surface-alt text-muted cursor-not-allowed border border-border'
+              }`}
+            >
+              Add to Dashboard
             </button>
           )}
         </div>
