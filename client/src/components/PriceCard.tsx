@@ -79,16 +79,21 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
         </div>
 
         {/* Change badge */}
-        <span
-          className={`ml-2 shrink-0 inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
-            isPositive
-              ? 'bg-celadon/15 text-celadon'
-              : 'bg-peony/15 text-peony'
-          }`}
-        >
-          {isPositive ? '▲' : '▼'} {isPositive ? '+' : ''}
-          {change24h.toFixed(2)}%
-        </span>
+        <div className="flex flex-col items-end shrink-0 ml-2">
+          <span className="text-[9px] uppercase tracking-wider text-honeydew/40 mb-1">
+            Daily Price Change
+          </span>
+          <span
+            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
+              isPositive
+                ? 'bg-celadon/15 text-celadon'
+                : 'bg-peony/15 text-peony'
+            }`}
+          >
+            {isPositive ? '▲' : '▼'} {isPositive ? '+' : ''}
+            {change24h.toFixed(2)}%
+          </span>
+        </div>
       </div>
 
       {/* Price */}
