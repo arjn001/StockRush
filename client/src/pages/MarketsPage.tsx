@@ -26,7 +26,6 @@ function MarketsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch market data when tab or search changes
   const fetchMarkets = useCallback(async () => {
     try {
       setLoading(true);
@@ -36,7 +35,7 @@ function MarketsPage() {
       if (activeTab === 'stocks') {
         result = await getStockMarkets(search || undefined);
       } else {
-        result = await getCryptoMarkets(1, 20, search || undefined);
+        result = await getCryptoMarkets(1, 5, search || undefined);
       }
 
       setAssets(result.markets);
@@ -49,7 +48,6 @@ function MarketsPage() {
   }, [activeTab, search]);
 
   useEffect(() => {
-    // Debounce search input
     const timeout = setTimeout(fetchMarkets, 300);
     return () => clearTimeout(timeout);
   }, [fetchMarkets]);
@@ -58,8 +56,8 @@ function MarketsPage() {
     <div className="max-w-7xl mx-auto">
       {/* ── Header ──────────────────────────────────────────── */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-honeydew">Markets</h1>
-        <p className="text-honeydew/50 mt-1">
+        <h1 className="text-3xl font-bold text-text">Markets</h1>
+        <p className="text-muted mt-1">
           Browse live prices for stocks and cryptocurrencies.
         </p>
       </div>
@@ -67,13 +65,13 @@ function MarketsPage() {
       {/* ── Controls: Tabs + Search ─────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
         {/* Tab Switcher */}
-        <div className="flex rounded-lg bg-grape/60 border border-grape-light/40 p-1">
+        <div className="flex rounded-lg bg-surface border border-border p-1">
           <button
             onClick={() => { setActiveTab('stocks'); setSearch(''); }}
             className={`px-5 py-2 text-sm font-semibold rounded-md transition-colors ${
               activeTab === 'stocks'
-                ? 'bg-celadon/20 text-celadon'
-                : 'text-honeydew/50 hover:text-honeydew'
+                ? 'bg-blue/20 text-blue'
+                : 'text-muted hover:text-text'
             }`}
           >
             Stocks
@@ -82,8 +80,8 @@ function MarketsPage() {
             onClick={() => { setActiveTab('crypto'); setSearch(''); }}
             className={`px-5 py-2 text-sm font-semibold rounded-md transition-colors ${
               activeTab === 'crypto'
-                ? 'bg-celadon/20 text-celadon'
-                : 'text-honeydew/50 hover:text-honeydew'
+                ? 'bg-blue/20 text-blue'
+                : 'text-muted hover:text-text'
             }`}
           >
             Crypto
@@ -93,7 +91,7 @@ function MarketsPage() {
         {/* Search Bar */}
         <div className="relative flex-1 max-w-md">
           <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-honeydew/30"
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -110,9 +108,9 @@ function MarketsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Search ${activeTab === 'stocks' ? 'stocks' : 'cryptocurrencies'}…`}
-            className="w-full rounded-lg border border-grape-light/40 bg-grape/40 py-2.5 pl-10 pr-4
-                       text-sm text-honeydew placeholder-honeydew/30
-                       focus:outline-none focus:border-celadon/40 focus:ring-1 focus:ring-celadon/20
+            className="w-full rounded-lg border border-border bg-surface py-2.5 pl-10 pr-4
+                       text-sm text-text placeholder-muted
+                       focus:outline-none focus:border-blue/40 focus:ring-1 focus:ring-blue/20
                        transition-colors"
           />
         </div>
@@ -120,7 +118,7 @@ function MarketsPage() {
 
       {/* ── Asset Count ─────────────────────────────────────── */}
       {!loading && !error && (
-        <p className="text-xs text-honeydew/30 mb-4 uppercase tracking-widest">
+        <p className="text-xs text-muted mb-4 uppercase tracking-widest">
           {assets.length} {activeTab === 'stocks' ? 'stocks' : 'cryptocurrencies'}
         </p>
       )}
@@ -131,17 +129,17 @@ function MarketsPage() {
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="rounded-xl border border-grape-light/20 bg-grape/30 p-4 animate-pulse"
+              className="rounded-xl border border-border bg-surface p-4 animate-pulse"
             >
               <div className="flex justify-between mb-3">
                 <div>
-                  <div className="h-4 w-16 bg-grape-light/30 rounded mb-2" />
-                  <div className="h-3 w-24 bg-grape-light/20 rounded" />
+                  <div className="h-4 w-16 bg-surface-alt rounded mb-2" />
+                  <div className="h-3 w-24 bg-surface-alt rounded" />
                 </div>
-                <div className="h-5 w-14 bg-grape-light/20 rounded-md" />
+                <div className="h-5 w-14 bg-surface-alt rounded-md" />
               </div>
-              <div className="h-6 w-24 bg-grape-light/30 rounded mt-2" />
-              <div className="h-2 w-12 bg-grape-light/15 rounded mt-4" />
+              <div className="h-6 w-24 bg-surface-alt rounded mt-2" />
+              <div className="h-2 w-12 bg-surface-alt rounded mt-4" />
             </div>
           ))}
         </div>
@@ -150,12 +148,12 @@ function MarketsPage() {
       {/* ── Error State ─────────────────────────────────────── */}
       {error && (
         <div className="text-center py-16">
-          <p className="text-peony text-sm mb-2">Unable to load market data</p>
-          <p className="text-honeydew/30 text-xs mb-4">{error}</p>
+          <p className="text-red text-sm mb-2">Unable to load market data</p>
+          <p className="text-muted text-xs mb-4">{error}</p>
           <button
             onClick={fetchMarkets}
-            className="px-4 py-2 text-sm rounded-lg bg-grape border border-grape-light/40
-                       text-honeydew hover:bg-grape-light transition-colors"
+            className="px-4 py-2 text-sm rounded-lg bg-surface border border-border
+                       text-text hover:bg-surface-alt transition-colors"
           >
             Try Again
           </button>
@@ -168,7 +166,6 @@ function MarketsPage() {
           {assets.map((asset) => (
             <PriceCard
               key={asset.symbol}
-              id={asset.id}
               symbol={asset.symbol}
               name={asset.name}
               price={asset.price}
@@ -182,7 +179,7 @@ function MarketsPage() {
       {/* ── Empty State ─────────────────────────────────────── */}
       {!loading && !error && assets.length === 0 && (
         <div className="text-center py-16">
-          <p className="text-honeydew/50 text-sm">
+          <p className="text-muted text-sm">
             No {activeTab === 'stocks' ? 'stocks' : 'cryptocurrencies'} found
             {search ? ` matching "${search}"` : ''}.
           </p>
