@@ -26,7 +26,7 @@ function renderWidget(widget: DashboardWidget) {
   switch (widget.type) {
     case 'line-chart':
       return <LineChartWidget config={widget.config} />
-    case 'price-chart':
+    case 'price-card':
       return <PriceCardWidget config={widget.config} />
     default:
       return (

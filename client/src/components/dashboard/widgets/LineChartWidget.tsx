@@ -80,7 +80,7 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
 
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [loading]);
 
   // ── Render states ───────────────────────────────────────────────
 
