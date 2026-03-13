@@ -36,4 +36,11 @@ export const DEFAULT_WIDGETS: DashboardWidget[] = [
     config: { symbol: 'AAPL', marketType: 'stock' },
     layout: { x: 8, y: 0, w: 4, h: 4, minW: 4, minH: 3 },
   },
+  {    
+    id: 'chart-bitcoin',
+    type: 'line-chart',
+    config: { symbol: 'bitcoin', marketType: 'crypto' },
+    layout: { x: 8, y: 0, w: 4, h: 4, minW: 4, minH: 3 },
+
+  }
 ];

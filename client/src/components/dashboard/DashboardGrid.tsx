@@ -11,6 +11,7 @@ import type { LayoutItem } from 'react-grid-layout'
 import { DEFAULT_WIDGETS } from '../../types/dashboard'
 import type { DashboardWidget } from '../../types/dashboard'
 import LineChartWidget from './widgets/LineChartWidget'
+import PriceCardWidget from './widgets/PriceCardWidget'
 
 /** Convert our DashboardWidget[] → LayoutItem[] for react-grid-layout */
 function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
@@ -25,6 +26,8 @@ function renderWidget(widget: DashboardWidget) {
   switch (widget.type) {
     case 'line-chart':
       return <LineChartWidget config={widget.config} />
+    case 'price-chart':
+      return <PriceCardWidget config={widget.config} />
     default:
       return (
         <div className="w-full h-full flex items-center justify-center">
