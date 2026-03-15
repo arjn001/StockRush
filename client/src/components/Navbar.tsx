@@ -1,9 +1,23 @@
+import { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom'
 
 function Navbar() {
   const navigate = useNavigate()
-  const raw = localStorage.getItem('user')
-  const user = raw ? JSON.parse(raw) : null
+
+  const [user, setUser] = useState(() => {
+    const raw = localStorage.getItem('user');
+    return raw ? JSON.parse(raw) : null;
+  });
+
+  // Listen for storage events dispatched after a trade
+  useEffect(() => {
+    const handleStorage = () => {
+      const raw = localStorage.getItem('user');
+      setUser(raw ? JSON.parse(raw) : null);
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
 
   function handleLogout() {
     localStorage.removeItem('token')
