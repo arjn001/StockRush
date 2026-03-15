@@ -4,7 +4,7 @@ require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
 const marketRoutes = require('./routes/markets');
-
+const tradeRoutes = require('./routes/trades');
 
 const app = express();
 
@@ -15,6 +15,7 @@ app.use(express.json());
 // Routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/markets', marketRoutes);
+app.use('/api/v1/trades', tradeRoutes); 
 
 
 // Health check
