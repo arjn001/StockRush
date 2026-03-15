@@ -74,3 +74,84 @@ const executeBuy = async (userId, { symbol, market_type, quantity, price }) => {
 };
 
 module.exports = { executeBuy };
+
+
+/**
+ * Execute a SELL trade
+ * 1. Lock portfolio row and check user owns enough quantity
+ * 2. Add sale proceeds to balance
+ * 3. Insert trade record
+ * 4. Reduce portfolio quantity — delete holding if fully sold
+ */
+const executeSell = async (userId, { symbol, market_type, quantity, price }) => {
+    const total = parseFloat((quantity * price).toFixed(2));
+    const client = await db.pool.connect();
+  
+    try {
+      await client.query('BEGIN');
+  
+      // 1. Check holdings
+      const holdingResult = await client.query(
+        'SELECT quantity FROM portfolios WHERE user_id = $1 AND symbol = $2 FOR UPDATE',
+        [userId, symbol.toUpperCase()]
+      );
+      if (holdingResult.rows.length === 0)
+        throw new Error(`You don't own any ${symbol.toUpperCase()}`);
+  
+      const owned = parseFloat(holdingResult.rows[0].quantity);
+      if (owned < quantity)
+        throw new Error(`Insufficient holdings. You own ${owned} ${symbol.toUpperCase()}`);
+  
+      // 2. Add proceeds to balance
+      const updatedUser = await client.query(
+        'UPDATE users SET balance = balance + $1 WHERE id = $2 RETURNING balance',
+        [total, userId]
+      );
+  
+      // 3. Insert trade record
+      const tradeResult = await client.query(
+        `INSERT INTO trades (user_id, symbol, market_type, side, quantity, price, total)
+         VALUES ($1, $2, $3, 'sell', $4, $5, $6)
+         RETURNING *`,
+        [userId, symbol.toUpperCase(), market_type, quantity, price, total]
+      );
+  
+      // 4. Update or delete portfolio holding
+      const remaining = owned - quantity;
+      if (remaining < 0.000001) {
+        await client.query(
+          'DELETE FROM portfolios WHERE user_id = $1 AND symbol = $2',
+          [userId, symbol.toUpperCase()]
+        );
+      } else {
+        await client.query(
+          'UPDATE portfolios SET quantity = $1, updated_at = NOW() WHERE user_id = $2 AND symbol = $3',
+          [remaining, userId, symbol.toUpperCase()]
+        );
+      }
+  
+      await client.query('COMMIT');
+      return {
+        trade: tradeResult.rows[0],
+        balance: parseFloat(updatedUser.rows[0].balance),
+      };
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  };
+  
+  /**
+   * Get trade history for a user — most recent first
+   */
+  const getTradeHistory = async (userId) => {
+    const result = await db.query(
+      'SELECT * FROM trades WHERE user_id = $1 ORDER BY executed_at DESC',
+      [userId]
+    );
+    return result.rows;
+  };
+  
+  module.exports = { executeBuy, executeSell, getTradeHistory };
