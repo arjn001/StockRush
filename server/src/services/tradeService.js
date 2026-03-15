@@ -73,7 +73,6 @@ const executeBuy = async (userId, { symbol, market_type, quantity, price }) => {
   }
 };
 
-module.exports = { executeBuy };
 
 
 /**
