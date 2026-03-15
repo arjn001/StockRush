@@ -93,6 +93,7 @@ const getCryptoPrice = async (symbol) => {
 
     const coin = response.data;
     const normalized = {
+      id: coin.id,          // ← e.g. 'bitcoin', 'ethereum'
       symbol: coin.symbol.toUpperCase(),
       name: coin.name,
       price: coin.market_data.current_price.usd,

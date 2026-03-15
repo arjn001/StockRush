@@ -72,6 +72,14 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
         price: currentPrice,
       });
 
+      // Update balance in localStorage so Navbar reflects new balance immediately
+      const raw = localStorage.getItem('user');
+      if (raw) {
+        const user = JSON.parse(raw);
+        localStorage.setItem('user', JSON.stringify({ ...user, balance: res.balance }));
+        window.dispatchEvent(new Event('storage'));
+      }
+
       setSuccess(
         `${isBuy ? 'Bought' : 'Sold'} ${res.trade.quantity} ${symbol.toUpperCase()} for ${formatUSD(res.trade.total)}`
       );
@@ -161,5 +169,6 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
     </div>
   );
 }
+
 
 export default TradePanel;

@@ -5,6 +5,7 @@
  * Clicking a card navigates to the asset detail page.
  */
 
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface PriceCardProps {
@@ -38,8 +39,22 @@ function formatUSD(amount: number): string {
 function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCardProps) {
   const navigate = useNavigate();
   const isPositive = change24h >= 0;
+  
+  const [startPos, setStartPos] = useState({ x: 0, y: 0 });
 
-  function handleClick() {
+  function handleMouseDown(e: React.MouseEvent) {
+    setStartPos({ x: e.clientX, y: e.clientY });
+  }
+
+  function handleClick(e: React.MouseEvent) {
+    // Distinguish a drag from a click
+    const dx = Math.abs(e.clientX - startPos.x);
+    const dy = Math.abs(e.clientY - startPos.y);
+    if (dx > 5 || dy > 5) {
+      e.preventDefault();
+      return;
+    }
+
     // For crypto use the CoinGecko ID (e.g. 'bitcoin'), for stocks use symbol (e.g. 'AAPL')
     const identifier = marketType === 'crypto' ? (id ?? symbol.toLowerCase()) : symbol;
     navigate(`/markets/${marketType}/${identifier}`);
@@ -47,6 +62,7 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
 
   return (
     <button
+      onMouseDown={handleMouseDown}
       onClick={handleClick}
       className="w-full text-left rounded-xl border border-grape-light/40 bg-grape/60
                  p-4 transition-all duration-200
@@ -63,16 +79,21 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
         </div>
 
         {/* Change badge */}
-        <span
-          className={`ml-2 shrink-0 inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
-            isPositive
-              ? 'bg-celadon/15 text-celadon'
-              : 'bg-peony/15 text-peony'
-          }`}
-        >
-          {isPositive ? '▲' : '▼'} {isPositive ? '+' : ''}
-          {change24h.toFixed(2)}%
-        </span>
+        <div className="flex flex-col items-end shrink-0 ml-2">
+          <span className="text-[9px] uppercase tracking-wider text-honeydew/40 mb-1">
+            Daily Price Change
+          </span>
+          <span
+            className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
+              isPositive
+                ? 'bg-celadon/15 text-celadon'
+                : 'bg-peony/15 text-peony'
+            }`}
+          >
+            {isPositive ? '▲' : '▼'} {isPositive ? '+' : ''}
+            {change24h.toFixed(2)}%
+          </span>
+        </div>
       </div>
 
       {/* Price */}

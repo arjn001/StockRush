@@ -12,6 +12,8 @@ export interface WidgetLayout {
   h: number;
   minW?: number;
   minH?: number;
+  maxW?: number;
+  maxH?: number;
 }
 
 export interface DashboardWidget {
@@ -28,12 +30,18 @@ export const DEFAULT_WIDGETS: DashboardWidget[] = [
     id: 'chart-spy',
     type: 'line-chart',
     config: { symbol: 'SPY', marketType: 'stock' },
-    layout: { x: 0, y: 0, w: 8, h: 4, minW: 4, minH: 3 },
+    layout: { x: 0, y: 0, w: 8, h: 4, minW: 4, minH: 3, maxH: 6 },
   },
   {
     id: 'chart-aapl',
     type: 'line-chart',
     config: { symbol: 'AAPL', marketType: 'stock' },
-    layout: { x: 8, y: 0, w: 4, h: 4, minW: 4, minH: 3 },
+    layout: { x: 8, y: 0, w: 4, h: 4, minW: 4, minH: 3, maxH: 6 },
   },
+  {    
+    id: 'chart-bitcoin',
+    type: 'price-card',
+    config: { symbol: 'bitcoin', marketType: 'crypto' },
+    layout: { x: 8, y: 4, w: 4, h: 2, minW: 3, minH: 2, maxH: 2 },
+  }
 ];

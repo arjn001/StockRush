@@ -24,18 +24,25 @@ const fetchStockPrice = async (symbol) => {
 };
 
 const fetchStockHistory = async (symbol) => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
     const result = await yahooFinance.historical(symbol, {
       period1: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
-      period2: new Date(),
+      period2: yesterday,   // ← use yesterday so today's incomplete data is excluded
       interval: '1d',
+    }, {
+      validateResult: false,
     });
   
     if (!result || result.length === 0) return [];
   
-    return result.map((entry) => ({
-      timestamp: new Date(entry.date).toISOString(),
-      price: entry.close,
-    }));
+    return result
+      .filter((entry) => entry.close !== null && entry.close !== undefined)
+      .map((entry) => ({
+        timestamp: new Date(entry.date).toISOString(),
+        price: entry.close,
+      }));
   };
   
   module.exports = { fetchStockPrice, fetchStockHistory };

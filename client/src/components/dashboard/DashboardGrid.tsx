@@ -9,8 +9,10 @@ import { useState, useCallback } from 'react'
 import { Responsive, useContainerWidth } from 'react-grid-layout'
 import type { LayoutItem } from 'react-grid-layout'
 import { DEFAULT_WIDGETS } from '../../types/dashboard'
-import type { DashboardWidget } from '../../types/dashboard'
+import type { DashboardWidget, WidgetType } from '../../types/dashboard'
 import LineChartWidget from './widgets/LineChartWidget'
+import PriceCardWidget from './widgets/PriceCardWidget'
+import AddWidgetModal from './modals/AddWidgetModal'
 
 /** Convert our DashboardWidget[] → LayoutItem[] for react-grid-layout */
 function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
@@ -25,6 +27,8 @@ function renderWidget(widget: DashboardWidget) {
   switch (widget.type) {
     case 'line-chart':
       return <LineChartWidget config={widget.config} />
+    case 'price-card':
+      return <PriceCardWidget config={widget.config} />
     default:
       return (
         <div className="w-full h-full flex items-center justify-center">
@@ -38,12 +42,35 @@ function DashboardGrid() {
   const { width, containerRef } = useContainerWidth()
 
   const [editMode, setEditMode] = useState(false)
-  const [widgets] = useState<DashboardWidget[]>(DEFAULT_WIDGETS) 
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [widgets, setWidgets] = useState<DashboardWidget[]>(DEFAULT_WIDGETS) 
   const [gridLayout, setGridLayout] = useState<LayoutItem[]>(() => toGridLayout(DEFAULT_WIDGETS))
 
   const handleLayoutChange = useCallback((newLayout: readonly LayoutItem[]) => {
     setGridLayout([...newLayout])
   }, [])
+
+  const handleRemoveWidget = (id: string) => {
+    setWidgets((prev) => prev.filter((w) => w.id !== id))
+    setGridLayout((prev) => prev.filter((l) => l.i !== id))
+  }
+
+  const handleAddWidget = (type: WidgetType, config: Record<string, unknown>) => {
+    const id = `${type}-${Date.now()}`
+    
+    // Default config constraints based on type
+    const layout = type === 'price-card'
+      ? { x: 0, y: Infinity, w: 4, h: 2, minW: 3, minH: 2, maxH: 2 }
+      : { x: 0, y: Infinity, w: 8, h: 4, minW: 4, minH: 3, maxH: 6 }
+
+    const newWidget: DashboardWidget = { id, type, config, layout }
+    
+    setWidgets((prev) => [...prev, newWidget])
+    setGridLayout((prev) => [...prev, { i: id, ...layout }])
+    
+    setIsModalOpen(false)
+    setEditMode(true) // Automatically open edit mode to let user place the new widget
+  }
 
   return (
     <div ref={containerRef}>
@@ -56,16 +83,26 @@ function DashboardGrid() {
             </p>
           )}
         </div>
-        <button
-          onClick={() => setEditMode((prev) => !prev)}
-          className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
-            editMode
-              ? 'bg-blue text-white'
-              : 'bg-surface-alt text-muted hover:text-text'
-          }`}
-        >
-          {editMode ? 'Done Editing' : 'Customize'}
-        </button>
+        <div className="flex gap-2">
+          {editMode && (
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="px-4 py-2 text-xs font-semibold rounded-lg transition-colors bg-blue/10 text-blue hover:bg-blue hover:text-white"
+            >
+              + Add Widget
+            </button>
+          )}
+          <button
+            onClick={() => setEditMode((prev) => !prev)}
+            className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
+              editMode
+                ? 'bg-blue text-white'
+                : 'bg-surface-alt text-muted hover:text-text'
+            }`}
+          >
+            {editMode ? 'Done Editing' : 'Customize'}
+          </button>
+        </div>
       </div>
 
       {/* Grid */}
@@ -83,12 +120,27 @@ function DashboardGrid() {
         {widgets.map((w) => (
           <div
             key={w.id}
-            className="rounded-xl border border-border bg-surface overflow-hidden"
+            className="rounded-xl border border-border bg-surface overflow-hidden relative group"
           >
+            {editMode && (
+              <button
+                onClick={() => handleRemoveWidget(w.id)}
+                className="absolute top-2 right-2 z-50 h-6 w-6 rounded-full bg-peony text-white flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity"
+                title="Remove Widget"
+              >
+                ✕
+              </button>
+            )}
             {renderWidget(w)}
           </div>
         ))}
       </Responsive>}
+
+      <AddWidgetModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onAdd={handleAddWidget} 
+      />
     </div>
   )
 }
