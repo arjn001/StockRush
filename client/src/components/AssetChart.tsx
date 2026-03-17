@@ -136,19 +136,19 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
     const startPrice = filteredData[0].value;
     const endPrice = filteredData[filteredData.length - 1].value;
     const isPositive = endPrice >= startPrice;
-    const lineColor = isPositive ? '#5FAF73' : '#CE7DA5'; // celadon / peony
+    const lineColor = isPositive ? '#10B981' : '#EF4444'; // green / red
 
     const chart = createChart(container, {
       width: container.clientWidth,
       height,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: '#DFF3E3',
+        textColor: '#F9FAFB',
         fontSize: 11,
       },
       grid: {
         vertLines: { visible: false },
-        horzLines: { color: '#5E4570' },
+        horzLines: { color: '#1F2D40' },
       },
       rightPriceScale: {
         borderVisible: false,
@@ -216,7 +216,7 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
 
   if (prices.length === 0) {
     return (
-      <div className="flex items-center justify-center h-48 text-honeydew/40 text-sm">
+      <div className="flex items-center justify-center h-48 text-muted text-sm">
         No price history available
       </div>
     );
@@ -227,14 +227,14 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
       {/* Price + Change Header */}
       <div className="mb-3">
         <div className="flex items-baseline gap-3">
-          <span className="text-3xl font-bold text-honeydew">
+          <span className="text-3xl font-bold text-text">
             {formatUSD(displayPrice)}
           </span>
 
           {periodReturn && !hoverPrice && (
             <span
               className={`text-sm font-medium ${
-                periodReturn.isPositive ? 'text-celadon' : 'text-peony'
+                periodReturn.isPositive ? 'text-green' : 'text-red'
               }`}
             >
               {periodReturn.isPositive ? '▲' : '▼'}{' '}
@@ -245,7 +245,7 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
         </div>
 
         {hoverPrice && (
-          <p className="text-xs text-honeydew/40 mt-0.5">{displayDate}</p>
+          <p className="text-xs text-muted mt-0.5">{displayDate}</p>
         )}
       </div>
 
@@ -260,8 +260,8 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
             onClick={() => setSelectedTimeframe(tf.label)}
             className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors ${
               selectedTimeframe === tf.label
-                ? 'bg-celadon/20 text-celadon'
-                : 'bg-grape-dark text-honeydew/50 hover:bg-grape-light hover:text-honeydew'
+                ? 'bg-green/20 text-green'
+                : 'bg-navy text-muted hover:bg-surface-alt hover:text-text'
             }`}
           >
             {tf.label}

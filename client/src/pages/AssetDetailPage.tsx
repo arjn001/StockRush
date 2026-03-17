@@ -58,10 +58,10 @@ interface StatCardProps {
   valueColor?: string;
 }
 
-function StatCard({ label, value, valueColor = 'text-honeydew' }: StatCardProps) {
+function StatCard({ label, value, valueColor = 'text-text' }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-grape-light/30 bg-grape/40 p-4">
-      <p className="text-[10px] uppercase tracking-widest text-honeydew/30 font-medium mb-1">
+    <div className="rounded-xl border border-border bg-surface-alt p-4">
+      <p className="text-[10px] uppercase tracking-widest text-muted font-medium mb-1">
         {label}
       </p>
       <p className={`text-lg font-semibold ${valueColor}`}>{value}</p>
@@ -130,11 +130,11 @@ function AssetDetailPage() {
   if (!assetSymbol || !assetType) {
     return (
       <div className="max-w-4xl mx-auto text-center py-16">
-        <p className="text-honeydew/50">Invalid asset URL</p>
+        <p className="text-muted">Invalid asset URL</p>
         <button
           onClick={() => navigate('/markets')}
-          className="mt-4 px-4 py-2 text-sm rounded-lg bg-grape border border-grape-light/40
-                     text-honeydew hover:bg-grape-light transition-colors"
+          className="mt-4 px-4 py-2 text-sm rounded-lg bg-surface border border-border
+                     text-text hover:bg-surface-alt transition-colors"
         >
           Back to Markets
         </button>
@@ -147,10 +147,10 @@ function AssetDetailPage() {
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto animate-pulse">
-        <div className="h-6 w-32 bg-grape-light/30 rounded mb-6" />
-        <div className="h-8 w-48 bg-grape-light/30 rounded mb-2" />
-        <div className="h-5 w-64 bg-grape-light/20 rounded mb-8" />
-        <div className="h-[300px] bg-grape/30 rounded-xl border border-grape-light/20" />
+        <div className="h-6 w-32 bg-surface-alt/50 rounded mb-6" />
+        <div className="h-8 w-48 bg-surface-alt/50 rounded mb-2" />
+        <div className="h-5 w-64 bg-surface-alt/30 rounded mb-8" />
+        <div className="h-[300px] bg-surface/50 rounded-xl border border-border" />
       </div>
     );
   }
@@ -160,12 +160,12 @@ function AssetDetailPage() {
   if (error || !quote) {
     return (
       <div className="max-w-4xl mx-auto text-center py-16">
-        <p className="text-peony text-sm mb-2">Unable to load data for {assetSymbol}</p>
-        <p className="text-honeydew/30 text-xs mb-6">{error}</p>
+        <p className="text-red text-sm mb-2">Unable to load data for {assetSymbol}</p>
+        <p className="text-muted text-xs mb-6">{error}</p>
         <button
           onClick={() => navigate('/markets')}
-          className="px-4 py-2 text-sm rounded-lg bg-grape border border-grape-light/40
-                     text-honeydew hover:bg-grape-light transition-colors"
+          className="px-4 py-2 text-sm rounded-lg bg-surface border border-border
+                     text-text hover:bg-surface-alt transition-colors"
         >
           Back to Markets
         </button>
@@ -182,7 +182,7 @@ function AssetDetailPage() {
       {/* Back Button */}
       <button
         onClick={() => navigate('/markets')}
-        className="flex items-center gap-1.5 text-sm text-honeydew/50 hover:text-honeydew
+        className="flex items-center gap-1.5 text-sm text-muted hover:text-text
                    transition-colors mb-6 group"
       >
         <svg
@@ -204,19 +204,19 @@ function AssetDetailPage() {
       {/* ── Asset Header ─────────────────────────────────────── */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-3xl font-bold text-honeydew">
+          <h1 className="text-3xl font-bold text-text">
             {quote.symbol.toUpperCase()}
           </h1>
           <span
             className={`inline-block h-2 w-2 rounded-full ${
-              assetType === 'stock' ? 'bg-celadon' : 'bg-peach'
+              assetType === 'stock' ? 'bg-green' : 'bg-blue'
             }`}
           />
-          <span className="text-xs uppercase tracking-widest text-honeydew/30 font-medium">
+          <span className="text-xs uppercase tracking-widest text-muted font-medium">
             {assetType}
           </span>
         </div>
-        <p className="text-honeydew/50">{quote.name}</p>
+        <p className="text-muted">{quote.name}</p>
       </div>
 
       {/* ── Trade Toolbar ──────────────────────────────────────── */}
@@ -229,7 +229,7 @@ function AssetDetailPage() {
       </div>
 
       {/* ── Chart Section ────────────────────────────────────── */}
-      <div className="rounded-2xl border border-grape-light/40 bg-grape/40 p-6 mb-6">
+      <div className="rounded-2xl border border-border bg-surface-alt p-6 mb-6">
         <AssetChart prices={prices} height={350} />
       </div>
 
@@ -242,7 +242,7 @@ function AssetDetailPage() {
         <StatCard
           label="24h Change"
           value={`${isPositive ? '+' : ''}${quote.change_24h.toFixed(2)}%`}
-          valueColor={isPositive ? 'text-celadon' : 'text-peony'}
+          valueColor={isPositive ? 'text-green' : 'text-red'}
         />
         <StatCard
           label="24h Volume"
