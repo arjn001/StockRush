@@ -78,16 +78,16 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
           <p className="text-xs text-honeydew/50 truncate mt-0.5">{name}</p>
         </div>
 
-        {/* Change badge */}
-        <div className="flex flex-col items-end shrink-0 ml-2">
-          <span className="text-[9px] uppercase tracking-wider text-honeydew/40 mb-1">
+              {/* Change badge */}
+              <div className="flex flex-col items-end shrink-0 ml-2">
+          <span className="text-[9px] uppercase tracking-wider text-muted mb-1">
             Daily Price Change
           </span>
           <span
             className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
               isPositive
-                ? 'bg-celadon/15 text-celadon'
-                : 'bg-peony/15 text-peony'
+                ? 'bg-blue/15 text-blue'
+                : 'bg-red-500/15 text-red-500'
             }`}
           >
             {isPositive ? '▲' : '▼'} {isPositive ? '+' : ''}
@@ -99,14 +99,14 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
          {/* Price */}
          <p className="text-xl font-bold text-text">{formatUSD(price)}</p>
 
-      {/* Market type indicator */}
-      <div className="mt-3 flex items-center gap-1.5">
+          {/* Market type indicator */}
+          <div className="mt-3 flex items-center gap-1.5">
         <span
           className={`inline-block h-1.5 w-1.5 rounded-full ${
-            marketType === 'stock' ? 'bg-celadon' : 'bg-peach'
+            marketType === 'stock' ? 'bg-blue' : 'bg-blue'
           }`}
         />
-        <span className="text-[10px] uppercase tracking-widest text-honeydew/30 font-medium">
+        <span className="text-[10px] uppercase tracking-widest text-muted font-medium">
           {marketType}
         </span>
       </div>
