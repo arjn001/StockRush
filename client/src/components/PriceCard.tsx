@@ -64,10 +64,10 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
     <button
       onMouseDown={handleMouseDown}
       onClick={handleClick}
-      className="w-full text-left rounded-xl border border-grape-light/40 bg-grape/60
-                 p-4 transition-all duration-200
-                 hover:border-celadon/40 hover:bg-grape/80 hover:shadow-lg hover:shadow-celadon/5
-                 focus:outline-none focus:ring-2 focus:ring-celadon/30"
+      className="w-full text-left rounded-lg border border-border bg-surface p-4
+                 transition-all duration-200
+                 hover:border-blue/40 hover:bg-surface-alt
+                 focus:outline-none focus:ring-2 focus:ring-blue/30"
     >
       {/* Symbol + Name */}
       <div className="flex items-start justify-between mb-3">
