@@ -1,16 +1,14 @@
-const BASE_URL = '/api/v1/portfolio'; // We will test if this is the right backend route!
+const BASE_URL = '/api/v1/portfolio';
 
 export interface PortfolioSummary {
   balance: number;
-  totalValue: number;
-  holdingsCount: number;
-  todayPnL: number;
-  todayPnLPercent: number;
+  total_invested: number; 
+  holdings_count: number;  
+  // Note:Backend person hasn't implemented todayPnL yet, so we'll keep these optional
+  todayPnL?: number;
+  todayPnLPercent?: number;
 }
 
-/**
- * Fetches the user's high-level portfolio stats
- */
 export async function getPortfolioSummary(): Promise<PortfolioSummary> {
   const token = localStorage.getItem('token'); 
   
