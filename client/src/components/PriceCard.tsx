@@ -96,8 +96,8 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
         </div>
       </div>
 
-      {/* Price */}
-      <p className="text-xl font-bold text-honeydew">{formatUSD(price)}</p>
+         {/* Price */}
+         <p className="text-xl font-bold text-text">{formatUSD(price)}</p>
 
       {/* Market type indicator */}
       <div className="mt-3 flex items-center gap-1.5">
