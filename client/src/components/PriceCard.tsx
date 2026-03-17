@@ -62,13 +62,13 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
 
   return (
     <button
-      onMouseDown={handleMouseDown}
-      onClick={handleClick}
-      className="w-full text-left rounded-lg border border-border bg-surface p-4
-                 transition-all duration-200
-                 hover:border-blue/40 hover:bg-surface-alt
-                 focus:outline-none focus:ring-2 focus:ring-blue/30"
-    >
+    onMouseDown={handleMouseDown}
+    onClick={handleClick}
+    className="w-full text-left rounded-lg border border-border bg-surface p-4
+               transition-all duration-200
+               hover:border-blue/40 hover:bg-surface-alt hover:shadow-lg hover:shadow-blue/10
+               focus:outline-none focus:ring-2 focus:ring-blue/30"
+  >
       {/* Symbol + Name */}
       <div className="flex items-start justify-between mb-3">
         <div className="min-w-0 flex-1">
