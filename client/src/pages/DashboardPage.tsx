@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DashboardGrid from '../components/dashboard/DashboardGrid'
+import { getPortfolioSummary, type PortfolioSummary } from '../services/portfolioService'
 
 const quickLinks = [
   { label: 'Browse Markets', href: '/markets', desc: 'Live stock and crypto prices' },
@@ -9,15 +11,32 @@ const quickLinks = [
 ]
 
 function DashboardPage() {
-  const raw  = localStorage.getItem('user')
+  const [summary, setSummary] = useState<PortfolioSummary | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const raw = localStorage.getItem('user')
   const user = raw ? JSON.parse(raw) : null
-  const balance = user
-    ? parseFloat(user.balance).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
-    : '$10,000.00'
+
+  useEffect(() => {
+    async function fetchDashboardStats() {
+      try {
+        const data = await getPortfolioSummary()
+        setSummary(data)
+      } catch (err) {
+        console.error("Failed to fetch dashboard stats:", err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchDashboardStats()
+  }, [])
+
+  // Helper to format currency
+  const formatCurrency = (val: number) => 
+    val.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
   return (
     <div className="space-y-8">
-
       <div>
         <h1 className="text-2xl font-bold text-text">
           Welcome back{user ? `, ${user.username}` : ''}
@@ -25,22 +44,40 @@ function DashboardPage() {
         <p className="text-sm text-muted mt-1">Here is your portfolio overview.</p>
       </div>
 
-      {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* Stats row - Updated for STOCK-96 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* 1. Live Balance */}
         <div className="rounded-xl border border-green/20 bg-green/5 p-5">
-          <div className="text-xs text-muted uppercase tracking-widest mb-2">Virtual Balance</div>
-          <div className="text-3xl font-extrabold text-green">{balance}</div>
+          <div className="text-xs text-muted uppercase tracking-widest mb-2">Available Balance</div>
+          <div className="text-3xl font-extrabold text-green">
+            {loading ? '...' : formatCurrency(summary?.balance ?? 0)}
+          </div>
           <div className="text-xs text-muted mt-1">Paper trading cash</div>
         </div>
+
+        {/* 2. Total Invested (Total Value) */}
         <div className="rounded-xl border border-border bg-surface p-5">
-          <div className="text-xs text-muted uppercase tracking-widest mb-2">XP Points</div>
-          <div className="text-3xl font-extrabold text-blue">{user?.xp ?? 0}</div>
-          <div className="text-xs text-muted mt-1">Earned through trading</div>
+          <div className="text-xs text-muted uppercase tracking-widest mb-2">Total Invested</div>
+          <div className="text-3xl font-extrabold text-blue">
+            {loading ? '...' : formatCurrency(summary?.total_invested ?? 0)}
+          </div>
+          <div className="text-xs text-muted mt-1">Cost of all holdings</div>
         </div>
+
+        {/* 3. Real Holdings Count */}
         <div className="rounded-xl border border-border bg-surface p-5">
-          <div className="text-xs text-muted uppercase tracking-widest mb-2">Level</div>
-          <div className="text-3xl font-extrabold text-text">{user?.level ?? 1}</div>
-          <div className="text-xs text-muted mt-1">Keep trading to level up</div>
+          <div className="text-xs text-muted uppercase tracking-widest mb-2">Holdings</div>
+          <div className="text-3xl font-extrabold text-text">
+            {loading ? '...' : summary?.holdings_count ?? 0}
+          </div>
+          <div className="text-xs text-muted mt-1">Active positions</div>
+        </div>
+
+        {/* 4. Today's P&L Placeholder */}
+        <div className="rounded-xl border border-border bg-surface p-5 opacity-80">
+          <div className="text-xs text-muted uppercase tracking-widest mb-2">Today's P&L</div>
+          <div className="text-3xl font-extrabold text-text">$0.00</div>
+          <div className="text-xs text-muted mt-1">Coming soon</div>
         </div>
       </div>
 
