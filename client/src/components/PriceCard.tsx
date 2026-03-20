@@ -86,7 +86,7 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
           <span
             className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
               isPositive
-                ? 'bg-blue/15 text-blue'
+                ? 'bg-green-500/15 text-green-500'
                 : 'bg-red-500/15 text-red-500'
             }`}
           >
