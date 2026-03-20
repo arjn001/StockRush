@@ -125,7 +125,51 @@ function ProfilePage() {
             <p className="text-lg font-semibold text-text">{user.username}</p>
           )}
         </div>
-        {/* ...other profile sections... */}
+
+        {/* Email */}
+        <div className="mb-6 pb-6 border-b border-border/50">
+          <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
+            Email
+          </p>
+          <p className="text-text">{user.email}</p>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 gap-6">
+          {/* Balance */}
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
+              Balance
+            </p>
+            <p className="text-2xl font-bold text-text">
+              ${user.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+          </div>
+
+          {/* Level */}
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
+              Level
+            </p>
+            <p className="text-2xl font-bold text-blue">{user.level}</p>
+          </div>
+
+          {/* XP */}
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
+              Total XP
+            </p>
+            <p className="text-2xl font-bold text-text">{user.xp.toLocaleString()}</p>
+          </div>
+
+          {/* Member Since */}
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
+              Member Since
+            </p>
+            <p className="text-text">{memberSinceDate}</p>
+          </div>
+        </div>
       </div>
     </div>
   );
