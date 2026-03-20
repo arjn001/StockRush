@@ -49,6 +49,6 @@ export const DEFAULT_WIDGETS: DashboardWidget[] = [
     id: 'portfolio-summary',
     type: 'portfolio-summary',
     config: {},
-    layout: { x: 0, y: 6, w: 4, h: 3, minW: 3, minH: 2 },
+    layout: { x: 0, y: 6, w: 4, h: 4, minW: 3, minH: 3 }
   } 
 ];
