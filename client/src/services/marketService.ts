@@ -165,3 +165,36 @@ export async function getCryptoHistory(
 
   return res.json();
 }
+
+// ── Portfolio API Functions ─────────────────────────────────────────
+
+/**
+ * Fetches the portfolio summary.
+ *
+ * GET /api/v1/portfolio/summary
+ */
+export const getPortfolioSummary = async () => {
+  const response = await fetch('/api/v1/portfolio/summary', {
+    headers: {
+      'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+  if (!response.ok) throw new Error('Failed to fetch portfolio summary');
+  return response.json();
+};
+
+/**
+ * Fetches the portfolio holdings.
+ *
+ * GET /api/v1/portfolio
+ */
+export const getPortfolioHoldings = async () => {
+  const response = await fetch('/api/v1/portfolio', {
+    headers: {
+      'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    },
+  });
+  if (!response.ok) throw new Error('Failed to fetch holdings');
+  const data = await response.json();
+  return data.holdings || [];
+};
