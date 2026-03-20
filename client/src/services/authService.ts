@@ -41,3 +41,25 @@ export async function login(data: LoginRequest): Promise<AuthResponse> {
 
   return handleResponse(res);
 }
+/**
+ * GET /api/v1/auth/me
+ * Fetches the current logged-in user's profile data
+ * Requires valid JWT token in Authorization header
+ */
+export async function getMe(): Promise<AuthResponse> {
+  const token = localStorage.getItem('token');
+  
+  if (!token) {
+    throw new Error('No token found. Please log in.');
+  }
+
+  const res = await fetch(`${BASE_URL}/me`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    },
+  });
+
+  return handleResponse(res);
+}
