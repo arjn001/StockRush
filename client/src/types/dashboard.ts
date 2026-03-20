@@ -1,6 +1,7 @@
 export type WidgetType =
   | 'line-chart'
   | 'price-card'
+  | 'portfolio-summary'
   | 'quick-links'
   | 'placeholder';
 // Future types: 'learn-module' | 'news-recap' | 'video-of-day' | 'ai-assistant'
@@ -43,5 +44,11 @@ export const DEFAULT_WIDGETS: DashboardWidget[] = [
     type: 'price-card',
     config: { symbol: 'bitcoin', marketType: 'crypto' },
     layout: { x: 8, y: 4, w: 4, h: 2, minW: 3, minH: 2, maxH: 2 },
-  }
+  },
+  {    
+    id: 'portfolio-summary',
+    type: 'portfolio-summary',
+    config: {},
+    layout: { x: 0, y: 6, w: 4, h: 4, minW: 3, minH: 3 }
+  } 
 ];

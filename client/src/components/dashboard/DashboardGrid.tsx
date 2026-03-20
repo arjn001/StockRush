@@ -13,6 +13,7 @@ import type { DashboardWidget, WidgetType } from '../../types/dashboard'
 import LineChartWidget from './widgets/LineChartWidget'
 import PriceCardWidget from './widgets/PriceCardWidget'
 import AddWidgetModal from './modals/AddWidgetModal'
+import { PortfolioSummaryWidget } from './widgets/PortfolioSummaryWidget';
 
 /** Convert our DashboardWidget[] → LayoutItem[] for react-grid-layout */
 function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
@@ -29,6 +30,8 @@ function renderWidget(widget: DashboardWidget) {
       return <LineChartWidget config={widget.config} />
     case 'price-card':
       return <PriceCardWidget config={widget.config} />
+    case 'portfolio-summary':
+      return <PortfolioSummaryWidget config={widget.config} />
     default:
       return (
         <div className="w-full h-full flex items-center justify-center">

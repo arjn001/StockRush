@@ -166,4 +166,43 @@ res.status(500).json({ error: 'Internal server error' });
 }
 };       
 
-module.exports = { register, login };
+/**
+ * Get current user profile
+ * 
+ * Protected route - requires valid JWT token
+ * Returns the authenticated user's full profile data
+ */
+const me = async (req, res) => {
+  try {
+    const userId = req.user.id; // From authMiddleware
+
+    const result = await db.query(
+      'SELECT id, username, email, balance, xp, level, created_at FROM users WHERE id = $1',
+      [userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const user = result.rows[0];
+
+    res.status(200).json({
+      message: 'User profile retrieved',
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        balance: parseFloat(user.balance),
+        xp: user.xp,
+        level: user.level,
+        created_at: user.created_at,
+      },
+    });
+  } catch (error) {
+    console.error('Get me error:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+module.exports = { register, login, me };
