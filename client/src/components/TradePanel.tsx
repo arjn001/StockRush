@@ -80,6 +80,8 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
         window.dispatchEvent(new Event('storage'));
       }
 
+      window.dispatchEvent(new CustomEvent('stockrush:trade-executed'));
+
       setSuccess(
         `${isBuy ? 'Bought' : 'Sold'} ${res.trade.quantity} ${symbol.toUpperCase()} for ${formatUSD(res.trade.total)}`
       );

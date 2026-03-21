@@ -20,6 +20,7 @@ import {
   getCryptoHistory,
 } from '../../../services/marketService';
 import type { PricePoint, StockQuote } from '../../../services/marketService';
+import { getPortfolioHoldings, type Holding } from '../../../services/portfolioService';
 
 // ── Props ───────────────────────────────────────────────────────────
 
@@ -75,6 +76,7 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
   const [overlayResults, setOverlayResults] = useState<StockQuote[]>([]);
   const [overlaySearchLoading, setOverlaySearchLoading] = useState(false);
   const [overlaySearchError, setOverlaySearchError] = useState<string | null>(null);
+  const [holding, setHolding] = useState<Holding | null>(null);
 
   // Track the outer div so we can derive a chart height that fills the cell
   const containerRef = useRef<HTMLDivElement>(null);
@@ -187,6 +189,81 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
 
     return () => clearTimeout(timeout);
   }, [marketType, overlaySearch, overlays, showOverlayPicker, symbol]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchHolding() {
+      try {
+        const holdings = await getPortfolioHoldings();
+        const activeSymbol = marketType === 'crypto'
+          ? symbol.toLowerCase()
+          : symbol.toUpperCase();
+
+        const matchingHolding = holdings.find((entry: Holding) => {
+          const holdingSymbol = entry.market_type === 'crypto'
+            ? entry.symbol.toLowerCase()
+            : entry.symbol.toUpperCase();
+
+          return entry.market_type === marketType && holdingSymbol === activeSymbol;
+        });
+
+        if (!cancelled) {
+          setHolding(matchingHolding ?? null);
+        }
+      } catch {
+        if (!cancelled) {
+          setHolding(null);
+        }
+      }
+    }
+
+    const refreshHolding = () => {
+      fetchHolding();
+    };
+
+    fetchHolding();
+    window.addEventListener('stockrush:trade-executed', refreshHolding as EventListener);
+    window.addEventListener('storage', refreshHolding);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('stockrush:trade-executed', refreshHolding as EventListener);
+      window.removeEventListener('storage', refreshHolding);
+    };
+  }, [marketType, symbol]);
+
+  const position = useMemo(() => {
+    if (!holding || prices.length === 0) return null;
+
+    const quantity = Number(holding.quantity);
+    const avgBuyPrice = Number(holding.avg_buy_price);
+    const currentPrice = prices[prices.length - 1]?.price ?? 0;
+
+    if (!Number.isFinite(quantity) || !Number.isFinite(avgBuyPrice) || !Number.isFinite(currentPrice)) {
+      return null;
+    }
+
+    const marketValue = quantity * currentPrice;
+    const costBasis = quantity * avgBuyPrice;
+    const unrealizedPnL = marketValue - costBasis;
+
+    return {
+      quantity,
+      avgBuyPrice,
+      marketValue,
+      unrealizedPnL,
+      unrealizedPnLPercent: costBasis > 0 ? (unrealizedPnL / costBasis) * 100 : 0,
+    };
+  }, [holding, prices]);
+
+  const formatPositionCurrency = (amount: number) =>
+    amount.toLocaleString('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: amount >= 1 ? 2 : 4,
+      maximumFractionDigits: amount >= 1 ? 2 : 6,
+    });
 
   const handleAddOverlay = (asset: StockQuote) => {
     const overlaySymbol =
@@ -339,6 +416,31 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
                   );
                 })
               )}
+            </div>
+          </div>
+        )}
+        {position && (
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            <div className="rounded-lg bg-surface-alt px-2 py-1.5">
+              <div className="text-[9px] uppercase tracking-wide text-muted">Owned</div>
+              <div className="text-xs font-semibold text-text">
+                {position.quantity < 0.01 ? position.quantity.toFixed(6) : position.quantity.toFixed(4)} {symbol.toUpperCase()}
+              </div>
+            </div>
+            <div className="rounded-lg bg-surface-alt px-2 py-1.5">
+              <div className="text-[9px] uppercase tracking-wide text-muted">Position Value</div>
+              <div className="text-xs font-semibold text-text">{formatPositionCurrency(position.marketValue)}</div>
+            </div>
+            <div className="rounded-lg bg-surface-alt px-2 py-1.5">
+              <div className="text-[9px] uppercase tracking-wide text-muted">Avg Cost</div>
+              <div className="text-xs font-semibold text-text">{formatPositionCurrency(position.avgBuyPrice)}</div>
+            </div>
+            <div className="rounded-lg bg-surface-alt px-2 py-1.5">
+              <div className="text-[9px] uppercase tracking-wide text-muted">Unrealized P&amp;L</div>
+              <div className={`text-xs font-semibold ${position.unrealizedPnL >= 0 ? 'text-green' : 'text-red'}`}>
+                {position.unrealizedPnL >= 0 ? '+' : ''}
+                {formatPositionCurrency(position.unrealizedPnL)} ({position.unrealizedPnLPercent.toFixed(2)}%)
+              </div>
             </div>
           </div>
         )}
