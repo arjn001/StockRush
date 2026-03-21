@@ -19,6 +19,8 @@ interface AssetChartProps {
   prices: PricePoint[];
   /** Chart height in pixels */
   height?: number;
+  /** Shrinks chart chrome to fit dashboard widgets */
+  compact?: boolean;
 }
 
 // ── Timeframe Options ───────────────────────────────────────────────
@@ -77,7 +79,7 @@ function chartTimeToString(time: Time): string {
 
 // ── Component ───────────────────────────────────────────────────────
 
-function AssetChart({ prices, height = 300 }: AssetChartProps) {
+function AssetChart({ prices, height = 300, compact = false }: AssetChartProps) {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
 
@@ -120,6 +122,12 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
   // Display values
   const displayPrice = hoverPrice ?? (filteredData.length > 0 ? filteredData[filteredData.length - 1].value : 0);
   const displayDate = hoverDate ? formatDate(hoverDate) : 'Latest';
+  const compactHeaderHeight = hoverPrice ? 44 : 36;
+  const compactControlsHeight = 34;
+  const compactVerticalGap = 14;
+  const chartCanvasHeight = compact
+    ? Math.max(height - compactHeaderHeight - compactControlsHeight - compactVerticalGap, 120)
+    : height;
 
   // Create / recreate the chart
   useEffect(() => {
@@ -140,7 +148,7 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
 
     const chart = createChart(container, {
       width: container.clientWidth,
-      height,
+      height: chartCanvasHeight,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
         textColor: '#F9FAFB',
@@ -212,11 +220,11 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
       chart.remove();
       chartRef.current = null;
     };
-  }, [filteredData, height]);
+  }, [chartCanvasHeight, filteredData]);
 
   if (prices.length === 0) {
     return (
-      <div className="flex items-center justify-center h-48 text-muted text-sm">
+      <div className={`flex items-center justify-center text-muted ${compact ? 'h-full text-xs' : 'h-48 text-sm'}`}>
         No price history available
       </div>
     );
@@ -225,9 +233,9 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
   return (
     <div className="flex flex-col">
       {/* Price + Change Header */}
-      <div className="mb-3">
-        <div className="flex items-baseline gap-3">
-          <span className="text-3xl font-bold text-text">
+      <div className={compact ? 'mb-2' : 'mb-3'}>
+        <div className={`flex items-baseline ${compact ? 'gap-2' : 'gap-3'}`}>
+          <span className={`${compact ? 'text-lg' : 'text-3xl'} font-bold text-text`}>
             {formatUSD(displayPrice)}
           </span>
 
@@ -245,7 +253,7 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
         </div>
 
         {hoverPrice && (
-          <p className="text-xs text-muted mt-0.5">{displayDate}</p>
+          <p className={`${compact ? 'text-[10px]' : 'text-xs'} text-muted mt-0.5`}>{displayDate}</p>
         )}
       </div>
 
@@ -253,12 +261,12 @@ function AssetChart({ prices, height = 300 }: AssetChartProps) {
       <div ref={chartContainerRef} className="w-full" />
 
       {/* Timeframe Buttons */}
-      <div className="flex gap-1.5 mt-3">
+      <div className={`flex gap-1.5 ${compact ? 'mt-2' : 'mt-3'}`}>
         {TIMEFRAMES.map((tf) => (
           <button
             key={tf.label}
             onClick={() => setSelectedTimeframe(tf.label)}
-            className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-colors ${
+            className={`flex-1 ${compact ? 'py-1.5 text-[10px]' : 'py-2 text-xs'} font-semibold rounded-lg transition-colors ${
               selectedTimeframe === tf.label
                 ? 'bg-green/20 text-green'
                 : 'bg-navy text-muted hover:bg-surface-alt hover:text-text'

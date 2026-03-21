@@ -119,7 +119,7 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
       {/* Chart — fills remaining space */}
       <div ref={containerRef} className="flex-1 min-h-0 px-1">
         {chartHeight > 0 && (
-          <AssetChart prices={prices} height={chartHeight} />
+          <AssetChart prices={prices} height={chartHeight} compact />
         )}
       </div>
     </div>
