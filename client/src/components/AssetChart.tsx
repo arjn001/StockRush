@@ -21,18 +21,25 @@ interface AssetChartProps {
   height?: number;
   /** Shrinks chart chrome to fit dashboard widgets */
   compact?: boolean;
+  /** Externally controlled timeframe */
+  timeframe?: TimeframeLabel;
+  /** Called when the selected timeframe changes */
+  onTimeframeChange?: (timeframe: TimeframeLabel) => void;
+  /** Hides the built-in timeframe controls */
+  hideTimeframeControls?: boolean;
 }
 
 // ── Timeframe Options ───────────────────────────────────────────────
 
-const TIMEFRAMES = [
+export const CHART_TIMEFRAMES = [
   { label: '1W', days: 5 },
   { label: '1M', days: 22 },
   { label: '3M', days: 66 },
+  { label: '1Y', days: 252 },
   { label: 'ALL', days: Infinity },
 ] as const;
 
-type TimeframeLabel = (typeof TIMEFRAMES)[number]['label'];
+export type TimeframeLabel = (typeof CHART_TIMEFRAMES)[number]['label'];
 
 // ── Chart Data Format ───────────────────────────────────────────────
 
@@ -79,13 +86,28 @@ function chartTimeToString(time: Time): string {
 
 // ── Component ───────────────────────────────────────────────────────
 
-function AssetChart({ prices, height = 300, compact = false }: AssetChartProps) {
+function AssetChart({
+  prices,
+  height = 300,
+  compact = false,
+  timeframe,
+  onTimeframeChange,
+  hideTimeframeControls = false,
+}: AssetChartProps) {
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
 
-  const [selectedTimeframe, setSelectedTimeframe] = useState<TimeframeLabel>('3M');
+  const [internalTimeframe, setInternalTimeframe] = useState<TimeframeLabel>('3M');
   const [hoverPrice, setHoverPrice] = useState<number | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
+  const selectedTimeframe = timeframe ?? internalTimeframe;
+
+  const handleTimeframeChange = (nextTimeframe: TimeframeLabel) => {
+    if (timeframe === undefined) {
+      setInternalTimeframe(nextTimeframe);
+    }
+    onTimeframeChange?.(nextTimeframe);
+  };
 
   // Transform API data → chart format, deduplicate and sort by time
   const allData: ChartDataPoint[] = useMemo(() => {
@@ -105,7 +127,7 @@ function AssetChart({ prices, height = 300, compact = false }: AssetChartProps) 
 
   // Slice to selected timeframe
   const filteredData = useMemo(() => {
-    const tf = TIMEFRAMES.find((t) => t.label === selectedTimeframe);
+    const tf = CHART_TIMEFRAMES.find((t) => t.label === selectedTimeframe);
     if (!tf || tf.days === Infinity) return allData;
     return allData.slice(-tf.days);
   }, [allData, selectedTimeframe]);
@@ -123,8 +145,8 @@ function AssetChart({ prices, height = 300, compact = false }: AssetChartProps) 
   const displayPrice = hoverPrice ?? (filteredData.length > 0 ? filteredData[filteredData.length - 1].value : 0);
   const displayDate = hoverDate ? formatDate(hoverDate) : 'Latest';
   const compactHeaderHeight = hoverPrice ? 44 : 36;
-  const compactControlsHeight = 34;
-  const compactVerticalGap = 14;
+  const compactControlsHeight = hideTimeframeControls ? 0 : 34;
+  const compactVerticalGap = hideTimeframeControls ? 8 : 14;
   const chartCanvasHeight = compact
     ? Math.max(height - compactHeaderHeight - compactControlsHeight - compactVerticalGap, 120)
     : height;
@@ -261,21 +283,23 @@ function AssetChart({ prices, height = 300, compact = false }: AssetChartProps) 
       <div ref={chartContainerRef} className="w-full" />
 
       {/* Timeframe Buttons */}
-      <div className={`flex gap-1.5 ${compact ? 'mt-2' : 'mt-3'}`}>
-        {TIMEFRAMES.map((tf) => (
-          <button
-            key={tf.label}
-            onClick={() => setSelectedTimeframe(tf.label)}
-            className={`flex-1 ${compact ? 'py-1.5 text-[10px]' : 'py-2 text-xs'} font-semibold rounded-lg transition-colors ${
-              selectedTimeframe === tf.label
-                ? 'bg-green/20 text-green'
-                : 'bg-navy text-muted hover:bg-surface-alt hover:text-text'
-            }`}
-          >
-            {tf.label}
-          </button>
-        ))}
-      </div>
+      {!hideTimeframeControls && (
+        <div className={`flex gap-1.5 ${compact ? 'mt-2' : 'mt-3'}`}>
+          {CHART_TIMEFRAMES.map((tf) => (
+            <button
+              key={tf.label}
+              onClick={() => handleTimeframeChange(tf.label)}
+              className={`flex-1 ${compact ? 'py-1.5 text-[10px]' : 'py-2 text-xs'} font-semibold rounded-lg transition-colors ${
+                selectedTimeframe === tf.label
+                  ? 'bg-green/20 text-green'
+                  : 'bg-navy text-muted hover:bg-surface-alt hover:text-text'
+              }`}
+            >
+              {tf.label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

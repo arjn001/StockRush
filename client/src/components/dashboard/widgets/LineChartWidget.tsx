@@ -11,6 +11,8 @@
 
 import { useEffect, useState, useRef } from 'react';
 import AssetChart from '../../AssetChart';
+import type { TimeframeLabel } from '../../AssetChart';
+import { CHART_TIMEFRAMES } from '../../AssetChart';
 import {
   getStockHistory,
   getCryptoHistory,
@@ -23,15 +25,25 @@ interface LineChartWidgetProps {
   config: Record<string, unknown>;
 }
 
+const CRYPTO_RANGE_BY_TIMEFRAME: Record<TimeframeLabel, '7d' | '30d' | '90d' | '1y'> = {
+  '1W': '7d',
+  '1M': '30d',
+  '3M': '90d',
+  '1Y': '1y',
+  'ALL': '1y',
+};
+
 // ── Component ───────────────────────────────────────────────────────
 
 function LineChartWidget({ config }: LineChartWidgetProps) {
   const symbol = (config.symbol as string) ?? 'SPY';
   const marketType = (config.marketType as 'stock' | 'crypto') ?? 'stock';
+  const initialTimeframe = (config.timeframe as TimeframeLabel) ?? '3M';
 
   const [prices, setPrices] = useState<PricePoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [timeframe, setTimeframe] = useState<TimeframeLabel>(initialTimeframe);
 
   // Track the outer div so we can derive a chart height that fills the cell
   const containerRef = useRef<HTMLDivElement>(null);
@@ -49,7 +61,7 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
 
         const res =
           marketType === 'crypto'
-            ? await getCryptoHistory(symbol, '90d')
+            ? await getCryptoHistory(symbol, CRYPTO_RANGE_BY_TIMEFRAME[timeframe])
             : await getStockHistory(symbol);
 
         if (!cancelled) {
@@ -66,7 +78,7 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
 
     fetchData();
     return () => { cancelled = true; };
-  }, [symbol, marketType]);
+  }, [marketType, symbol, timeframe]);
 
   // ── Measure container to keep chart fluid ───────────────────────
 
@@ -109,17 +121,41 @@ function LineChartWidget({ config }: LineChartWidgetProps) {
   return (
     <div className="w-full h-full flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="px-3 pt-2 pb-1 flex items-center justify-between shrink-0">
-        <span className="text-xs font-semibold text-text tracking-wide">
-          {symbol.toUpperCase()}
-        </span>
-        <span className="text-[10px] text-muted uppercase">{marketType}</span>
+      <div className="px-3 pt-2 pb-1 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-text tracking-wide">
+            {symbol.toUpperCase()}
+          </span>
+          <span className="text-[10px] text-muted uppercase">{marketType}</span>
+        </div>
+        <div className="mt-2 grid grid-cols-5 gap-1">
+          {CHART_TIMEFRAMES.map((option) => (
+            <button
+              key={option.label}
+              type="button"
+              onClick={() => setTimeframe(option.label)}
+              className={`rounded-md px-1 py-1 text-[10px] font-semibold transition-colors ${
+                timeframe === option.label
+                  ? 'bg-blue/15 text-blue'
+                  : 'bg-surface-alt text-muted hover:text-text'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Chart — fills remaining space */}
       <div ref={containerRef} className="flex-1 min-h-0 px-1">
         {chartHeight > 0 && (
-          <AssetChart prices={prices} height={chartHeight} compact />
+          <AssetChart
+            prices={prices}
+            height={chartHeight}
+            compact
+            timeframe={timeframe}
+            hideTimeframeControls
+          />
         )}
       </div>
     </div>
