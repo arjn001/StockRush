@@ -17,6 +17,13 @@ import type { PricePoint } from '../services/marketService';
 interface AssetChartProps {
   /** Historical price data to plot */
   prices: PricePoint[];
+  /** Additional price series rendered on top of the primary line */
+  overlaySeries?: {
+    id: string;
+    label: string;
+    prices: PricePoint[];
+    color?: string;
+  }[];
   /** Chart height in pixels */
   height?: number;
   /** Shrinks chart chrome to fit dashboard widgets */
@@ -46,6 +53,13 @@ export type TimeframeLabel = (typeof CHART_TIMEFRAMES)[number]['label'];
 interface ChartDataPoint {
   time: string;
   value: number;
+}
+
+interface ChartSeriesData {
+  id: string;
+  label: string;
+  data: ChartDataPoint[];
+  color?: string;
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────
@@ -84,10 +98,26 @@ function chartTimeToString(time: Time): string {
   return `${bd.year}-${String(bd.month).padStart(2, '0')}-${String(bd.day).padStart(2, '0')}`;
 }
 
+function toChartData(prices: PricePoint[]): ChartDataPoint[] {
+  const seen = new Set<string>();
+  return prices
+    .map((point) => ({
+      time: point.timestamp.split('T')[0],
+      value: point.price,
+    }))
+    .filter((point) => {
+      if (seen.has(point.time)) return false;
+      seen.add(point.time);
+      return true;
+    })
+    .sort((a, b) => (a.time > b.time ? 1 : -1));
+}
+
 // ── Component ───────────────────────────────────────────────────────
 
 function AssetChart({
   prices,
+  overlaySeries = [],
   height = 300,
   compact = false,
   timeframe,
@@ -110,20 +140,20 @@ function AssetChart({
   };
 
   // Transform API data → chart format, deduplicate and sort by time
-  const allData: ChartDataPoint[] = useMemo(() => {
-    const seen = new Set<string>();
-    return prices
-      .map((point) => ({
-        time: point.timestamp.split('T')[0],
-        value: point.price,
-      }))
-      .filter((point) => {
-        if (seen.has(point.time)) return false;
-        seen.add(point.time);
-        return true;
-      })
-      .sort((a, b) => (a.time > b.time ? 1 : -1));
-  }, [prices]);
+  const allData: ChartDataPoint[] = useMemo(() => toChartData(prices), [prices]);
+
+  const allSeries = useMemo<ChartSeriesData[]>(
+    () => [
+      { id: 'primary', label: 'Primary', data: allData },
+      ...overlaySeries.map((series) => ({
+        id: series.id,
+        label: series.label,
+        color: series.color,
+        data: toChartData(series.prices),
+      })),
+    ],
+    [allData, overlaySeries]
+  );
 
   // Slice to selected timeframe
   const filteredData = useMemo(() => {
@@ -131,6 +161,16 @@ function AssetChart({
     if (!tf || tf.days === Infinity) return allData;
     return allData.slice(-tf.days);
   }, [allData, selectedTimeframe]);
+
+  const filteredSeries = useMemo(() => {
+    const tf = CHART_TIMEFRAMES.find((t) => t.label === selectedTimeframe);
+    return allSeries
+      .map((series) => ({
+        ...series,
+        data: !tf || tf.days === Infinity ? series.data : series.data.slice(-tf.days),
+      }))
+      .filter((series) => series.data.length > 0);
+  }, [allSeries, selectedTimeframe]);
 
   // Period return calculation
   const periodReturn = useMemo(() => {
@@ -197,18 +237,20 @@ function AssetChart({
       handleScale: false,
     });
 
-    const lineSeries = chart.addSeries(LineSeries, {
-      color: lineColor,
-      lineWidth: 2,
-      crosshairMarkerVisible: true,
-      crosshairMarkerRadius: 4,
-      priceLineVisible: false,
-      lastValueVisible: false,
-    });
+    filteredSeries.forEach((series, index) => {
+      const chartSeries = chart.addSeries(LineSeries, {
+        color: index === 0 ? lineColor : (series.color ?? '#93C5FD'),
+        lineWidth: index === 0 ? 2 : 1,
+        crosshairMarkerVisible: index === 0,
+        crosshairMarkerRadius: 4,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      });
 
-    lineSeries.setData(
-      filteredData.map((d) => ({ time: d.time as Time, value: d.value }))
-    );
+      chartSeries.setData(
+        series.data.map((d) => ({ time: d.time as Time, value: d.value }))
+      );
+    });
 
     chart.timeScale().fitContent();
 
@@ -242,7 +284,7 @@ function AssetChart({
       chart.remove();
       chartRef.current = null;
     };
-  }, [chartCanvasHeight, filteredData]);
+  }, [chartCanvasHeight, filteredData, filteredSeries]);
 
   if (prices.length === 0) {
     return (
