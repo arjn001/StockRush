@@ -12,6 +12,25 @@ interface LiveHolding extends Holding {
 }
 
 type Tab = 'holdings' | 'history';
+type TimeFrame = '1d' | '1w' | '1m' | '3m' | 'all';
+
+const TIME_FRAMES: { key: TimeFrame; label: string }[] = [
+  { key: '1d', label: '1D' },
+  { key: '1w', label: '1W' },
+  { key: '1m', label: '1M' },
+  { key: '3m', label: '3M' },
+  { key: 'all', label: 'All' },
+];
+
+function getSinceDate(tf: TimeFrame): string | undefined {
+  if (tf === 'all') return undefined;
+  const now = new Date();
+  if (tf === '1d') now.setDate(now.getDate() - 1);
+  else if (tf === '1w') now.setDate(now.getDate() - 7);
+  else if (tf === '1m') now.setMonth(now.getMonth() - 1);
+  else if (tf === '3m') now.setMonth(now.getMonth() - 3);
+  return now.toISOString();
+}
 
 function PortfolioPage() {
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
@@ -21,6 +40,7 @@ function PortfolioPage() {
   const [tradesLoading, setTradesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('holdings');
+  const [timeFrame, setTimeFrame] = useState<TimeFrame>('all');
 
   useEffect(() => {
     async function fetchData() {
@@ -76,14 +96,14 @@ function PortfolioPage() {
     fetchData();
   }, []);
 
-  // Fetch trade history when the user switches to the history tab
+  // Fetch trade history when the user switches to the history tab or changes the time frame
   useEffect(() => {
-    if (activeTab !== 'history' || trades.length > 0) return;
+    if (activeTab !== 'history') return;
 
     async function fetchTrades() {
       setTradesLoading(true);
       try {
-        const data = await getTradeHistory();
+        const data = await getTradeHistory(getSinceDate(timeFrame));
         setTrades(data);
       } catch (err) {
         console.error('Trade history error:', err);
@@ -94,7 +114,7 @@ function PortfolioPage() {
     }
 
     fetchTrades();
-  }, [activeTab]);
+  }, [activeTab, timeFrame]);
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
@@ -221,6 +241,23 @@ function PortfolioPage() {
 
       {/* Trade History Table */}
       {activeTab === 'history' && (
+        <>
+        {/* Time Frame Selector */}
+        <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
+          {TIME_FRAMES.map((tf) => (
+            <button
+              key={tf.key}
+              onClick={() => setTimeFrame(tf.key)}
+              className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                timeFrame === tf.key
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              {tf.label}
+            </button>
+          ))}
+        </div>
         <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
           <table className="w-full text-left">
             <thead className="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
@@ -270,6 +307,7 @@ function PortfolioPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   );

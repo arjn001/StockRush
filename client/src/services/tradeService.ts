@@ -77,8 +77,11 @@ export async function sellAsset(data: TradeRequest): Promise<TradeResponse> {
  *
  * Returns the authenticated user's complete trade history.
  */
-export async function getTradeHistory(): Promise<Trade[]> {
-  const res = await fetch(`${BASE_URL}/history`, {
+export async function getTradeHistory(since?: string): Promise<Trade[]> {
+  const url = since
+    ? `${BASE_URL}/history?since=${encodeURIComponent(since)}`
+    : `${BASE_URL}/history`;
+  const res = await fetch(url, {
     method: 'GET',
     headers: getAuthHeaders(),
   });

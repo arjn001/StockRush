@@ -84,7 +84,7 @@ const sell = async (req, res) => {
    */
   const history = async (req, res) => {
     try {
-      const trades = await tradeService.getTradeHistory(req.user.id);
+      const trades = await tradeService.getTradeHistory(req.user.id, req.query.since);
       return res.json({ trades });
     } catch (err) {
       console.error('Trade history error:', err.message);
