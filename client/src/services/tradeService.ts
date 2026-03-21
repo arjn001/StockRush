@@ -9,7 +9,7 @@
  *   POST /api/v1/trades/sell  — Sell an asset
  */
 
-import type { TradeRequest, TradeResponse, TradeErrorResponse } from '../types/trade';
+import type { Trade, TradeRequest, TradeResponse, TradeErrorResponse } from '../types/trade';
 
 const BASE_URL = '/api/v1/trades';
 
@@ -70,4 +70,24 @@ export async function sellAsset(data: TradeRequest): Promise<TradeResponse> {
   });
 
   return handleResponse(res);
+}
+
+/**
+ * GET /api/v1/trades/history
+ *
+ * Returns the authenticated user's complete trade history.
+ */
+export async function getTradeHistory(): Promise<Trade[]> {
+  const res = await fetch(`${BASE_URL}/history`, {
+    method: 'GET',
+    headers: getAuthHeaders(),
+  });
+
+  if (!res.ok) {
+    const body = await res.json();
+    throw new Error(body.error || 'Failed to fetch trade history');
+  }
+
+  const body = await res.json();
+  return body.trades;
 }
