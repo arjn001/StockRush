@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getPortfolioSummary, getPortfolioHoldings, type PortfolioSummary, type Holding } from '../services/portfolioService';
 import { getStockPrice, getCryptoPrice } from '../services/marketService';
+import { getTradeHistory } from '../services/tradeService';
+import type { Trade } from '../types/trade';
 
 // We create a new interface that combines the DB holding + the Live Price
 interface LiveHolding extends Holding {
@@ -9,11 +11,36 @@ interface LiveHolding extends Holding {
   pnlPercent: number | null;
 }
 
+type Tab = 'holdings' | 'history';
+type TimeFrame = '1d' | '1w' | '1m' | '3m' | 'all';
+
+const TIME_FRAMES: { key: TimeFrame; label: string }[] = [
+  { key: '1d', label: '1D' },
+  { key: '1w', label: '1W' },
+  { key: '1m', label: '1M' },
+  { key: '3m', label: '3M' },
+  { key: 'all', label: 'All' },
+];
+
+function getSinceDate(tf: TimeFrame): string | undefined {
+  if (tf === 'all') return undefined;
+  const now = new Date();
+  if (tf === '1d') now.setDate(now.getDate() - 1);
+  else if (tf === '1w') now.setDate(now.getDate() - 7);
+  else if (tf === '1m') now.setMonth(now.getMonth() - 1);
+  else if (tf === '3m') now.setMonth(now.getMonth() - 3);
+  return now.toISOString();
+}
+
 function PortfolioPage() {
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
   const [holdings, setHoldings] = useState<LiveHolding[]>([]);
+  const [trades, setTrades] = useState<Trade[]>([]);
   const [loading, setLoading] = useState(true);
+  const [tradesLoading, setTradesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>('holdings');
+  const [timeFrame, setTimeFrame] = useState<TimeFrame>('all');
 
   useEffect(() => {
     async function fetchData() {
@@ -69,6 +96,26 @@ function PortfolioPage() {
     fetchData();
   }, []);
 
+  // Fetch trade history when the user switches to the history tab or changes the time frame
+  useEffect(() => {
+    if (activeTab !== 'history') return;
+
+    async function fetchTrades() {
+      setTradesLoading(true);
+      try {
+        const data = await getTradeHistory(getSinceDate(timeFrame));
+        setTrades(data);
+      } catch (err) {
+        console.error('Trade history error:', err);
+        setError('Could not load trade history.');
+      } finally {
+        setTradesLoading(false);
+      }
+    }
+
+    fetchTrades();
+  }, [activeTab, timeFrame]);
+
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       {/* Header */}
@@ -101,73 +148,169 @@ function PortfolioPage() {
         )}
       </div>
 
-      {/* Holdings Table (STOCK-86) */}
-      <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
-        <table className="w-full text-left">
-          <thead className="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
-            <tr>
-              <th className="px-6 py-4 font-medium">Asset</th>
-              <th className="px-6 py-4 font-medium text-right">Quantity</th>
-              <th className="px-6 py-4 font-medium text-right">Avg Buy Price</th>
-              <th className="px-6 py-4 font-medium text-right">Current Price</th>
-              <th className="px-6 py-4 font-medium text-right">Total Return (P&L)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800">
-            {loading ? (
-              <tr><td colSpan={5} className="px-6 py-10 text-center text-slate-500">Loading assets...</td></tr>
-            ) : holdings.length > 0 ? (
-              holdings.map((h) => {
-                const avgPrice = parseFloat(h.avg_buy_price.toString());
-                // New UI Logic for neutral zero
-                let pnlColor = 'text-slate-500'; // Default to neutral grey
-                let pnlSign = '';
-
-                if (h.pnlDollar !== null) {
-                  if (h.pnlDollar > 0.01) {
-                    pnlColor = 'text-green-400';
-                    pnlSign = '+';
-                  } else if (h.pnlDollar < -0.01) {
-                    pnlColor = 'text-red-400';
-                    pnlSign = '-'; // Note: Math.abs below will handle the negative sign
-                  }
-                }
-
-                return (
-                  <tr key={h.symbol} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col">
-                        <span className="font-bold text-white">{h.symbol}</span>
-                        <span className="text-[10px] text-slate-500 uppercase">{h.market_type}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-right text-slate-300 font-mono">{h.quantity}</td>
-                    <td className="px-6 py-4 text-right text-slate-300 font-mono">${avgPrice.toFixed(2)}</td>
-                    <td className="px-6 py-4 text-right text-white font-bold font-mono">
-                      {h.currentPrice ? `$${h.currentPrice.toFixed(2)}` : 'Loading...'}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      {h.pnlDollar !== null ? (
-                        <div className={`flex flex-col ${pnlColor} font-mono font-bold`}>
-                          <span>{pnlSign}${Math.abs(h.pnlDollar).toFixed(2)}</span>
-                          <span className="text-xs">{pnlSign}{h.pnlPercent?.toFixed(2)}%</span>
-                        </div>
-                      ) : (
-                        <span className="text-slate-500">-</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })
-            ) : (
-              <tr><td colSpan={5} className="px-6 py-20 text-center text-slate-500 italic">No assets owned.</td></tr>
-            )}
-          </tbody>
-        </table>
+      {/* Tab Toggle */}
+      <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
+        <button
+          onClick={() => setActiveTab('holdings')}
+          className={`px-5 py-2 text-sm font-medium rounded-lg transition-colors ${
+            activeTab === 'holdings'
+              ? 'bg-slate-800 text-white'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          Holdings
+        </button>
+        <button
+          onClick={() => setActiveTab('history')}
+          className={`px-5 py-2 text-sm font-medium rounded-lg transition-colors ${
+            activeTab === 'history'
+              ? 'bg-slate-800 text-white'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          Trade History
+        </button>
       </div>
+
+      {/* Holdings Table */}
+      {activeTab === 'holdings' && (
+        <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+          <table className="w-full text-left">
+            <thead className="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+              <tr>
+                <th className="px-6 py-4 font-medium">Asset</th>
+                <th className="px-6 py-4 font-medium text-right">Quantity</th>
+                <th className="px-6 py-4 font-medium text-right">Avg Buy Price</th>
+                <th className="px-6 py-4 font-medium text-right">Current Price</th>
+                <th className="px-6 py-4 font-medium text-right">Total Return (P&L)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800">
+              {loading ? (
+                <tr><td colSpan={5} className="px-6 py-10 text-center text-slate-500">Loading assets...</td></tr>
+              ) : holdings.length > 0 ? (
+                holdings.map((h) => {
+                  const avgPrice = parseFloat(h.avg_buy_price.toString());
+                  // New UI Logic for neutral zero
+                  let pnlColor = 'text-slate-500'; // Default to neutral grey
+                  let pnlSign = '';
+
+                  if (h.pnlDollar !== null) {
+                    if (h.pnlDollar > 0.01) {
+                      pnlColor = 'text-green-400';
+                      pnlSign = '+';
+                    } else if (h.pnlDollar < -0.01) {
+                      pnlColor = 'text-red-400';
+                      pnlSign = '-'; // Note: Math.abs below will handle the negative sign
+                    }
+                  }
+
+                  return (
+                    <tr key={h.symbol} className="hover:bg-slate-800/30 transition-colors">
+                      <td className="px-6 py-4">
+                        <div className="flex flex-col">
+                          <span className="font-bold text-white">{h.symbol}</span>
+                          <span className="text-[10px] text-slate-500 uppercase">{h.market_type}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right text-slate-300 font-mono">{h.quantity}</td>
+                      <td className="px-6 py-4 text-right text-slate-300 font-mono">${avgPrice.toFixed(2)}</td>
+                      <td className="px-6 py-4 text-right text-white font-bold font-mono">
+                        {h.currentPrice ? `$${h.currentPrice.toFixed(2)}` : 'Loading...'}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        {h.pnlDollar !== null ? (
+                          <div className={`flex flex-col ${pnlColor} font-mono font-bold`}>
+                            <span>{pnlSign}${Math.abs(h.pnlDollar).toFixed(2)}</span>
+                            <span className="text-xs">{pnlSign}{h.pnlPercent?.toFixed(2)}%</span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-500">-</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr><td colSpan={5} className="px-6 py-20 text-center text-slate-500 italic">No assets owned.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Trade History Table */}
+      {activeTab === 'history' && (
+        <>
+        {/* Time Frame Selector */}
+        <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
+          {TIME_FRAMES.map((tf) => (
+            <button
+              key={tf.key}
+              onClick={() => setTimeFrame(tf.key)}
+              className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                timeFrame === tf.key
+                  ? 'bg-slate-800 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              {tf.label}
+            </button>
+          ))}
+        </div>
+        <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+          <table className="w-full text-left">
+            <thead className="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+              <tr>
+                <th className="px-6 py-4 font-medium">Date/Time</th>
+                <th className="px-6 py-4 font-medium">Symbol</th>
+                <th className="px-6 py-4 font-medium">Type</th>
+                <th className="px-6 py-4 font-medium">Side</th>
+                <th className="px-6 py-4 font-medium text-right">Quantity</th>
+                <th className="px-6 py-4 font-medium text-right">Price</th>
+                <th className="px-6 py-4 font-medium text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800">
+              {tradesLoading ? (
+                <tr><td colSpan={7} className="px-6 py-10 text-center text-slate-500">Loading trades...</td></tr>
+              ) : trades.length > 0 ? (
+                trades.map((t) => (
+                  <tr key={t.id} className="hover:bg-slate-800/30 transition-colors">
+                    <td className="px-6 py-4 text-slate-300 text-sm">
+                      {new Date(t.executed_at).toLocaleString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        hour12: true,
+                      })}
+                    </td>
+                    <td className="px-6 py-4 font-bold text-white">{t.symbol}</td>
+                    <td className="px-6 py-4">
+                      <span className="text-[10px] text-slate-500 uppercase">{t.market_type}</span>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`font-semibold ${t.side === 'buy' ? 'text-green-400' : 'text-red-400'}`}>
+                        {t.side === 'buy' ? 'Buy' : 'Sell'}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-right text-slate-300 font-mono">{Number(t.quantity)}</td>
+                    <td className="px-6 py-4 text-right text-slate-300 font-mono">${Number(t.price).toFixed(2)}</td>
+                    <td className="px-6 py-4 text-right text-white font-bold font-mono">${Number(t.total).toFixed(2)}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr><td colSpan={7} className="px-6 py-20 text-center text-slate-500 italic">No trades yet. Execute a buy or sell to see your history here.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        </>
+      )}
     </div>
   );
 }
 
 export default PortfolioPage;
-

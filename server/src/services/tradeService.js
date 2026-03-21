@@ -145,7 +145,14 @@ const executeSell = async (userId, { symbol, market_type, quantity, price }) => 
   /**
    * Get trade history for a user — most recent first
    */
-  const getTradeHistory = async (userId) => {
+  const getTradeHistory = async (userId, since) => {
+    if (since) {
+      const result = await db.query(
+        'SELECT * FROM trades WHERE user_id = $1 AND executed_at >= $2 ORDER BY executed_at DESC',
+        [userId, since]
+      );
+      return result.rows;
+    }
     const result = await db.query(
       'SELECT * FROM trades WHERE user_id = $1 ORDER BY executed_at DESC',
       [userId]
