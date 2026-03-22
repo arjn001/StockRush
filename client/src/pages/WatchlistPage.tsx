@@ -24,43 +24,47 @@ function WatchlistPage() {
     fetchWatchlistAndPrices();
   }, []);
 
-  const fetchWatchlistAndPrices = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+const fetchWatchlistAndPrices = async () => {
+  try {
+    setLoading(true);
+    setError(null);
 
-      // Fetch watchlist items
-      const items = await getWatchlist();
-      setWatchlistItems(items);
+    // Fetch watchlist items
+    const items = await getWatchlist();
+    setWatchlistItems(items);
 
-      // Group items by type
-      const stocks = items.filter((item) => item.market_type === 'stock');
-      const cryptos = items.filter((item) => item.market_type === 'crypto');
+    // Group items by type
+    const stocks = items.filter((item) => item.market_type === 'stock');
+    const cryptos = items.filter((item) => item.market_type === 'crypto');
 
-      // Fetch prices for both
-      const prices: Record<string, StockQuote> = {};
+    // Fetch prices for both
+    const prices: Record<string, StockQuote> = {};
 
-      if (stocks.length > 0) {
-        const stockData = await getStockMarkets();
-        stockData.forEach((quote) => {
-          prices[`${quote.symbol}-stock`] = quote;
-        });
-      }
-
-      if (cryptos.length > 0) {
-        const cryptoData = await getCryptoMarkets();
-        cryptoData.forEach((quote) => {
-          prices[`${quote.symbol}-crypto`] = quote;
-        });
-      }
-
-      setPricesMap(prices);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load watchlist');
-    } finally {
-      setLoading(false);
+    if (stocks.length > 0) {
+      const stockData = await getStockMarkets();
+      // Handle both array and object responses
+      const stockArray = Array.isArray(stockData) ? stockData : Object.values(stockData);
+      stockArray.forEach((quote: StockQuote) => {
+        prices[`${quote.symbol}-stock`] = quote;
+      });
     }
-  };
+
+    if (cryptos.length > 0) {
+      const cryptoData = await getCryptoMarkets();
+      // Handle both array and object responses
+      const cryptoArray = Array.isArray(cryptoData) ? cryptoData : Object.values(cryptoData);
+      cryptoArray.forEach((quote: StockQuote) => {
+        prices[`${quote.symbol}-crypto`] = quote;
+      });
+    }
+
+    setPricesMap(prices);
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Failed to load watchlist');
+  } finally {
+    setLoading(false);
+  }
+};
 
   if (loading) {
     return (
