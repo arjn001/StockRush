@@ -66,6 +66,16 @@ const fetchWatchlistAndPrices = async () => {
   }
 };
 
+const handleRemove = async (symbol: string) => {
+  try {
+    // Remove from local state immediately
+    setWatchlistItems((prev) => prev.filter((item) => item.symbol !== symbol));
+    await removeFromWatchlist(symbol);
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Failed to remove item');
+  }
+};
+
   if (loading) {
     return (
       <div className="p-8">
@@ -165,15 +175,6 @@ const fetchWatchlistAndPrices = async () => {
       )}
     </div>
   );
-
-  const handleRemove = async (symbol: string) => {
-    try {
-      await removeFromWatchlist(symbol);
-      setWatchlistItems((prev) => prev.filter((item) => item.symbol !== symbol));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to remove item');
-    }
-  };
 }
 
 export default WatchlistPage;
