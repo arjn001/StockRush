@@ -9,7 +9,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { getWatchlist } from '../services/watchlistService';
+import { getWatchlist, removeFromWatchlist } from '../services/watchlistService';
 import { getStockMarkets, getCryptoMarkets } from '../services/marketService';
 import type { WatchlistItem } from '../types/watchlist';
 import type { StockQuote } from '../services/marketService';
@@ -115,11 +115,61 @@ function WatchlistPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Items will go here in next commit */}
+          {watchlistItems.map((item) => {
+            const priceKey = `${item.symbol}-${item.market_type}`;
+            const priceData = pricesMap[priceKey];
+
+            return (
+              <div
+                key={item.id}
+                className="rounded-lg border border-border bg-surface p-4 flex items-center justify-between"
+              >
+                <div className="flex-1">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <p className="font-semibold text-text">{item.symbol}</p>
+                      <p className="text-xs text-muted capitalize">{item.market_type}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex-1 text-right">
+                  {priceData ? (
+                    <div>
+                      <p className="font-semibold text-text">
+                        ${priceData.price?.toFixed(2) || 'N/A'}
+                      </p>
+                      <p className="text-xs text-muted">
+                        {new Date(item.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-muted text-sm">Loading price...</p>
+                  )}
+                </div>
+
+                <button
+                  onClick={() => handleRemove(item.symbol)}
+                  className="ml-4 px-3 py-1 text-xs bg-red-500/15 text-red-500 rounded hover:bg-red-500/25 transition"
+                >
+                  Remove
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
   );
+
+  const handleRemove = async (symbol: string) => {
+    try {
+      await removeFromWatchlist(symbol);
+      setWatchlistItems((prev) => prev.filter((item) => item.symbol !== symbol));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove item');
+    }
+  };
 }
 
 export default WatchlistPage;
