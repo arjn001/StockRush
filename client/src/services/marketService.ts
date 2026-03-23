@@ -17,6 +17,8 @@
  * See: docs/architecture/market-data-design.md for caching strategy
  */
 
+import { getAuthHeaders } from './authService';
+
 // ── Response Types ──────────────────────────────────────────────────
 
 /** A single timestamp + price pair returned by the /history endpoint */
@@ -175,9 +177,7 @@ export async function getCryptoHistory(
  */
 export const getPortfolioSummary = async () => {
   const response = await fetch('/api/v1/portfolio/summary', {
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    },
+    headers: getAuthHeaders(),
   });
   if (!response.ok) throw new Error('Failed to fetch portfolio summary');
   return response.json();
@@ -190,9 +190,7 @@ export const getPortfolioSummary = async () => {
  */
 export const getPortfolioHoldings = async () => {
   const response = await fetch('/api/v1/portfolio', {
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-    },
+    headers: getAuthHeaders(),
   });
   if (!response.ok) throw new Error('Failed to fetch holdings');
   const data = await response.json();

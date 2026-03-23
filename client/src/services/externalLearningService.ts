@@ -1,3 +1,5 @@
+import { getAuthHeaders } from './authService';
+
 export interface ExternalLearningResource {
   id: string;
   objective: string;
@@ -27,9 +29,7 @@ export interface ExternalLearningResource {
 
 export async function getExternalLearningResources(): Promise<ExternalLearningResource[]> {
   const response = await fetch('/api/v1/learning/external-resources', {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem('token')}`,
-    },
+    headers: getAuthHeaders(),
   });
 
   if (!response.ok) {

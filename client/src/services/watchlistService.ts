@@ -1,4 +1,5 @@
 import type { WatchlistItem, WatchlistResponse, AddToWatchlistRequest } from '../types/watchlist';
+import { getAuthHeaders } from './authService';
 
 const BASE_URL = '/api/v1/watchlist';
 
@@ -21,18 +22,11 @@ async function handleResponse(res: Response): Promise<WatchlistResponse> {
  * Fetch all watchlist items for the authenticated user
  */
 export async function getWatchlist(): Promise<WatchlistItem[]> {
-  const token = localStorage.getItem('token');
-
-  if (!token) {
-    throw new Error('No token found. Please log in.');
-  }
-
   const res = await fetch(`${BASE_URL}`, {
     method: 'GET',
-    headers: {
+    headers: getAuthHeaders({
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
+    }),
   });
 
   const response = await handleResponse(res);
@@ -44,18 +38,11 @@ export async function getWatchlist(): Promise<WatchlistItem[]> {
  * Add an asset to the user's watchlist
  */
 export async function addToWatchlist(data: AddToWatchlistRequest): Promise<WatchlistItem> {
-  const token = localStorage.getItem('token');
-
-  if (!token) {
-    throw new Error('No token found. Please log in.');
-  }
-
   const res = await fetch(`${BASE_URL}`, {
     method: 'POST',
-    headers: {
+    headers: getAuthHeaders({
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
+    }),
     body: JSON.stringify(data),
   });
 
@@ -68,18 +55,11 @@ export async function addToWatchlist(data: AddToWatchlistRequest): Promise<Watch
  * Remove an asset from the user's watchlist
  */
 export async function removeFromWatchlist(symbol: string): Promise<void> {
-  const token = localStorage.getItem('token');
-
-  if (!token) {
-    throw new Error('No token found. Please log in.');
-  }
-
   const res = await fetch(`${BASE_URL}/${symbol}`, {
     method: 'DELETE',
-    headers: {
+    headers: getAuthHeaders({
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
+    }),
   });
 
   if (!res.ok) {
