@@ -5,11 +5,12 @@ const NEWS_API_BASE_URL = 'https://newsapi.org/v2/everything';
 const NEWS_API_KEY = process.env.NEWS_API_KEY;
 const TRUSTED_SOURCE_IDS = [
   'reuters',
-  'bloomberg',
+  'associated-press',
   'the-wall-street-journal',
   'cnbc',
   'financial-times',
 ];
+const MAX_ARTICLES_PER_CATEGORY = 3;
 const approvalStore = new Map();
 const EXCLUDED_TICKER_TOKENS = new Set([
   'A',
@@ -257,7 +258,7 @@ async function fetchExternalResources(focus = '') {
     throw new Error('NEWS_API_KEY is not configured');
   }
 
-  return Promise.all(
+  const resourceGroups = await Promise.all(
     buildResourceQueries(focus).map(async (resource) => {
       try {
         const articleResponse = await axios.get(NEWS_API_BASE_URL, {
@@ -271,13 +272,15 @@ async function fetchExternalResources(focus = '') {
           },
         });
 
-        const article = articleResponse.data?.articles?.find((candidate) =>
-          Boolean(candidate?.title && candidate?.url)
-        );
+        const articles = (articleResponse.data?.articles || [])
+          .filter((candidate) => Boolean(candidate?.title && candidate?.url))
+          .slice(0, MAX_ARTICLES_PER_CATEGORY);
 
-        if (!article) {
-          return {
+        if (articles.length === 0) {
+          return [
+            {
             id: resource.id,
+            queryCategory: resource.objective,
             objective: resource.objective,
             status: 'empty',
             reason: 'No matching articles found for current query and source selection.',
@@ -289,61 +292,69 @@ async function fetchExternalResources(focus = '') {
             publishedAt: null,
             relatedMarket: null,
             moderation: getModerationState(resource.id, null),
-          };
+            },
+          ];
         }
 
-        const resolvedAsset = resolveArticleAsset(article, resource.fallbackTicker);
-        let marketContext = null;
+        return Promise.all(
+          articles.map(async (article, index) => {
+            const resolvedAsset = resolveArticleAsset(article, resource.fallbackTicker);
+            let marketContext = null;
 
-        try {
-          marketContext = await yahooFinance.fetchStockPrice(resolvedAsset.symbol);
-        } catch (marketError) {
-          console.error(
-            `Market context lookup failed for ${resource.id} (${resolvedAsset.symbol}):`,
-            marketError.message
-          );
-        }
+            try {
+              marketContext = await yahooFinance.fetchStockPrice(resolvedAsset.symbol);
+            } catch (marketError) {
+              console.error(
+                `Market context lookup failed for ${resource.id} (${resolvedAsset.symbol}):`,
+                marketError.message
+              );
+            }
 
-        if (!marketContext && resolvedAsset.symbol !== resource.fallbackTicker) {
-          const fallbackResolution = {
-            symbol: resource.fallbackTicker,
-            assetType: classifyTickerSymbol(resource.fallbackTicker),
-            matchedOn: resource.fallbackTicker,
-            resolutionSource: 'fallback',
-          };
+            if (!marketContext && resolvedAsset.symbol !== resource.fallbackTicker) {
+              const fallbackResolution = {
+                symbol: resource.fallbackTicker,
+                assetType: classifyTickerSymbol(resource.fallbackTicker),
+                matchedOn: resource.fallbackTicker,
+                resolutionSource: 'fallback',
+              };
 
-          try {
-            marketContext = await yahooFinance.fetchStockPrice(resource.fallbackTicker);
-            resolvedAsset.symbol = fallbackResolution.symbol;
-            resolvedAsset.assetType = fallbackResolution.assetType;
-            resolvedAsset.matchedOn = fallbackResolution.matchedOn;
-            resolvedAsset.resolutionSource = fallbackResolution.resolutionSource;
-          } catch (fallbackError) {
-            console.error(
-              `Fallback market context lookup failed for ${resource.id} (${resource.fallbackTicker}):`,
-              fallbackError.message
-            );
-          }
-        }
+              try {
+                marketContext = await yahooFinance.fetchStockPrice(resource.fallbackTicker);
+                resolvedAsset.symbol = fallbackResolution.symbol;
+                resolvedAsset.assetType = fallbackResolution.assetType;
+                resolvedAsset.matchedOn = fallbackResolution.matchedOn;
+                resolvedAsset.resolutionSource = fallbackResolution.resolutionSource;
+              } catch (fallbackError) {
+                console.error(
+                  `Fallback market context lookup failed for ${resource.id} (${resource.fallbackTicker}):`,
+                  fallbackError.message
+                );
+              }
+            }
 
-        return {
-          id: resource.id,
-          objective: resource.objective,
-          status: 'ok',
-          reason: null,
-          title: article.title,
-          summary: article.content || article.description || 'No article summary available.',
-          imageUrl: article.urlToImage || null,
-          articleUrl: article.url,
-          source: article.source?.name || 'NewsAPI',
-          publishedAt: article.publishedAt || null,
-          relatedMarket: formatMarketContext(marketContext, resolvedAsset),
-          moderation: getModerationState(resource.id, article.url),
-        };
+            return {
+              id: `${resource.id}-${index + 1}`,
+              queryCategory: resource.objective,
+              objective: resource.objective,
+              status: 'ok',
+              reason: null,
+              title: article.title,
+              summary: article.content || article.description || 'No article summary available.',
+              imageUrl: article.urlToImage || null,
+              articleUrl: article.url,
+              source: article.source?.name || 'NewsAPI',
+              publishedAt: article.publishedAt || null,
+              relatedMarket: formatMarketContext(marketContext, resolvedAsset),
+              moderation: getModerationState(resource.id, article.url),
+            };
+          })
+        );
       } catch (error) {
         console.error(`External learning resource error for ${resource.id}:`, error.message);
-        return {
+        return [
+          {
           id: resource.id,
+          queryCategory: resource.objective,
           objective: resource.objective,
           status: 'error',
           reason: error.response?.data?.message || error.message || 'Failed to fetch article feed.',
@@ -355,10 +366,13 @@ async function fetchExternalResources(focus = '') {
           publishedAt: null,
           relatedMarket: null,
           moderation: getModerationState(resource.id, null),
-        };
+          },
+        ];
       }
     })
   );
+
+  return resourceGroups.flat();
 }
 
 module.exports = {

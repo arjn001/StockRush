@@ -2,6 +2,7 @@ import { getAuthHeaders } from './authService';
 
 export interface ExternalLearningResource {
   id: string;
+  queryCategory?: string;
   objective: string;
   status: 'ok' | 'empty' | 'error';
   reason: string | null;
