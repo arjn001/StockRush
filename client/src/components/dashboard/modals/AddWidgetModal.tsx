@@ -63,7 +63,12 @@ export default function AddWidgetModal({ isOpen, onClose, onAdd }: AddWidgetModa
   if (!isOpen) return null;
 
   const handleNext = () => {
-    if (selectedType) setStep(2);
+    if (!selectedType) return;
+    if (selectedType === 'learn-module' || selectedType === 'portfolio-summary') {
+      onAdd(selectedType, {});
+      return;
+    }
+    setStep(2);
   };
 
   const handleAdd = () => {
@@ -122,6 +127,20 @@ export default function AddWidgetModal({ isOpen, onClose, onAdd }: AddWidgetModa
                 <div className="flex-1">
                   <h3 className="text-base font-semibold text-text">Line Chart</h3>
                   <p className="text-xs text-muted mt-1">An interactive historical price chart with timeframes.</p>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setSelectedType('learn-module')}
+                className={`w-full flex items-center p-4 rounded-xl border transition-all text-left ${
+                  selectedType === 'learn-module'
+                    ? 'border-blue bg-blue/10'
+                    : 'border-border bg-surface-alt/50 hover:border-muted'
+                }`}
+              >
+                <div className="flex-1">
+                  <h3 className="text-base font-semibold text-text">Learning Lab</h3>
+                  <p className="text-xs text-muted mt-1">A dashboard entry point into the current lesson path and learning panel.</p>
                 </div>
               </button>
             </div>

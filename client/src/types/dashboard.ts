@@ -2,6 +2,7 @@ export type WidgetType =
   | 'line-chart'
   | 'price-card'
   | 'portfolio-summary'
+  | 'learn-module'
   | 'quick-links'
   | 'placeholder';
 // Future types: 'learn-module' | 'news-recap' | 'video-of-day' | 'ai-assistant'
@@ -50,5 +51,11 @@ export const DEFAULT_WIDGETS: DashboardWidget[] = [
     type: 'portfolio-summary',
     config: {},
     layout: { x: 0, y: 6, w: 4, h: 4, minW: 3, minH: 3 }
-  } 
+  },
+  {
+    id: 'learning-lab',
+    type: 'learn-module',
+    config: {},
+    layout: { x: 4, y: 6, w: 4, h: 4, minW: 3, minH: 3 }
+  }
 ];

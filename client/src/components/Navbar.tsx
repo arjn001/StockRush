@@ -36,6 +36,7 @@ function Navbar() {
 
       <div className="flex items-center gap-6">
         <NavLink to="/dashboard"   end className={link}>Dashboard</NavLink>
+        <NavLink to="/learn"           className={link}>Learn</NavLink>
         <NavLink to="/markets"         className={link}>Markets</NavLink>
         <NavLink to="/portfolio"       className={link}>Portfolio</NavLink>
         <NavLink to="/watchlist"       className={link}>Watchlist</NavLink>

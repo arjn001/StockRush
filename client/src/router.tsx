@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import AssetDetailPage from './pages/AssetDetailPage';
 import DashboardPage from './pages/DashboardPage';
+import LearnPage from './pages/LearnPage';
 import MarketsPage from './pages/MarketsPage';
 import PortfolioPage from './pages/PortfolioPage';
 import WatchlistPage from './pages/WatchlistPage';
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
       children: [
     
       { path: 'dashboard', element: <DashboardPage /> },
+      { path: 'learn', element: <LearnPage /> },
       { path: 'markets', element: <MarketsPage /> },
       { path: 'markets/:type/:symbol', element: <AssetDetailPage /> },
       { path: 'portfolio', element: <PortfolioPage /> },

@@ -1,0 +1,366 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  getExternalLearningResources,
+  type ExternalLearningResource,
+} from '../services/externalLearningService';
+import { KEY_ARTICLES, LEARNING_LESSONS, type LearningLessonNode } from '../data/learningContent';
+
+function LearnPage() {
+  const [activeLessonId, setActiveLessonId] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('lesson') ?? 'risk-diversification';
+  });
+  const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
+  const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
+  const [externalLoading, setExternalLoading] = useState(false);
+  const [externalError, setExternalError] = useState<string | null>(null);
+
+  const activeLesson = useMemo(
+    () => LEARNING_LESSONS.find((lesson) => lesson.id === activeLessonId) ?? LEARNING_LESSONS[0],
+    [activeLessonId]
+  );
+
+  const rootLessons = useMemo(
+    () => LEARNING_LESSONS.filter((lesson) => lesson.parentId === null),
+    []
+  );
+
+  const childLessonsByParent = useMemo(
+    () =>
+      LEARNING_LESSONS.reduce<Record<string, LearningLessonNode[]>>((acc, lesson) => {
+        if (!lesson.parentId) {
+          return acc;
+        }
+
+        if (!acc[lesson.parentId]) {
+          acc[lesson.parentId] = [];
+        }
+
+        acc[lesson.parentId].push(lesson);
+        return acc;
+      }, {}),
+    []
+  );
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('lesson', activeLessonId);
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
+  }, [activeLessonId]);
+
+  useEffect(() => {
+    if (activeTab !== 'api' || externalResources.length > 0 || externalLoading || externalError) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadExternalResources() {
+      try {
+        setExternalLoading(true);
+        setExternalError(null);
+        const resources = await getExternalLearningResources();
+        if (!cancelled) {
+          setExternalResources(resources);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setExternalError(err instanceof Error ? err.message : 'Failed to load external resources');
+        }
+      } finally {
+        if (!cancelled) {
+          setExternalLoading(false);
+        }
+      }
+    }
+
+    loadExternalResources();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, externalError, externalLoading, externalResources.length]);
+
+  function renderLessonNode(lesson: LearningLessonNode, depth = 0): JSX.Element {
+    const children = childLessonsByParent[lesson.id] ?? [];
+    const isActive = lesson.id === activeLesson.id;
+    const offsetClass = depth === 0 ? '' : depth % 2 === 0 ? 'ml-0' : 'ml-6 sm:ml-10 lg:ml-14';
+
+    return (
+      <div key={lesson.id} className={offsetClass}>
+        <button
+          type="button"
+          disabled={lesson.status === 'locked'}
+          onClick={() => lesson.status !== 'locked' && setActiveLessonId(lesson.id)}
+          className="group flex w-full items-start gap-3 sm:gap-4 text-left"
+        >
+          <div className="flex shrink-0 flex-col items-center">
+            <div
+              className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border-4 text-[11px] sm:text-xs font-bold shadow-lg transition-transform group-hover:scale-105 ${
+                isActive
+                  ? 'border-blue bg-blue text-white'
+                  : lesson.status === 'completed'
+                    ? 'border-green bg-green text-white'
+                    : lesson.status === 'active'
+                      ? 'border-border bg-surface text-text'
+                      : 'border-border bg-surface-alt text-muted'
+              }`}
+            >
+              {lesson.status === 'completed' ? 'Done' : lesson.status === 'locked' ? 'Lock' : 'Now'}
+            </div>
+            {children.length > 0 && (
+              <div className="mt-2 h-8 w-1 rounded-full bg-border sm:h-10" />
+            )}
+          </div>
+          <div
+            className={`flex-1 rounded-2xl border p-4 transition-colors ${
+              isActive
+                ? 'border-blue bg-blue/10'
+                : lesson.status === 'locked'
+                  ? 'border-border bg-surface-alt/40 opacity-60'
+                  : 'border-border bg-surface-alt hover:bg-surface'
+            }`}
+          >
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-base font-semibold text-text">{lesson.title}</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-surface px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-muted">
+                  {lesson.topic}
+                </span>
+                <span className="text-[11px] text-muted">{lesson.minutes}</span>
+              </div>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-muted">{lesson.description}</p>
+          </div>
+        </button>
+
+        {children.length > 0 && (
+          <div className="mt-6 space-y-6">
+            {children.map((child) => renderLessonNode(child, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-[28px] border border-border bg-surface p-8">
+        <div className="inline-flex rounded-full border border-blue/20 bg-blue/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-blue">
+          Learning Lab
+        </div>
+        <h1 className="mt-4 text-4xl font-extrabold text-text">Learning Panel</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
+          The lesson graph is client-side, and the panel now has room for reading and API-powered article lanes as the feature is wired back in.
+        </p>
+      </div>
+
+      <div className="inline-flex rounded-2xl border border-border bg-surface-alt/80 p-1">
+        {(['path', 'articles', 'api'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === tab ? 'bg-blue text-white' : 'text-muted hover:text-text'
+            }`}
+          >
+            {tab === 'path' ? 'Learning Path' : tab === 'articles' ? 'Key Articles' : 'API Resources'}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'path' ? (
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
+        <aside className="rounded-[28px] border border-border bg-surface p-6">
+          <h2 className="text-lg font-semibold text-text">Lesson Graph</h2>
+          <p className="mt-2 text-sm text-muted">
+            The node tree below is fully client-side. Clicking a node swaps the lesson detail panel without a page reload.
+          </p>
+          <div className="mt-6 space-y-6">
+            {rootLessons.map((lesson) => renderLessonNode(lesson))}
+          </div>
+        </aside>
+
+        <section className="rounded-[28px] border border-border bg-surface p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-widest text-muted">{activeLesson.topic}</p>
+              <h2 className="mt-1 text-2xl font-bold text-text">{activeLesson.title}</h2>
+            </div>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                activeLesson.status === 'completed'
+                  ? 'bg-green/10 text-green'
+                  : activeLesson.status === 'active'
+                    ? 'bg-blue/10 text-blue'
+                    : 'bg-surface-alt text-muted'
+              }`}
+            >
+              {activeLesson.status}
+            </span>
+          </div>
+
+          <div className="mt-6 rounded-2xl border border-border bg-surface-alt p-5">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Current Focus</h3>
+            <p className="mt-3 text-sm leading-7 text-text">{activeLesson.description}</p>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+            {activeLesson.sections.map((section) => (
+              <div key={section.label} className="rounded-2xl border border-border bg-surface-alt p-5">
+                <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">{section.label}</h3>
+                <p className="mt-3 text-sm leading-7 text-text">{section.body}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-dashed border-border bg-surface-alt/60 p-5">
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Primary Visual Slot</h3>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                Reserved area for a supporting diagram, market illustration, or concept graphic.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-dashed border-border bg-surface-alt/60 p-5">
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Secondary Visual Slot</h3>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                Reserved area for a chart snippet, annotated screenshot, or side-by-side comparison.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-border bg-surface-alt/60 p-5">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Lesson Snapshot</h3>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <p className="mt-3 text-sm leading-6 text-muted">
+                Status: <span className="text-text">{activeLesson.status}</span>
+              </p>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Estimated time: <span className="text-text">{activeLesson.minutes}</span>
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+      ) : activeTab === 'articles' ? (
+        <section className="rounded-[28px] border border-border bg-surface p-6">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-text">Key Articles</h2>
+              <p className="mt-2 text-sm text-muted">
+                Short reading cards for learners who want the concept without stepping through the node graph.
+              </p>
+            </div>
+            <span className="rounded-full bg-blue/10 px-3 py-1 text-xs font-semibold text-blue">
+              Reading Lane
+            </span>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {KEY_ARTICLES.map((article) => (
+              <article key={article.id} className="rounded-2xl border border-border bg-surface-alt p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="rounded-full bg-green/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-green">
+                    {article.topic}
+                  </span>
+                  <span className="text-[11px] text-muted">{article.readTime}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-text">{article.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-muted">{article.summary}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-[28px] border border-border bg-surface p-6">
+          <h2 className="text-lg font-semibold text-text">API Resources</h2>
+          <p className="mt-2 text-sm text-muted">
+            The tab now calls the live learning endpoint. Resource cards will come in the next step.
+          </p>
+          {externalLoading ? (
+            <div className="mt-6 text-sm text-muted">Loading external learning resources...</div>
+          ) : externalError ? (
+            <div className="mt-6 text-sm text-red-400">{externalError}</div>
+          ) : externalResources.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-border bg-surface-alt p-5 text-sm text-muted">
+              No external resources are available yet.
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {externalResources.map((resource) => (
+                <article key={resource.id} className="rounded-2xl border border-border bg-surface-alt p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-blue/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-blue">
+                      {resource.source ?? resource.objective}
+                    </span>
+                    <span className="text-[11px] text-muted">
+                      {resource.publishedAt
+                        ? new Date(resource.publishedAt).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                        : resource.status.toUpperCase()}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 text-lg font-semibold text-text">
+                    {resource.title ?? resource.objective}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-7 text-muted">
+                    {resource.summary ?? resource.reason ?? 'No summary available.'}
+                  </p>
+
+                  {resource.relatedMarket && (
+                    <div className="mt-4 rounded-xl border border-border bg-surface p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-semibold text-text">
+                              {resource.relatedMarket.symbol}
+                            </span>
+                            <span className="rounded-full bg-blue/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-blue">
+                              {resource.relatedMarket.market_type}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-muted">{resource.relatedMarket.name}</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm font-semibold text-text">
+                            {resource.relatedMarket.price > 0
+                              ? `$${resource.relatedMarket.price.toFixed(2)}`
+                              : 'Context'}
+                          </div>
+                          <div className="text-[11px] text-muted">
+                            {resource.relatedMarket.resolutionSource === 'fallback'
+                              ? 'Topic match'
+                              : `Matched: ${resource.relatedMarket.matchedOn}`}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {resource.articleUrl && (
+                    <div className="mt-5">
+                      <a
+                        href={resource.articleUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue/90"
+                      >
+                        Read Full Article
+                      </a>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default LearnPage;
