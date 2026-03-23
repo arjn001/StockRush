@@ -88,6 +88,7 @@ const LESSONS: LessonNode[] = [
 
 function LearnPage() {
   const [activeLessonId, setActiveLessonId] = useState('risk-diversification');
+  const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
 
   const activeLesson = useMemo(
     () => LESSONS.find((lesson) => lesson.id === activeLessonId) ?? LESSONS[0],
@@ -186,10 +187,26 @@ function LearnPage() {
         </div>
         <h1 className="mt-4 text-4xl font-extrabold text-text">Learning Panel</h1>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-muted">
-          This first task-1 step adds a client-side lesson graph. Selecting a node only updates local state, so the page no longer depends on navigation to switch lessons.
+          The lesson graph is client-side, and the panel now has room for reading and API-powered article lanes as the feature is wired back in.
         </p>
       </div>
 
+      <div className="inline-flex rounded-2xl border border-border bg-surface-alt/80 p-1">
+        {(['path', 'articles', 'api'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === tab ? 'bg-blue text-white' : 'text-muted hover:text-text'
+            }`}
+          >
+            {tab === 'path' ? 'Learning Path' : tab === 'articles' ? 'Key Articles' : 'API Resources'}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'path' ? (
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
         <aside className="rounded-[28px] border border-border bg-surface p-6">
           <h2 className="text-lg font-semibold text-text">Lesson Graph</h2>
@@ -262,6 +279,21 @@ function LearnPage() {
           </div>
         </section>
       </div>
+      ) : activeTab === 'articles' ? (
+        <section className="rounded-[28px] border border-border bg-surface p-6">
+          <h2 className="text-lg font-semibold text-text">Key Articles</h2>
+          <p className="mt-2 text-sm text-muted">
+            Article-style reading surface reserved for the next incremental step.
+          </p>
+        </section>
+      ) : (
+        <section className="rounded-[28px] border border-border bg-surface p-6">
+          <h2 className="text-lg font-semibold text-text">API Resources</h2>
+          <p className="mt-2 text-sm text-muted">
+            Client service is in place. The next small step will wire the matching server endpoint and render live article cards here.
+          </p>
+        </section>
+      )}
     </div>
   );
 }
