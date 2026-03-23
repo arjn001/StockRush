@@ -410,6 +410,49 @@ function LearnPage() {
                   <p className="mt-3 text-sm leading-7 text-muted">
                     {resource.summary ?? resource.reason ?? 'No summary available.'}
                   </p>
+
+                  {resource.relatedMarket && (
+                    <div className="mt-4 rounded-xl border border-border bg-surface p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-semibold text-text">
+                              {resource.relatedMarket.symbol}
+                            </span>
+                            <span className="rounded-full bg-blue/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-blue">
+                              {resource.relatedMarket.market_type}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-muted">{resource.relatedMarket.name}</p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-sm font-semibold text-text">
+                            {resource.relatedMarket.price > 0
+                              ? `$${resource.relatedMarket.price.toFixed(2)}`
+                              : 'Context'}
+                          </div>
+                          <div className="text-[11px] text-muted">
+                            {resource.relatedMarket.resolutionSource === 'fallback'
+                              ? 'Topic match'
+                              : `Matched: ${resource.relatedMarket.matchedOn}`}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {resource.articleUrl && (
+                    <div className="mt-5">
+                      <a
+                        href={resource.articleUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue/90"
+                      >
+                        Read Full Article
+                      </a>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
