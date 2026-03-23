@@ -21,13 +21,13 @@
   />
   <path
     d="M30 39L49 20"
-    stroke="#F9FAFB"
+    stroke="#10B981"
     stroke-width="4.5"
     stroke-linecap="round"
   />
   <path
     d="M41 20H49V28"
-    stroke="#F9FAFB"
+    stroke="#10B981"
     stroke-width="4.5"
     stroke-linecap="round"
     stroke-linejoin="round"
