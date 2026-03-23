@@ -1,4 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  getExternalLearningResources,
+  type ExternalLearningResource,
+} from '../services/externalLearningService';
 
 interface LessonNode {
   id: string;
@@ -89,6 +93,9 @@ const LESSONS: LessonNode[] = [
 function LearnPage() {
   const [activeLessonId, setActiveLessonId] = useState('risk-diversification');
   const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
+  const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
+  const [externalLoading, setExternalLoading] = useState(false);
+  const [externalError, setExternalError] = useState<string | null>(null);
 
   const activeLesson = useMemo(
     () => LESSONS.find((lesson) => lesson.id === activeLessonId) ?? LESSONS[0],
@@ -116,6 +123,38 @@ function LearnPage() {
       }, {}),
     []
   );
+
+  useEffect(() => {
+    if (activeTab !== 'api' || externalResources.length > 0 || externalLoading || externalError) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadExternalResources() {
+      try {
+        setExternalLoading(true);
+        setExternalError(null);
+        const resources = await getExternalLearningResources();
+        if (!cancelled) {
+          setExternalResources(resources);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setExternalError(err instanceof Error ? err.message : 'Failed to load external resources');
+        }
+      } finally {
+        if (!cancelled) {
+          setExternalLoading(false);
+        }
+      }
+    }
+
+    loadExternalResources();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, externalError, externalLoading, externalResources.length]);
 
   function renderLessonNode(lesson: LessonNode, depth = 0): JSX.Element {
     const children = childLessonsByParent[lesson.id] ?? [];
@@ -290,8 +329,21 @@ function LearnPage() {
         <section className="rounded-[28px] border border-border bg-surface p-6">
           <h2 className="text-lg font-semibold text-text">API Resources</h2>
           <p className="mt-2 text-sm text-muted">
-            Client service is in place. The next small step will wire the matching server endpoint and render live article cards here.
+            The tab now calls the live learning endpoint. Resource cards will come in the next step.
           </p>
+          {externalLoading ? (
+            <div className="mt-6 text-sm text-muted">Loading external learning resources...</div>
+          ) : externalError ? (
+            <div className="mt-6 text-sm text-red-400">{externalError}</div>
+          ) : externalResources.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-border bg-surface-alt p-5 text-sm text-muted">
+              No external resources are available yet.
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-border bg-surface-alt p-5 text-sm text-text">
+              {externalResources.length} resource(s) loaded.
+            </div>
+          )}
         </section>
       )}
     </div>
