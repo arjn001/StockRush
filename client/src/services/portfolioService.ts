@@ -1,3 +1,5 @@
+import { getAuthHeaders } from './authService';
+
 const BASE_URL = '/api/v1/portfolio';
 
 export interface PortfolioSummary {
@@ -17,12 +19,10 @@ export interface Holding {
 
 // Fetch Summary
 export async function getPortfolioSummary(): Promise<PortfolioSummary> {
-  const token = localStorage.getItem('token'); 
   const res = await fetch(`${BASE_URL}/summary`, {
-    headers: {
-      'Authorization': `Bearer ${token}`,
+    headers: getAuthHeaders({
       'Content-Type': 'application/json'
-    }
+    }),
   });
   if (!res.ok) throw new Error('Failed to fetch portfolio summary');
   return res.json();
@@ -30,12 +30,10 @@ export async function getPortfolioSummary(): Promise<PortfolioSummary> {
 
 // Fetch Holdings
 export async function getPortfolioHoldings(): Promise<Holding[]> {
-  const token = localStorage.getItem('token'); 
   const res = await fetch(`${BASE_URL}`, {
-    headers: {
-      'Authorization': `Bearer ${token}`,
+    headers: getAuthHeaders({
       'Content-Type': 'application/json'
-    }
+    }),
   });
   if (!res.ok) throw new Error('Failed to fetch holdings');
   const data = await res.json();
