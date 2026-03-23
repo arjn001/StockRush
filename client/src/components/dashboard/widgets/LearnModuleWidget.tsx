@@ -46,7 +46,7 @@ function LearnModuleWidget({ config: _config }: LearnModuleWidgetProps) {
       </div>
 
       <Link
-        to="/learn"
+        to={`/learn?lesson=${currentLesson.id}`}
         className="mt-auto inline-flex items-center justify-center rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue/90"
       >
         Open Learning Panel
