@@ -1,0 +1,4 @@
+-- Migration: 002_verify_indexes.sql
+-- Description: Verify and add any missing indexes for query performance
+-- Author: Angelica
+-- Date: 2026-03-04
