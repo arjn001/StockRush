@@ -7,6 +7,10 @@ interface LessonNode {
   topic: string;
   description: string;
   minutes: string;
+  sections: {
+    label: string;
+    body: string;
+  }[];
   status: 'completed' | 'active' | 'locked';
 }
 
@@ -18,6 +22,20 @@ const LESSONS: LessonNode[] = [
     topic: 'Core Concepts',
     description: 'Learn what a stock represents and why the market values ownership the way it does.',
     minutes: '3 min',
+    sections: [
+      {
+        label: 'What It Means',
+        body: 'A stock is an ownership slice of a company. Buying a share means you own a tiny part of the business.',
+      },
+      {
+        label: 'Why It Matters',
+        body: 'Ownership gives beginners a clearer frame for price moves, risk, and long-term investing decisions.',
+      },
+      {
+        label: 'Watch For',
+        body: 'Owning a stock does not guarantee profit. Market price still depends on what buyers and sellers are willing to pay.',
+      },
+    ],
     status: 'completed',
   },
   {
@@ -27,6 +45,20 @@ const LESSONS: LessonNode[] = [
     topic: 'Portfolio Basics',
     description: 'See why spreading positions matters and how concentration can change the shape of a portfolio.',
     minutes: '4 min',
+    sections: [
+      {
+        label: 'What It Means',
+        body: 'Diversification spreads your capital across multiple ideas so one position does not dominate the outcome.',
+      },
+      {
+        label: 'Why It Matters',
+        body: 'A concentrated portfolio can swing hard on one bad earnings report, one sector selloff, or one wrong thesis.',
+      },
+      {
+        label: 'Watch For',
+        body: 'Diversification lowers concentration risk, but it does not remove volatility or guarantee positive returns.',
+      },
+    ],
     status: 'active',
   },
   {
@@ -36,6 +68,20 @@ const LESSONS: LessonNode[] = [
     topic: 'Market Literacy',
     description: 'Use timeframe and trend to read a chart without reacting to every short-term move.',
     minutes: '4 min',
+    sections: [
+      {
+        label: 'What It Means',
+        body: 'A price chart is a visual timeline of how an asset moved over a chosen period.',
+      },
+      {
+        label: 'Why It Matters',
+        body: 'Changing the timeframe reveals whether a dramatic move is noise, a pullback, or part of a larger trend.',
+      },
+      {
+        label: 'Watch For',
+        body: 'Short windows can exaggerate noise. Always check context before reading too much into one move.',
+      },
+    ],
     status: 'locked',
   },
 ];
@@ -179,15 +225,33 @@ function LearnPage() {
             <p className="mt-3 text-sm leading-7 text-text">{activeLesson.description}</p>
           </div>
 
+          <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
+            {activeLesson.sections.map((section) => (
+              <div key={section.label} className="rounded-2xl border border-border bg-surface-alt p-5">
+                <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">{section.label}</h3>
+                <p className="mt-3 text-sm leading-7 text-text">{section.body}</p>
+              </div>
+            ))}
+          </div>
+
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-dashed border-border bg-surface-alt/60 p-5">
-              <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Visual Slot</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Primary Visual Slot</h3>
               <p className="mt-3 text-sm leading-6 text-muted">
                 Reserved area for a supporting diagram, market illustration, or concept graphic.
               </p>
             </div>
             <div className="rounded-2xl border border-dashed border-border bg-surface-alt/60 p-5">
-              <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Lesson Snapshot</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Secondary Visual Slot</h3>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                Reserved area for a chart snippet, annotated screenshot, or side-by-side comparison.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-border bg-surface-alt/60 p-5">
+            <h3 className="text-sm font-semibold uppercase tracking-widest text-muted">Lesson Snapshot</h3>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <p className="mt-3 text-sm leading-6 text-muted">
                 Status: <span className="text-text">{activeLesson.status}</span>
               </p>
