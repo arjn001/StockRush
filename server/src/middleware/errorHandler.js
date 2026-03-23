@@ -22,4 +22,19 @@ const errorHandler = (err, req, res, next) => {
       error: 'Unauthorized',
       message: err.message || 'Access denied'
     });
+  
+}
+if (err.status === 404) {
+    return res.status(404).json({
+      error: 'Not Found',
+      message: err.message || 'Resource not found'
+    });
   }
+
+  return res.status(err.status || 500).json({
+    error: 'Internal Server Error',
+    message: err.message || 'Something went wrong'
+  });
+};
+
+module.exports = errorHandler;
