@@ -90,6 +90,30 @@ const LESSONS: LessonNode[] = [
   },
 ];
 
+const KEY_ARTICLES = [
+  {
+    id: 'ownership',
+    topic: 'Core Concepts',
+    readTime: '2 min read',
+    title: 'What Owning a Stock Really Means',
+    summary: 'A stock represents ownership, not a loan. That framing helps beginners understand why price moves and risk are tied to market expectations.',
+  },
+  {
+    id: 'diversification',
+    topic: 'Portfolio Basics',
+    readTime: '3 min read',
+    title: 'Why Diversification Matters Early',
+    summary: 'Spreading exposure can reduce the damage from one bad position and helps beginners avoid concentration mistakes too early.',
+  },
+  {
+    id: 'timeframe',
+    topic: 'Market Literacy',
+    readTime: '3 min read',
+    title: 'How Timeframe Changes a Price Story',
+    summary: 'A one-day move and a one-year trend can say very different things. Timeframe is often the first thing to check before reacting.',
+  },
+];
+
 function LearnPage() {
   const [activeLessonId, setActiveLessonId] = useState('risk-diversification');
   const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
@@ -320,10 +344,32 @@ function LearnPage() {
       </div>
       ) : activeTab === 'articles' ? (
         <section className="rounded-[28px] border border-border bg-surface p-6">
-          <h2 className="text-lg font-semibold text-text">Key Articles</h2>
-          <p className="mt-2 text-sm text-muted">
-            Article-style reading surface reserved for the next incremental step.
-          </p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-text">Key Articles</h2>
+              <p className="mt-2 text-sm text-muted">
+                Short reading cards for learners who want the concept without stepping through the node graph.
+              </p>
+            </div>
+            <span className="rounded-full bg-blue/10 px-3 py-1 text-xs font-semibold text-blue">
+              Reading Lane
+            </span>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {KEY_ARTICLES.map((article) => (
+              <article key={article.id} className="rounded-2xl border border-border bg-surface-alt p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="rounded-full bg-green/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-green">
+                    {article.topic}
+                  </span>
+                  <span className="text-[11px] text-muted">{article.readTime}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-text">{article.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-muted">{article.summary}</p>
+              </article>
+            ))}
+          </div>
         </section>
       ) : (
         <section className="rounded-[28px] border border-border bg-surface p-6">
@@ -340,8 +386,32 @@ function LearnPage() {
               No external resources are available yet.
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-border bg-surface-alt p-5 text-sm text-text">
-              {externalResources.length} resource(s) loaded.
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {externalResources.map((resource) => (
+                <article key={resource.id} className="rounded-2xl border border-border bg-surface-alt p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full bg-blue/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-blue">
+                      {resource.source ?? resource.objective}
+                    </span>
+                    <span className="text-[11px] text-muted">
+                      {resource.publishedAt
+                        ? new Date(resource.publishedAt).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                        : resource.status.toUpperCase()}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 text-lg font-semibold text-text">
+                    {resource.title ?? resource.objective}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-7 text-muted">
+                    {resource.summary ?? resource.reason ?? 'No summary available.'}
+                  </p>
+                </article>
+              ))}
             </div>
           )}
         </section>
