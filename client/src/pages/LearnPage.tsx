@@ -6,7 +6,10 @@ import {
 import { KEY_ARTICLES, LEARNING_LESSONS, type LearningLessonNode } from '../data/learningContent';
 
 function LearnPage() {
-  const [activeLessonId, setActiveLessonId] = useState('risk-diversification');
+  const [activeLessonId, setActiveLessonId] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('lesson') ?? 'risk-diversification';
+  });
   const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
   const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
   const [externalLoading, setExternalLoading] = useState(false);
@@ -38,6 +41,12 @@ function LearnPage() {
       }, {}),
     []
   );
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('lesson', activeLessonId);
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
+  }, [activeLessonId]);
 
   useEffect(() => {
     if (activeTab !== 'api' || externalResources.length > 0 || externalLoading || externalError) {
