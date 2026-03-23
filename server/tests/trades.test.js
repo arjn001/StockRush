@@ -4,6 +4,7 @@ const db = require('../src/config/db');
 
 jest.mock('../src/config/db');
 jest.mock('../src/services/tradeService');
+jest.mock('../src/services/cacheService');
 
 const tradeService = require('../src/services/tradeService');
 
