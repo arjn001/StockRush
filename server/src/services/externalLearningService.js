@@ -10,6 +10,7 @@ const TRUSTED_SOURCE_IDS = [
   'cnbc',
   'financial-times',
 ];
+const approvalStore = new Map();
 const EXCLUDED_TICKER_TOKENS = new Set([
   'A',
   'AI',
@@ -193,6 +194,33 @@ function formatMarketContext(marketContext, resolution) {
   };
 }
 
+function getModerationKey(resourceId, articleUrl) {
+  return `${resourceId}::${articleUrl}`;
+}
+
+function getModerationState(resourceId, articleUrl) {
+  if (!articleUrl) {
+    return null;
+  }
+
+  return approvalStore.get(getModerationKey(resourceId, articleUrl)) || {
+    status: 'pending',
+    reviewedBy: null,
+    reviewedAt: null,
+  };
+}
+
+function setModerationState(resourceId, articleUrl, status, reviewedBy) {
+  const nextState = {
+    status,
+    reviewedBy,
+    reviewedAt: new Date().toISOString(),
+  };
+
+  approvalStore.set(getModerationKey(resourceId, articleUrl), nextState);
+  return nextState;
+}
+
 function buildResourceQueries(focus) {
   const normalizedFocus = focus.trim();
   if (!normalizedFocus) {
@@ -247,7 +275,7 @@ async function fetchExternalResources(focus = '') {
             source: null,
             publishedAt: null,
             relatedMarket: null,
-            moderation: null,
+            moderation: getModerationState(resource.id, null),
           };
         }
 
@@ -297,7 +325,7 @@ async function fetchExternalResources(focus = '') {
           source: article.source?.name || 'NewsAPI',
           publishedAt: article.publishedAt || null,
           relatedMarket: formatMarketContext(marketContext, resolvedAsset),
-          moderation: null,
+          moderation: getModerationState(resource.id, article.url),
         };
       } catch (error) {
         console.error(`External learning resource error for ${resource.id}:`, error.message);
@@ -313,7 +341,7 @@ async function fetchExternalResources(focus = '') {
           source: null,
           publishedAt: null,
           relatedMarket: null,
-          moderation: null,
+          moderation: getModerationState(resource.id, null),
         };
       }
     })
@@ -322,4 +350,5 @@ async function fetchExternalResources(focus = '') {
 
 module.exports = {
   fetchExternalResources,
+  setModerationState,
 };

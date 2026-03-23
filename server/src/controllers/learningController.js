@@ -1,4 +1,11 @@
 const externalLearningService = require('../services/externalLearningService');
+const db = require('../config/db');
+
+async function getModeratorUsername(userId) {
+  const result = await db.query('SELECT username FROM users WHERE id = $1', [userId]);
+  const username = result.rows[0]?.username;
+  return username === 'admin' ? username : null;
+}
 
 const getExternalResources = async (req, res) => {
   try {
@@ -11,6 +18,33 @@ const getExternalResources = async (req, res) => {
   }
 };
 
+const reviewExternalResource = async (req, res) => {
+  try {
+    const moderatorUsername = await getModeratorUsername(req.user.id);
+    if (!moderatorUsername) {
+      return res.status(403).json({ error: 'Moderator access required' });
+    }
+
+    const { resourceId, articleUrl, status } = req.body;
+    if (!resourceId || !articleUrl || !['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'resourceId, articleUrl, and valid status are required' });
+    }
+
+    const review = externalLearningService.setModerationState(
+      resourceId,
+      articleUrl,
+      status,
+      moderatorUsername
+    );
+
+    return res.json({ review });
+  } catch (error) {
+    console.error('External learning review error:', error.message);
+    return res.status(500).json({ error: 'Failed to review external resource' });
+  }
+};
+
 module.exports = {
   getExternalResources,
+  reviewExternalResource,
 };
