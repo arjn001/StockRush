@@ -48,3 +48,21 @@ export async function getExternalLearningResources(focus?: string): Promise<Exte
   const data = await response.json();
   return data.resources;
 }
+
+export async function reviewExternalLearningResource(
+  resourceId: string,
+  articleUrl: string,
+  status: 'approved' | 'rejected'
+): Promise<void> {
+  const response = await fetch('/api/v1/learning/external-resources/review', {
+    method: 'POST',
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json',
+    }),
+    body: JSON.stringify({ resourceId, articleUrl, status }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to review external learning resource');
+  }
+}

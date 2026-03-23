@@ -86,7 +86,7 @@ function LearnPage() {
     setApiFocus(apiFocusInput.trim());
   }
 
-  function renderLessonNode(lesson: LearningLessonNode, depth = 0): JSX.Element {
+  function renderLessonNode(lesson: LearningLessonNode, depth = 0) {
     const children = childLessonsByParent[lesson.id] ?? [];
     const isActive = lesson.id === activeLesson.id;
     const offsetClass = depth === 0 ? '' : depth % 2 === 0 ? 'ml-0' : 'ml-6 sm:ml-10 lg:ml-14';
