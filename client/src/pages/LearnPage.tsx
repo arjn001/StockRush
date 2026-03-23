@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   getExternalLearningResources,
+  reviewExternalLearningResource,
   type ExternalLearningResource,
 } from '../services/externalLearningService';
 import { KEY_ARTICLES, LEARNING_LESSONS, type LearningLessonNode } from '../data/learningContent';
@@ -16,6 +17,19 @@ function LearnPage() {
   const [externalError, setExternalError] = useState<string | null>(null);
   const [apiFocusInput, setApiFocusInput] = useState('');
   const [apiFocus, setApiFocus] = useState('');
+  const rawUser = localStorage.getItem('user');
+  const currentUser = useMemo(() => {
+    if (!rawUser) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(rawUser);
+    } catch {
+      return null;
+    }
+  }, [rawUser]);
+  const isModerator = currentUser?.username === 'admin';
 
   const activeLesson = useMemo(
     () => LEARNING_LESSONS.find((lesson) => lesson.id === activeLessonId) ?? LEARNING_LESSONS[0],
@@ -84,6 +98,19 @@ function LearnPage() {
 
   function handleApiFocusSubmit() {
     setApiFocus(apiFocusInput.trim());
+  }
+
+  async function handleReviewExternalResource(
+    resourceId: string,
+    articleUrl: string,
+    status: 'approved' | 'rejected'
+  ) {
+    try {
+      await reviewExternalLearningResource(resourceId, articleUrl, status);
+      setExternalResources(await getExternalLearningResources(apiFocus));
+    } catch (err) {
+      setExternalError(err instanceof Error ? err.message : 'Failed to review external resource');
+    }
   }
 
   function renderLessonNode(lesson: LearningLessonNode, depth = 0) {
@@ -334,6 +361,13 @@ function LearnPage() {
                     {resource.title ?? resource.objective}
                   </h3>
 
+                  {resource.moderation?.status === 'approved' && (
+                    <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-green/30 bg-green/10 px-3 py-1 text-[11px] font-medium text-green">
+                      <span aria-hidden="true">✓</span>
+                      <span>Moderator approved</span>
+                    </div>
+                  )}
+
                   <p className="mt-3 text-sm leading-7 text-muted">
                     {resource.summary ?? resource.reason ?? 'No summary available.'}
                   </p>
@@ -369,7 +403,7 @@ function LearnPage() {
                   )}
 
                   {resource.articleUrl && (
-                    <div className="mt-5">
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
                       <a
                         href={resource.articleUrl}
                         target="_blank"
@@ -378,6 +412,28 @@ function LearnPage() {
                       >
                         Read Full Article
                       </a>
+                      {isModerator && resource.status === 'ok' && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleReviewExternalResource(resource.id, resource.articleUrl!, 'approved')
+                            }
+                            className="rounded-lg bg-green px-3 py-2 text-xs font-semibold text-white hover:bg-green-dim"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleReviewExternalResource(resource.id, resource.articleUrl!, 'rejected')
+                            }
+                            className="rounded-lg bg-red px-3 py-2 text-xs font-semibold text-white hover:bg-red/80"
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
                 </article>
