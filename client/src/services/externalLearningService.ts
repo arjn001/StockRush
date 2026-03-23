@@ -27,8 +27,17 @@ export interface ExternalLearningResource {
   } | null;
 }
 
-export async function getExternalLearningResources(): Promise<ExternalLearningResource[]> {
-  const response = await fetch('/api/v1/learning/external-resources', {
+export async function getExternalLearningResources(focus?: string): Promise<ExternalLearningResource[]> {
+  const params = new URLSearchParams();
+  if (focus?.trim()) {
+    params.set('focus', focus.trim());
+  }
+
+  const endpoint = params.toString()
+    ? `/api/v1/learning/external-resources?${params.toString()}`
+    : '/api/v1/learning/external-resources';
+
+  const response = await fetch(endpoint, {
     headers: getAuthHeaders(),
   });
 

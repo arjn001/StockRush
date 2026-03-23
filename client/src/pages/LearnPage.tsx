@@ -14,6 +14,8 @@ function LearnPage() {
   const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
   const [externalLoading, setExternalLoading] = useState(false);
   const [externalError, setExternalError] = useState<string | null>(null);
+  const [apiFocusInput, setApiFocusInput] = useState('');
+  const [apiFocus, setApiFocus] = useState('');
 
   const activeLesson = useMemo(
     () => LEARNING_LESSONS.find((lesson) => lesson.id === activeLessonId) ?? LEARNING_LESSONS[0],
@@ -49,7 +51,7 @@ function LearnPage() {
   }, [activeLessonId]);
 
   useEffect(() => {
-    if (activeTab !== 'api' || externalResources.length > 0 || externalLoading || externalError) {
+    if (activeTab !== 'api' || externalLoading) {
       return;
     }
 
@@ -59,7 +61,7 @@ function LearnPage() {
       try {
         setExternalLoading(true);
         setExternalError(null);
-        const resources = await getExternalLearningResources();
+        const resources = await getExternalLearningResources(apiFocus);
         if (!cancelled) {
           setExternalResources(resources);
         }
@@ -78,7 +80,11 @@ function LearnPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, externalError, externalLoading, externalResources.length]);
+  }, [activeTab, apiFocus, externalLoading]);
+
+  function handleApiFocusSubmit() {
+    setApiFocus(apiFocusInput.trim());
+  }
 
   function renderLessonNode(lesson: LearningLessonNode, depth = 0): JSX.Element {
     const children = childLessonsByParent[lesson.id] ?? [];
@@ -277,6 +283,27 @@ function LearnPage() {
           <p className="mt-2 text-sm text-muted">
             The tab now calls the live learning endpoint. Resource cards will come in the next step.
           </p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              value={apiFocusInput}
+              onChange={(event) => setApiFocusInput(event.target.value)}
+              placeholder="Enter a stock, index, or story topic"
+              className="flex-1 rounded-xl border border-border bg-surface-alt px-4 py-3 text-sm text-text placeholder:text-muted focus:border-blue focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleApiFocusSubmit}
+              className="rounded-xl bg-blue px-4 py-3 text-sm font-semibold text-white hover:bg-blue/90"
+            >
+              Load Focus
+            </button>
+          </div>
+          {apiFocus && (
+            <p className="mt-3 text-xs text-muted">
+              Showing API resources for: <span className="text-text">{apiFocus}</span>
+            </p>
+          )}
           {externalLoading ? (
             <div className="mt-6 text-sm text-muted">Loading external learning resources...</div>
           ) : externalError ? (

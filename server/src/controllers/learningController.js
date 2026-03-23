@@ -1,12 +1,13 @@
-const learningService = require('../services/learningService');
+const externalLearningService = require('../services/externalLearningService');
 
-const getExternalResources = async (_req, res) => {
+const getExternalResources = async (req, res) => {
   try {
-    const resources = await learningService.getExternalResources();
+    const focus = typeof req.query.focus === 'string' ? req.query.focus : '';
+    const resources = await externalLearningService.fetchExternalResources(focus);
     return res.json({ resources });
   } catch (error) {
-    console.error('Learning resources error:', error.message);
-    return res.status(500).json({ error: 'Failed to fetch learning resources' });
+    console.error('External learning resources error:', error.message);
+    return res.status(500).json({ error: 'Failed to fetch external learning resources' });
   }
 };
 
