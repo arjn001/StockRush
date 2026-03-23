@@ -65,7 +65,7 @@ function LearnPage() {
   }, [activeLessonId]);
 
   useEffect(() => {
-    if (activeTab !== 'api' || externalLoading) {
+    if (activeTab !== 'api') {
       return;
     }
 
@@ -94,7 +94,7 @@ function LearnPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, apiFocus, externalLoading]);
+  }, [activeTab, apiFocus]);
 
   function handleApiFocusSubmit() {
     setApiFocus(apiFocusInput.trim());
