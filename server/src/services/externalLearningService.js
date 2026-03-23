@@ -221,6 +221,19 @@ function setModerationState(resourceId, articleUrl, status, reviewedBy) {
   return nextState;
 }
 
+function buildFocusQuery(focus) {
+  const normalizedFocus = focus.trim();
+  const quotedFocus = `"${normalizedFocus.replace(/"/g, '')}"`;
+  const tickerMatch = normalizedFocus.match(/^\$?([A-Z]{1,5}(?:-[A-Z]{1,5})?)$/);
+
+  if (tickerMatch) {
+    const ticker = tickerMatch[1];
+    return `(${quotedFocus} OR $${ticker}) AND (stock OR stocks OR market OR markets OR shares OR investing)`;
+  }
+
+  return `(${quotedFocus} OR ${normalizedFocus}) AND (stock OR stocks OR market OR markets OR investing OR finance OR earnings OR index OR crypto)`;
+}
+
 function buildResourceQueries(focus) {
   const normalizedFocus = focus.trim();
   if (!normalizedFocus) {
@@ -231,8 +244,8 @@ function buildResourceQueries(focus) {
 
   return [
     {
-      id: 'custom-focus',
-      query: normalizedFocus,
+      id: `custom-focus-${normalizedFocus.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'query'}`,
+      query: buildFocusQuery(normalizedFocus),
       fallbackTicker: resolvedFocus.symbol,
       objective: `Focus: ${normalizedFocus}`,
     },
