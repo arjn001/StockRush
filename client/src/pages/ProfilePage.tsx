@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { getMe } from '../services/authService';
 import type { User } from '../types/auth';
 
+
 function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -106,7 +107,10 @@ function ProfilePage() {
                 className="flex-1 px-3 py-2 bg-surface-alt border border-border rounded-lg text-text focus:outline-none focus:ring-2 focus:ring-blue/30"
               />
               <button
-                onClick={() => setIsEditing(false)}
+                onClick={() => {
+                  setIsEditing(false);
+                  setUser((prevUser) => prevUser ? { ...prevUser, username: editName } : prevUser);
+                }}
                 className="px-4 py-2 bg-blue text-white rounded-lg hover:bg-blue/90 transition"
               >
                 Save
