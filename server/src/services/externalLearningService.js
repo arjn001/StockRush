@@ -11,6 +11,7 @@ const TRUSTED_SOURCE_IDS = [
   'financial-post',
 ];
 const MAX_ARTICLES_PER_CATEGORY = 3;
+const MAX_CATEGORIES_SHOWN = 5;
 const approvalStore = new Map();
 const EXCLUDED_TICKER_TOKENS = new Set([
   'A',
@@ -79,22 +80,52 @@ const COMPANY_ALIASES = [
 
 const RESOURCE_QUERIES = [
   {
-    id: 'investing-basics',
-    query: '(investing OR equities OR "stock market") AND (stocks OR shares OR "S&P" OR "Wall Street")',
+    id: 'investing',
+    query: 'investing stocks "stock market"',
     fallbackTicker: 'SPY',
-    objective: 'Foundational market exposure',
+    objective: 'Investing',
   },
   {
-    id: 'diversification',
-    query: '(diversification OR "asset allocation" OR "portfolio management") AND (stocks OR bonds OR ETF OR fund)',
+    id: 'world-markets',
+    query: '"global markets" economy trade tariffs',
     fallbackTicker: 'VTI',
-    objective: 'Portfolio construction',
+    objective: 'World Markets',
   },
   {
-    id: 'technical-analysis',
-    query: '("technical analysis" OR "stock trading" OR "market indicators") AND (earnings OR trading OR "Wall Street")',
+    id: 'crypto',
+    query: 'bitcoin ethereum crypto blockchain',
+    fallbackTicker: 'BTC-USD',
+    objective: 'Crypto',
+  },
+  {
+    id: 'tech-innovation',
+    query: '"artificial intelligence" fintech "tech stocks"',
     fallbackTicker: 'QQQ',
-    objective: 'Chart-reading context',
+    objective: 'Tech & Innovation',
+  },
+  {
+    id: 'personal-finance',
+    query: '"personal finance" budgeting saving investing',
+    fallbackTicker: 'VOO',
+    objective: 'Personal Finance',
+  },
+  {
+    id: 'earnings',
+    query: 'earnings revenue "quarterly results"',
+    fallbackTicker: 'SPY',
+    objective: 'Earnings & Reports',
+  },
+  {
+    id: 'real-estate',
+    query: '"real estate" housing mortgage',
+    fallbackTicker: 'VNQ',
+    objective: 'Real Estate',
+  },
+  {
+    id: 'energy-climate',
+    query: '"clean energy" "electric vehicles" oil solar',
+    fallbackTicker: 'ICLN',
+    objective: 'Energy & Climate',
   },
 ];
 
@@ -228,11 +259,10 @@ function buildFocusQuery(focus) {
   const tickerMatch = normalizedFocus.match(/^\$?([A-Z]{1,5}(?:-[A-Z]{1,5})?)$/);
 
   if (tickerMatch) {
-    const ticker = tickerMatch[1];
-    return `(${quotedFocus} OR $${ticker}) AND (stock OR stocks OR market OR markets OR shares OR investing)`;
+    return `${quotedFocus} stocks market investing`;
   }
 
-  return `(${quotedFocus} OR ${normalizedFocus}) AND (stock OR stocks OR market OR markets OR investing OR finance OR earnings OR index OR crypto)`;
+  return `${quotedFocus} stocks market investing`;
 }
 
 function buildResourceQueries(focus) {
@@ -379,9 +409,19 @@ async function fetchExternalResources(focus = '') {
     })
   );
 
+  // Rank categories by article count, keep the top ones
+  const rankedGroups = resourceGroups
+    .map((articles) => ({
+      articles,
+      okCount: articles.filter((a) => a.status === 'ok').length,
+    }))
+    .sort((a, b) => b.okCount - a.okCount)
+    .slice(0, MAX_CATEGORIES_SHOWN)
+    .map((entry) => entry.articles);
+
   const seenSources = new Set();
   const seenUrls = new Set();
-  return resourceGroups.flat().filter((resource) => {
+  return rankedGroups.flat().filter((resource) => {
     if (!resource.articleUrl || resource.status !== 'ok') return true;
     if (seenUrls.has(resource.articleUrl)) return false;
     if (seenSources.has(resource.source)) return false;
