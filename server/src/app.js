@@ -28,16 +28,10 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'stockrush-api' });
 });
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'stockrush-api' });
-});
-
 // Error handling middleware
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ error: 'Internal server error' });
-});
+const errorHandler = require('./middleware/errorHandler');
+app.use(errorHandler);
+
 
 module.exports = app;
 
