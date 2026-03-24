@@ -4,11 +4,11 @@ const yahooFinance = require('./yahooFinanceAdapter');
 const NEWS_API_BASE_URL = 'https://newsapi.org/v2/everything';
 const NEWS_API_KEY = process.env.NEWS_API_KEY;
 const TRUSTED_SOURCE_IDS = [
-  'reuters',
   'associated-press',
   'the-wall-street-journal',
-  'cnbc',
-  'financial-times',
+  'business-insider',
+  'fortune',
+  'financial-post',
 ];
 const MAX_ARTICLES_PER_CATEGORY = 3;
 const approvalStore = new Map();
@@ -80,19 +80,19 @@ const COMPANY_ALIASES = [
 const RESOURCE_QUERIES = [
   {
     id: 'investing-basics',
-    query: '(investing OR stocks OR markets OR "stock market" OR equities)',
+    query: '(investing OR equities OR "stock market") AND (stocks OR shares OR "S&P" OR "Wall Street")',
     fallbackTicker: 'SPY',
     objective: 'Foundational market exposure',
   },
   {
     id: 'diversification',
-    query: '(diversification OR portfolio OR allocation OR risk)',
+    query: '(diversification OR "asset allocation" OR "portfolio management") AND (stocks OR bonds OR ETF OR fund)',
     fallbackTicker: 'VTI',
     objective: 'Portfolio construction',
   },
   {
     id: 'technical-analysis',
-    query: '("technical analysis" OR charts OR trading OR indicators OR momentum)',
+    query: '("technical analysis" OR "stock trading" OR "market indicators") AND (earnings OR trading OR "Wall Street")',
     fallbackTicker: 'QQQ',
     objective: 'Chart-reading context',
   },
@@ -136,7 +136,7 @@ function findAliasMatch(text, aliases) {
 }
 
 function findExplicitTicker(text) {
-  const matches = text.match(/\$?[A-Z]{1,5}(?:-[A-Z]{1,5})?/g) || [];
+  const matches = text.match(/\$[A-Z]{1,5}(?:-[A-Z]{1,5})?/g) || [];
 
   for (const match of matches) {
     const normalizedSymbol = match.replace(/^\$/, '').trim();
@@ -267,7 +267,7 @@ async function fetchExternalResources(focus = '') {
             sources: TRUSTED_SOURCE_IDS.join(','),
             language: 'en',
             sortBy: 'publishedAt',
-            pageSize: 5,
+            pageSize: 10,
             apiKey: NEWS_API_KEY,
           },
         });
@@ -379,7 +379,16 @@ async function fetchExternalResources(focus = '') {
     })
   );
 
-  return resourceGroups.flat();
+  const seenSources = new Set();
+  const seenUrls = new Set();
+  return resourceGroups.flat().filter((resource) => {
+    if (!resource.articleUrl || resource.status !== 'ok') return true;
+    if (seenUrls.has(resource.articleUrl)) return false;
+    if (seenSources.has(resource.source)) return false;
+    seenUrls.add(resource.articleUrl);
+    seenSources.add(resource.source);
+    return true;
+  });
 }
 
 module.exports = {
