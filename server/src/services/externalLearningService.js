@@ -272,8 +272,15 @@ async function fetchExternalResources(focus = '') {
           },
         });
 
+        const seenSources = new Set();
         const articles = (articleResponse.data?.articles || [])
           .filter((candidate) => Boolean(candidate?.title && candidate?.url))
+          .filter((candidate) => {
+            const name = candidate.source?.name ?? candidate.url;
+            if (seenSources.has(name)) return false;
+            seenSources.add(name);
+            return true;
+          })
           .slice(0, MAX_ARTICLES_PER_CATEGORY);
 
         if (articles.length === 0) {
