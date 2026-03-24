@@ -195,8 +195,8 @@ function formatMarketContext(marketContext, resolution) {
   };
 }
 
-function getModerationKey(resourceId, articleUrl) {
-  return `${resourceId}::${articleUrl}`;
+function getModerationKey(_resourceId, articleUrl) {
+  return articleUrl;
 }
 
 function getModerationState(resourceId, articleUrl) {
