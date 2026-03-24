@@ -6,14 +6,23 @@
  */
 
 const portfolioService = require('../services/portfolioService');
+const cache = require('../services/cacheService');
+const CACHE_TTL = 30;
 
 /**
  * GET /api/v1/portfolio
  * Returns user's current holdings
  */
 const holdings = async (req, res) => {
+  const cacheKey = `portfolio:holdings:${req.user.id}`;
   try {
+    const cached = await cache.get(cacheKey);
+    if (cached) {
+      return res.json({ holdings: cached, fromCache: true });
+    }
+
     const data = await portfolioService.getHoldings(req.user.id);
+    await cache.set(cacheKey, data, CACHE_TTL);
     return res.json({ holdings: data });
   } catch (err) {
     console.error('Holdings error:', err.message);
@@ -26,8 +35,12 @@ const holdings = async (req, res) => {
  * Returns overall portfolio stats — balance, total invested, holdings count
  */
 const summary = async (req, res) => {
+  const cacheKey = `portfolio:summary:${req.user.id}`;
   try {
+    const cached = await cache.get(cacheKey);
+    if (cached) return res.json({ ...cached, fromCache: true });
     const data = await portfolioService.getSummary(req.user.id);
+    await cache.set(cacheKey, data, CACHE_TTL);
     return res.json(data);
   } catch (err) {
     console.error('Summary error:', err.message);

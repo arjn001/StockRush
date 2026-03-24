@@ -6,6 +6,7 @@
  */
 
 const tradeService = require('../services/tradeService');
+const cache = require('../services/cacheService');
 
 /**
  * POST /api/v1/trades/buy
@@ -28,6 +29,8 @@ const buy = async (req, res) => {
 
     const result = await tradeService.executeBuy(req.user.id, { symbol, market_type, quantity, price });
 
+    await cache.del(`portfolio:holdings:${req.user.id}`);
+    await cache.del(`portfolio:summary:${req.user.id}`);
     return res.status(201).json({
       message: `Successfully bought ${quantity} ${symbol.toUpperCase()}`,
       trade: result.trade,
@@ -64,6 +67,8 @@ const sell = async (req, res) => {
   
       const result = await tradeService.executeSell(req.user.id, { symbol, market_type, quantity, price });
   
+      await cache.del(`portfolio:holdings:${req.user.id}`);
+      await cache.del(`portfolio:summary:${req.user.id}`);
       return res.status(201).json({
         message: `Successfully sold ${quantity} ${symbol.toUpperCase()}`,
         trade: result.trade,
