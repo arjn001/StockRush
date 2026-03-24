@@ -76,7 +76,7 @@ function ApprovedReadingWidget({ config: _config }: ApprovedReadingWidgetProps) 
   }
 
   return (
-    <div className="flex h-full w-full flex-col p-4">
+    <div className="flex h-full w-full flex-col overflow-hidden p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[10px] uppercase tracking-widest text-muted">Approved Reading</p>
@@ -95,7 +95,10 @@ function ApprovedReadingWidget({ config: _config }: ApprovedReadingWidgetProps) 
           No moderator-approved articles are available yet.
         </div>
       ) : (
-        <div className="mt-4 space-y-3">
+        <div
+          className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto"
+          style={{ scrollbarWidth: 'none' }}
+        >
           {approvedResources.map((resource) => (
             <article
               key={`${resource.id}-${resource.articleUrl}`}
