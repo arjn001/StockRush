@@ -43,6 +43,13 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
   const [isInWatchlist, setIsInWatchlist] = useState(false);
   const [isLoadingHeart, setIsLoadingHeart] = useState(false);
 
+  // Debug logging
+  useEffect(() => {
+    if (marketType === 'crypto') {
+      console.log(`[PriceCard] ${symbol}:`, { id, symbol, marketType });
+    }
+  }, [id, symbol, marketType]);
+
   useEffect(() => {
     checkIfInWatchlist();
   }, [symbol]);
