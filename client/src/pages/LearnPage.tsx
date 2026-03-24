@@ -36,6 +36,18 @@ function LearnPage() {
     [activeLessonId]
   );
 
+  const resourcesByCategory = useMemo(() => {
+    const groups: Record<string, ExternalLearningResource[]> = {};
+    for (const resource of externalResources) {
+      const category = resource.queryCategory ?? resource.objective;
+      if (!groups[category]) {
+        groups[category] = [];
+      }
+      groups[category].push(resource);
+    }
+    return Object.entries(groups);
+  }, [externalResources]);
+
   const rootLessons = useMemo(
     () => LEARNING_LESSONS.filter((lesson) => lesson.parentId === null),
     []
@@ -347,8 +359,14 @@ function LearnPage() {
               No external resources are available yet.
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-              {externalResources.map((resource) => (
+            <div className="mt-6 space-y-8">
+              {resourcesByCategory.map(([category, resources]) => (
+              <div key={category}>
+                <h3 className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted">
+                  {category}
+                </h3>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {resources.map((resource) => (
                 <article key={resource.id} className="overflow-hidden rounded-2xl border border-border bg-surface-alt">
                   {resource.imageUrl && resource.status === 'ok' && (
                     <div
@@ -469,6 +487,9 @@ function LearnPage() {
                     )}
                   </div>
                 </article>
+              ))}
+                </div>
+              </div>
               ))}
             </div>
           )}
