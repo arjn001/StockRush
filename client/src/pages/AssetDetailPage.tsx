@@ -219,14 +219,7 @@ function AssetDetailPage() {
         <p className="text-muted">{quote.name}</p>
       </div>
 
-      {/* ── Trade Toolbar ──────────────────────────────────────── */}
-      <div className="mb-4">
-        <TradePanel
-          symbol={assetSymbol}
-          marketType={assetType as 'stock' | 'crypto'}
-          currentPrice={quote.price}
-        />
-      </div>
+
 
       {/* ── Trade Toolbar ──────────────────────────────────────── */}
       <div className="mb-4">
