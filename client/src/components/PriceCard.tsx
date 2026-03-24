@@ -102,13 +102,13 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
   }
 
   return (
-    <button
+    <div
       onMouseDown={handleMouseDown}
       onClick={handleClick}
       className="w-full text-left rounded-lg border border-border bg-surface p-4
-                 transition-all duration-200
+                 transition-all duration-200 cursor-pointer
                  hover:border-blue/40 hover:bg-surface-alt hover:shadow-lg hover:shadow-blue/10
-                 focus:outline-none focus:ring-2 focus:ring-blue/30"
+                 focus-within:outline-none focus-within:ring-2 focus-within:ring-blue/30"
     >
       {/* Symbol + Name + Heart */}
       <div className="flex items-start justify-between mb-3">
@@ -119,7 +119,7 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
           <p className="text-xs text-honeydew/50 truncate mt-0.5">{name}</p>
         </div>
 
-        {/* Heart Icon */}
+        {/* Heart Icon - NOW OUTSIDE THE BUTTON */}
         <button
           onClick={handleHeartClick}
           disabled={isLoadingHeart}
@@ -179,7 +179,7 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
           {marketType}
         </span>
       </div>
-    </button>
+    </div>
   );
 }
 

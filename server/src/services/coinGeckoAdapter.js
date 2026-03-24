@@ -40,6 +40,7 @@ const fetchCryptoPrice = async (coinId) => {
   
     const coin = response.data;
     return {
+      id: coin.id, 
       symbol: coin.symbol.toUpperCase(),
       name: coin.name,
       price: coin.market_data.current_price.usd,
