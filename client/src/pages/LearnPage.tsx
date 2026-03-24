@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   getExternalLearningResources,
+  reviewExternalLearningResource,
   type ExternalLearningResource,
 } from '../services/externalLearningService';
 import { KEY_ARTICLES, LEARNING_LESSONS, type LearningLessonNode } from '../data/learningContent';
@@ -14,11 +15,38 @@ function LearnPage() {
   const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
   const [externalLoading, setExternalLoading] = useState(false);
   const [externalError, setExternalError] = useState<string | null>(null);
+  const [apiFocusInput, setApiFocusInput] = useState('');
+  const [apiFocus, setApiFocus] = useState('');
+  const rawUser = localStorage.getItem('user');
+  const currentUser = useMemo(() => {
+    if (!rawUser) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(rawUser);
+    } catch {
+      return null;
+    }
+  }, [rawUser]);
+  const isModerator = currentUser?.username === 'admin';
 
   const activeLesson = useMemo(
     () => LEARNING_LESSONS.find((lesson) => lesson.id === activeLessonId) ?? LEARNING_LESSONS[0],
     [activeLessonId]
   );
+
+  const resourcesByCategory = useMemo(() => {
+    const groups: Record<string, ExternalLearningResource[]> = {};
+    for (const resource of externalResources) {
+      const category = resource.queryCategory ?? resource.objective;
+      if (!groups[category]) {
+        groups[category] = [];
+      }
+      groups[category].push(resource);
+    }
+    return Object.entries(groups);
+  }, [externalResources]);
 
   const rootLessons = useMemo(
     () => LEARNING_LESSONS.filter((lesson) => lesson.parentId === null),
@@ -49,7 +77,7 @@ function LearnPage() {
   }, [activeLessonId]);
 
   useEffect(() => {
-    if (activeTab !== 'api' || externalResources.length > 0 || externalLoading || externalError) {
+    if (activeTab !== 'api') {
       return;
     }
 
@@ -59,7 +87,7 @@ function LearnPage() {
       try {
         setExternalLoading(true);
         setExternalError(null);
-        const resources = await getExternalLearningResources();
+        const resources = await getExternalLearningResources(apiFocus);
         if (!cancelled) {
           setExternalResources(resources);
         }
@@ -78,9 +106,26 @@ function LearnPage() {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, externalError, externalLoading, externalResources.length]);
+  }, [activeTab, apiFocus]);
 
-  function renderLessonNode(lesson: LearningLessonNode, depth = 0): JSX.Element {
+  function handleApiFocusSubmit() {
+    setApiFocus(apiFocusInput.trim());
+  }
+
+  async function handleReviewExternalResource(
+    resourceId: string,
+    articleUrl: string,
+    status: 'approved' | 'rejected'
+  ) {
+    try {
+      await reviewExternalLearningResource(resourceId, articleUrl, status);
+      setExternalResources(await getExternalLearningResources(apiFocus));
+    } catch (err) {
+      setExternalError(err instanceof Error ? err.message : 'Failed to review external resource');
+    }
+  }
+
+  function renderLessonNode(lesson: LearningLessonNode, depth = 0) {
     const children = childLessonsByParent[lesson.id] ?? [];
     const isActive = lesson.id === activeLesson.id;
     const offsetClass = depth === 0 ? '' : depth % 2 === 0 ? 'ml-0' : 'ml-6 sm:ml-10 lg:ml-14';
@@ -273,10 +318,38 @@ function LearnPage() {
         </section>
       ) : (
         <section className="rounded-[28px] border border-border bg-surface p-6">
-          <h2 className="text-lg font-semibold text-text">API Resources</h2>
-          <p className="mt-2 text-sm text-muted">
-            The tab now calls the live learning endpoint. Resource cards will come in the next step.
-          </p>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold text-text">API Resources</h2>
+              <p className="mt-2 text-sm text-muted">
+                Live educational articles combined with market context from the related stock, ETF, or crypto asset.
+              </p>
+            </div>
+            <span className="rounded-full bg-blue/10 px-3 py-1 text-xs font-semibold text-blue">
+              NewsAPI + Yahoo
+            </span>
+          </div>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              value={apiFocusInput}
+              onChange={(event) => setApiFocusInput(event.target.value)}
+              placeholder="Enter a stock, index, or story topic"
+              className="flex-1 rounded-xl border border-border bg-surface-alt px-4 py-3 text-sm text-text placeholder:text-muted focus:border-blue focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleApiFocusSubmit}
+              className="rounded-xl bg-blue px-4 py-3 text-sm font-semibold text-white hover:bg-blue/90"
+            >
+              Load Focus
+            </button>
+          </div>
+          {apiFocus && (
+            <p className="mt-3 text-xs text-muted">
+              Showing API resources for: <span className="text-text">{apiFocus}</span>
+            </p>
+          )}
           {externalLoading ? (
             <div className="mt-6 text-sm text-muted">Loading external learning resources...</div>
           ) : externalError ? (
@@ -286,74 +359,137 @@ function LearnPage() {
               No external resources are available yet.
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {externalResources.map((resource) => (
-                <article key={resource.id} className="rounded-2xl border border-border bg-surface-alt p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full bg-blue/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-blue">
-                      {resource.source ?? resource.objective}
-                    </span>
-                    <span className="text-[11px] text-muted">
-                      {resource.publishedAt
-                        ? new Date(resource.publishedAt).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                          })
-                        : resource.status.toUpperCase()}
-                    </span>
-                  </div>
+            <div className="mt-6 space-y-8">
+              {resourcesByCategory.map(([category, resources]) => (
+              <div key={category}>
+                <h3 className="mb-4 text-sm font-semibold uppercase tracking-widest text-muted">
+                  {category}
+                </h3>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {resources.map((resource) => (
+                <article key={resource.id} className="overflow-hidden rounded-2xl border border-border bg-surface-alt">
+                  {resource.imageUrl && resource.status === 'ok' && (
+                    <div
+                      className="h-40 w-full bg-cover bg-center"
+                      style={{
+                        backgroundImage: `linear-gradient(rgba(10,14,26,0.15), rgba(10,14,26,0.45)), url(${resource.imageUrl})`,
+                      }}
+                    />
+                  )}
 
-                  <h3 className="mt-4 text-lg font-semibold text-text">
-                    {resource.title ?? resource.objective}
-                  </h3>
+                  <div className="p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="rounded-full bg-green/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-green">
+                        {resource.status === 'ok' ? (resource.source ?? 'NewsAPI') : resource.objective}
+                      </span>
+                      <span className="text-[11px] text-muted">
+                        {resource.publishedAt
+                          ? new Date(resource.publishedAt).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                            })
+                          : resource.status.toUpperCase()}
+                      </span>
+                    </div>
 
-                  <p className="mt-3 text-sm leading-7 text-muted">
-                    {resource.summary ?? resource.reason ?? 'No summary available.'}
-                  </p>
+                    <h3 className="mt-4 text-lg font-semibold text-text">
+                      {resource.title ?? resource.objective}
+                    </h3>
 
-                  {resource.relatedMarket && (
-                    <div className="mt-4 rounded-xl border border-border bg-surface p-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-semibold text-text">
-                              {resource.relatedMarket.symbol}
-                            </span>
-                            <span className="rounded-full bg-blue/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-blue">
-                              {resource.relatedMarket.market_type}
-                            </span>
+                    {resource.moderation?.status === 'approved' && (
+                      <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-green/30 bg-green/10 px-3 py-1 text-[11px] font-medium text-green">
+                        <span aria-hidden="true">✓</span>
+                        <span>Moderator approved</span>
+                      </div>
+                    )}
+
+                    <p className="mt-3 text-sm leading-7 text-muted">
+                      {resource.summary ?? resource.reason ?? 'No summary available.'}
+                    </p>
+
+                    {resource.relatedMarket && (
+                      <div className="mt-4 rounded-xl border border-border bg-surface p-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <div className="text-xs font-semibold text-text">
+                                {resource.relatedMarket.symbol}
+                              </div>
+                              <span className="rounded-full bg-blue/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-blue">
+                                {resource.relatedMarket.market_type}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-muted">{resource.relatedMarket.name}</div>
                           </div>
-                          <p className="mt-1 text-xs text-muted">{resource.relatedMarket.name}</p>
+                          <div className="text-right">
+                            <div className="text-sm font-semibold text-text">
+                              {Number.isFinite(resource.relatedMarket.price)
+                                ? `$${resource.relatedMarket.price.toFixed(2)}`
+                                : 'Price unavailable'}
+                            </div>
+                            {Number.isFinite(resource.relatedMarket.change_24h) && (
+                              <div
+                                className={`text-[11px] font-medium ${
+                                  resource.relatedMarket.change_24h >= 0 ? 'text-green' : 'text-red'
+                                }`}
+                              >
+                                {resource.relatedMarket.change_24h >= 0 ? '+' : ''}
+                                {resource.relatedMarket.change_24h.toFixed(2)}%
+                              </div>
+                            )}
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-sm font-semibold text-text">
-                            {resource.relatedMarket.price > 0
-                              ? `$${resource.relatedMarket.price.toFixed(2)}`
-                              : 'Context'}
-                          </div>
-                          <div className="text-[11px] text-muted">
-                            {resource.relatedMarket.resolutionSource === 'fallback'
-                              ? 'Topic match'
-                              : `Matched: ${resource.relatedMarket.matchedOn}`}
-                          </div>
+                        <div className="mt-3 text-[11px] text-muted">
+                          {resource.relatedMarket.resolutionSource === 'fallback'
+                            ? 'Matched to a fallback market proxy for this topic.'
+                            : `Matched from article reference: ${resource.relatedMarket.matchedOn}`}
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {resource.articleUrl && (
-                    <div className="mt-5">
-                      <a
-                        href={resource.articleUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue/90"
-                      >
-                        Read Full Article
-                      </a>
-                    </div>
-                  )}
+                    {resource.articleUrl ? (
+                      <div className="mt-5 flex flex-wrap items-center gap-3">
+                        <a
+                          href={resource.articleUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center rounded-lg bg-blue px-4 py-2 text-sm font-semibold text-white hover:bg-blue/90"
+                        >
+                          Read Full Article
+                        </a>
+                        {isModerator && resource.status === 'ok' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleReviewExternalResource(resource.id, resource.articleUrl!, 'approved')
+                              }
+                              className="rounded-lg bg-green px-3 py-2 text-xs font-semibold text-white hover:bg-green-dim"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleReviewExternalResource(resource.id, resource.articleUrl!, 'rejected')
+                              }
+                              className="rounded-lg bg-red px-3 py-2 text-xs font-semibold text-white hover:bg-red/80"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mt-5 text-xs text-red-400">
+                        {resource.reason ?? 'No article available for this topic yet.'}
+                      </div>
+                    )}
+                  </div>
                 </article>
+              ))}
+                </div>
+              </div>
               ))}
             </div>
           )}

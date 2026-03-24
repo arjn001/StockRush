@@ -6,5 +6,6 @@ const learningController = require('../controllers/learningController');
 router.use(authMiddleware);
 
 router.get('/external-resources', learningController.getExternalResources);
+router.post('/external-resources/review', learningController.reviewExternalResource);
 
 module.exports = router;

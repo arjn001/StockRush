@@ -15,6 +15,7 @@ import PriceCardWidget from './widgets/PriceCardWidget'
 import AddWidgetModal from './modals/AddWidgetModal'
 import { PortfolioSummaryWidget } from './widgets/PortfolioSummaryWidget';
 import LearnModuleWidget from './widgets/LearnModuleWidget';
+import ApprovedReadingWidget from './widgets/ApprovedReadingWidget';
 
 /** Convert our DashboardWidget[] → LayoutItem[] for react-grid-layout */
 function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
@@ -35,6 +36,8 @@ function renderWidget(widget: DashboardWidget) {
       return <PortfolioSummaryWidget config={widget.config} />
     case 'learn-module':
       return <LearnModuleWidget config={widget.config} />
+    case 'approved-reading':
+      return <ApprovedReadingWidget config={widget.config} />
     default:
       return (
         <div className="w-full h-full flex items-center justify-center">
@@ -67,7 +70,7 @@ function DashboardGrid() {
     // Default config constraints based on type
     const layout = type === 'price-card'
       ? { x: 0, y: Infinity, w: 4, h: 2, minW: 3, minH: 2, maxH: 2 }
-      : type === 'learn-module' || type === 'portfolio-summary'
+      : type === 'learn-module' || type === 'portfolio-summary' || type === 'approved-reading'
         ? { x: 0, y: Infinity, w: 4, h: 4, minW: 3, minH: 3, maxH: 6 }
         : { x: 0, y: Infinity, w: 8, h: 4, minW: 4, minH: 3, maxH: 6 }
 

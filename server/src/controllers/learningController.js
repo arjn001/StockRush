@@ -1,15 +1,50 @@
-const learningService = require('../services/learningService');
+const externalLearningService = require('../services/externalLearningService');
+const db = require('../config/db');
 
-const getExternalResources = async (_req, res) => {
+async function getModeratorUsername(userId) {
+  const result = await db.query('SELECT username FROM users WHERE id = $1', [userId]);
+  const username = result.rows[0]?.username;
+  return username === 'admin' ? username : null;
+}
+
+const getExternalResources = async (req, res) => {
   try {
-    const resources = await learningService.getExternalResources();
+    const focus = typeof req.query.focus === 'string' ? req.query.focus : '';
+    const resources = await externalLearningService.fetchExternalResources(focus);
     return res.json({ resources });
   } catch (error) {
-    console.error('Learning resources error:', error.message);
-    return res.status(500).json({ error: 'Failed to fetch learning resources' });
+    console.error('External learning resources error:', error.message);
+    return res.status(500).json({ error: 'Failed to fetch external learning resources' });
+  }
+};
+
+const reviewExternalResource = async (req, res) => {
+  try {
+    const moderatorUsername = await getModeratorUsername(req.user.id);
+    if (!moderatorUsername) {
+      return res.status(403).json({ error: 'Moderator access required' });
+    }
+
+    const { resourceId, articleUrl, status } = req.body;
+    if (!resourceId || !articleUrl || !['approved', 'rejected'].includes(status)) {
+      return res.status(400).json({ error: 'resourceId, articleUrl, and valid status are required' });
+    }
+
+    const review = externalLearningService.setModerationState(
+      resourceId,
+      articleUrl,
+      status,
+      moderatorUsername
+    );
+
+    return res.json({ review });
+  } catch (error) {
+    console.error('External learning review error:', error.message);
+    return res.status(500).json({ error: 'Failed to review external resource' });
   }
 };
 
 module.exports = {
   getExternalResources,
+  reviewExternalResource,
 };

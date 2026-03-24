@@ -64,7 +64,11 @@ export default function AddWidgetModal({ isOpen, onClose, onAdd }: AddWidgetModa
 
   const handleNext = () => {
     if (!selectedType) return;
-    if (selectedType === 'learn-module' || selectedType === 'portfolio-summary') {
+    if (
+      selectedType === 'learn-module' ||
+      selectedType === 'portfolio-summary' ||
+      selectedType === 'approved-reading'
+    ) {
       onAdd(selectedType, {});
       return;
     }
@@ -141,6 +145,20 @@ export default function AddWidgetModal({ isOpen, onClose, onAdd }: AddWidgetModa
                 <div className="flex-1">
                   <h3 className="text-base font-semibold text-text">Learning Lab</h3>
                   <p className="text-xs text-muted mt-1">A dashboard entry point into the current lesson path and learning panel.</p>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setSelectedType('approved-reading')}
+                className={`w-full flex items-center p-4 rounded-xl border transition-all text-left ${
+                  selectedType === 'approved-reading'
+                    ? 'border-blue bg-blue/10'
+                    : 'border-border bg-surface-alt/50 hover:border-muted'
+                }`}
+              >
+                <div className="flex-1">
+                  <h3 className="text-base font-semibold text-text">Approved Reading</h3>
+                  <p className="text-xs text-muted mt-1">A compact feed of moderator-approved educational market articles.</p>
                 </div>
               </button>
             </div>

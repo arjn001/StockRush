@@ -2,6 +2,7 @@ import { getAuthHeaders } from './authService';
 
 export interface ExternalLearningResource {
   id: string;
+  queryCategory?: string;
   objective: string;
   status: 'ok' | 'empty' | 'error';
   reason: string | null;
@@ -27,8 +28,17 @@ export interface ExternalLearningResource {
   } | null;
 }
 
-export async function getExternalLearningResources(): Promise<ExternalLearningResource[]> {
-  const response = await fetch('/api/v1/learning/external-resources', {
+export async function getExternalLearningResources(focus?: string): Promise<ExternalLearningResource[]> {
+  const params = new URLSearchParams();
+  if (focus?.trim()) {
+    params.set('focus', focus.trim());
+  }
+
+  const endpoint = params.toString()
+    ? `/api/v1/learning/external-resources?${params.toString()}`
+    : '/api/v1/learning/external-resources';
+
+  const response = await fetch(endpoint, {
     headers: getAuthHeaders(),
   });
 
@@ -38,4 +48,22 @@ export async function getExternalLearningResources(): Promise<ExternalLearningRe
 
   const data = await response.json();
   return data.resources;
+}
+
+export async function reviewExternalLearningResource(
+  resourceId: string,
+  articleUrl: string,
+  status: 'approved' | 'rejected'
+): Promise<void> {
+  const response = await fetch('/api/v1/learning/external-resources/review', {
+    method: 'POST',
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json',
+    }),
+    body: JSON.stringify({ resourceId, articleUrl, status }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to review external learning resource');
+  }
 }
