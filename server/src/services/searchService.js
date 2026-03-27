@@ -134,3 +134,39 @@ const searchCryptoBySymbol = async (symbol) => {
     return null;
   }
 };
+/**
+ * Search crypto by name (bitcoin, ethereum, etc.)
+ * Uses CoinGecko's search endpoint for flexible name matching
+ */
+const searchCryptoByName = async (name) => {
+  try {
+    const axios = require('axios');
+    const COINGECKO_BASE_URL = 'https://api.coingecko.com/api/v3';
+    const API_KEY = process.env.COINGECKO_API_KEY;
+
+    const response = await axios.get(`${COINGECKO_BASE_URL}/search`, {
+      params: {
+        query: name.toLowerCase(),
+        x_cg_demo_api_key: API_KEY,
+      },
+    });
+
+    const coins = response.data?.coins || [];
+    if (coins.length === 0) return null;
+
+    // Get the first (best match) result
+    const bestMatch = coins[0];
+    
+    // Fetch full price data for the matched coin
+    return await coinGeckoService.getCryptoPrice(bestMatch.id);
+  } catch (err) {
+    console.log(`Crypto name search failed for "${name}":`, err.message);
+    return null;
+  }
+};
+
+module.exports = {
+  searchAssets,
+  searchCryptoBySymbol,
+  searchCryptoByName,
+};
