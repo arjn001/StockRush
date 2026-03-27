@@ -20,3 +20,32 @@ const TEAM_DATA = [
   { username: 'Nikola', display_name: 'Nikola M.', total_value: 10950.00, starting_balance: 10000 },
   { username: 'Aleena', display_name: 'Aleena T.', total_value: 10400.00, starting_balance: 10000 },
 ];
+
+const getLeaderboard = async (req, res) => {
+  try {
+
+// get username, display name, and portfolio value
+// join users and portfolios tables
+// sort by highest portfolio value
+
+    const ranked = TEAM_DATA
+      .map((user, index) => ({
+        rank: index + 1,
+        username: user.username,
+        display_name: user.display_name,
+        total_value: user.total_value,
+        // calculate return percentage
+        return_pct: (((user.total_value - user.starting_balance) / user.starting_balance) * 100).toFixed(2),
+      }))
+      // sort users by highest portfolio value
+      .sort((a, b) => b.total_value - a.total_value)
+      .map((user, index) => ({ ...user, rank: index + 1 }));
+
+          return res.json({ leaderboard: ranked });
+  } catch (err) {
+    console.error('Leaderboard error:', err.message);
+    return res.status(500).json({ error: 'Failed to fetch leaderboard' });
+  }
+};
+
+module.exports = { getLeaderboard };
