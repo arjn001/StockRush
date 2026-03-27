@@ -14,6 +14,7 @@ import PriceCard from '../components/PriceCard';
 import {
   getStockMarkets,
   getCryptoMarkets,
+  searchAssets,
 } from '../services/marketService';
 import type { StockQuote } from '../services/marketService';
 
@@ -32,13 +33,20 @@ function MarketsPage() {
       setError(null);
 
       let result;
-      if (activeTab === 'stocks') {
-        result = await getStockMarkets(search || undefined);
+      // If user is searching, use dynamic global search
+      if (search.trim().length > 0) {
+        const searchType = activeTab === 'stocks' ? 'stock' : 'crypto';
+        const searchResults = await searchAssets(search, searchType);
+        setAssets(searchResults);
       } else {
-        result = await getCryptoMarkets(1, 5, search || undefined);
+        // Otherwise, fetch default markets for the active tab
+        if (activeTab === 'stocks') {
+          result = await getStockMarkets();
+        } else {
+          result = await getCryptoMarkets(1, 5);
+        }
+        setAssets(result.markets);
       }
-
-      setAssets(result.markets);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load market data');
       setAssets([]);
@@ -171,7 +179,7 @@ function MarketsPage() {
               name={asset.name}
               price={asset.price}
               change24h={asset.change_24h}
-              marketType={activeTab === 'stocks' ? 'stock' : 'crypto'}
+              marketType={asset.market_type as 'stock' | 'crypto'}
             />
           ))}
         </div>
