@@ -8,6 +8,7 @@ const tradeRoutes = require('./routes/trades');
 const portfolioRoutes = require('./routes/portfolio');
 const watchlistRoutes = require('./routes/watchlist');
 const learningRoutes = require('./routes/learning');
+const leaderboardRoutes = require('./routes/leaderboard');
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use('/api/v1/trades', tradeRoutes);
 app.use('/api/v1/portfolio', portfolioRoutes);
 app.use('/api/v1/watchlist', watchlistRoutes);
 app.use('/api/v1/learning', learningRoutes);
+app.use('/api/v1/leaderboard', leaderboardRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
