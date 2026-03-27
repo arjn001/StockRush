@@ -50,4 +50,81 @@ function LeaderboardPage() {
   if (error) return <div className="p-6 text-red-400">{error}</div>;
 
   const top3 = leaderboard.slice(0, 3);
-  const rest = leaderboard.slice(3);
+
+  return (
+    <div className="p-6 max-w-4xl mx-auto">
+      <h1 className="text-3xl font-bold text-white mb-1">Leaderboard</h1>
+      <p className="text-gray-400 mb-8">Team StockRush — Sprint Rankings</p>
+
+      {/* top 3 podium */}
+      <div className="flex justify-center items-end gap-6 mb-10">
+        {[top3[1], top3[0], top3[2]].map((entry, i) => {
+          if (!entry) return null;
+          const podiumOrder = [1, 0, 2];
+          const actualRank = podiumOrder[i];
+          const heights = ['h-32', 'h-44', 'h-28'];
+          return (
+            <div key={entry.username} className="flex flex-col items-center">
+              <img
+                src={TEAM_PHOTOS[entry.username] || '/vite.svg'}
+                alt={entry.display_name}
+                className="w-16 h-16 rounded-full object-cover border-4 mb-2"
+                style={{ borderColor: RANK_COLORS[actualRank] }}
+              />
+              <p className="text-white font-semibold text-sm">{entry.display_name}</p>
+              <p className="text-green-400 text-xs mb-2">+{entry.return_pct}%</p>
+              <div
+                className={`w-24 ${heights[i]} rounded-t-lg flex items-center justify-center text-2xl`}
+                style={{ backgroundColor: RANK_COLORS[actualRank] + '33', border: `2px solid ${RANK_COLORS[actualRank]}` }}
+              >
+                {RANK_LABELS[actualRank]}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* full table */}
+      <div className="bg-gray-900 rounded-xl overflow-hidden border border-gray-800">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-gray-800 text-gray-400 text-sm">
+              <th className="p-4 text-left">Rank</th>
+              <th className="p-4 text-left">Trader</th>
+              <th className="p-4 text-right">Portfolio Value</th>
+              <th className="p-4 text-right">Return</th>
+            </tr>
+          </thead>
+          <tbody>
+            {leaderboard.map((entry) => (
+              <tr key={entry.username} className="border-b border-gray-800 hover:bg-gray-800 transition-colors">
+                <td className="p-4 text-white font-bold">{RANK_LABELS[entry.rank - 1] || entry.rank}</td>
+                <td className="p-4">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={TEAM_PHOTOS[entry.username] || '/vite.svg'}
+                      alt={entry.display_name}
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                    <div>
+                      <p className="text-white font-semibold">{entry.display_name}</p>
+                      <p className="text-gray-400 text-xs">@{entry.username.toLowerCase()}</p>
+                    </div>
+                  </div>
+                </td>
+                <td className="p-4 text-right text-white font-mono">
+                  ${entry.total_value.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </td>
+                <td className={`p-4 text-right font-semibold ${parseFloat(entry.return_pct) >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                  {parseFloat(entry.return_pct) >= 0 ? '+' : ''}{entry.return_pct}%
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default LeaderboardPage;
