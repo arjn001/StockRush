@@ -133,4 +133,32 @@ const getHistory = async (req, res) => {
   }
 };
 
-module.exports = { getCryptoMarkets, getStockMarkets, getPrice, getHistory };
+/**
+ * GET /markets/search?query=apple&type=stock|crypto|all
+ * Search for any stock or cryptocurrency dynamically
+ * Query params: query (string), type ('stock' | 'crypto' | 'all')
+ * Returns: Array of matching assets with price, symbol, name, market_type
+ */
+const search = async (req, res) => {
+  try {
+    const { query = '', type = 'all' } = req.query;
+
+    // Validate query is not empty
+    if (!query || query.trim().length === 0) {
+      return res.json({ results: [] });
+    }
+
+    // Import searchService
+    const searchService = require('../services/searchService');
+
+    // Call the search service
+    const results = await searchService.searchAssets(query, type);
+
+    res.json({ results });
+  } catch (error) {
+    console.error('Error searching assets:', error);
+    res.status(500).json({ error: 'Failed to search assets' });
+  }
+};
+
+module.exports = { getCryptoMarkets, getStockMarkets, search, getPrice, getHistory };
