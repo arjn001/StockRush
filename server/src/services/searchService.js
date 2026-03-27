@@ -77,3 +77,60 @@ const searchAssets = async (query, type = 'all') => {
   }
 };
 
+/**
+ * Search crypto by symbol (BTC, ETH, LTC, MATIC, etc.)
+ * First tries common symbols, then queries CoinGecko dynamically for ANY symbol
+ */
+const searchCryptoBySymbol = async (symbol) => {
+  // Common symbol to CoinGecko ID mappings (fast path)
+  const commonSymbolMap = {
+    BTC: 'bitcoin',
+    ETH: 'ethereum',
+    USDT: 'tether',
+    XRP: 'ripple',
+    BNB: 'binancecoin',
+    SOL: 'solana',
+    ADA: 'cardano',
+    DOGE: 'dogecoin',
+  };
+
+  // Try common symbols first (fast, cached)
+  const commonId = commonSymbolMap[symbol];
+  if (commonId) {
+    try {
+      return await coinGeckoService.getCryptoPrice(commonId);
+    } catch (err) {
+      console.log(`Failed to fetch common crypto ${commonId}:`, err.message);
+      return null;
+    }
+  }
+
+  // For unknown symbols, query CoinGecko search endpoint dynamically
+  try {
+    const axios = require('axios');
+    const COINGECKO_BASE_URL = 'https://api.coingecko.com/api/v3';
+    const API_KEY = process.env.COINGECKO_API_KEY;
+
+    const response = await axios.get(`${COINGECKO_BASE_URL}/search`, {
+      params: {
+        query: symbol,
+        x_cg_demo_api_key: API_KEY,
+      },
+    });
+
+    const coins = response.data?.coins || [];
+    if (coins.length === 0) return null;
+
+    // Find exact symbol match or get first result
+    const exactMatch = coins.find(
+      (coin) => coin.symbol?.toUpperCase() === symbol
+    );
+    const bestMatch = exactMatch || coins[0];
+
+    // Fetch full price data for the matched coin
+    return await coinGeckoService.getCryptoPrice(bestMatch.id);
+  } catch (err) {
+    console.log(`Dynamic crypto symbol search failed for "${symbol}":`, err.message);
+    return null;
+  }
+};
