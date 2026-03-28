@@ -15,7 +15,7 @@ const TEAM_PHOTOS: Record<string, string> = {
   Angelica: '/angelica.jpg',
   Arjun: '/arjun.jpg',
   Sampada: '/sampada.jpg',
-  Nikola: '/niko.jpg',
+  Nikola: '/nikola.jpg',
   Aleena: '/aleena.jpg',
 };
 
