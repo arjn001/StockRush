@@ -38,6 +38,10 @@ function formatUSD(amount: number): string {
 
 function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCardProps) {
   const navigate = useNavigate();
+    // Guard: If critical data is missing, don't render
+    if (!symbol || !name || price === undefined || price === null || change24h === undefined) {
+      return null;
+    }
   const isPositive = change24h >= 0;
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const [isInWatchlist, setIsInWatchlist] = useState(false);

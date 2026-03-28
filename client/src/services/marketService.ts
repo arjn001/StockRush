@@ -151,6 +151,39 @@ export async function getCryptoPrice(symbol: string): Promise<StockQuote> {
 }
 
 /**
+ * Search for any stock or cryptocurrency dynamically
+ * 
+ * GET /api/v1/markets/search?query=apple&type=all
+ * 
+ * @param {string} query - Search term (e.g., "apple", "BTC", "ethereum")
+ * @param {string} type - Filter by type: 'stock', 'crypto', or 'all'
+ * @returns {Promise<StockQuote[]>} - Array of matching assets
+ */
+export async function searchAssets(
+  query: string,
+  type: string = 'all'
+): Promise<StockQuote[]> {
+  if (!query || query.trim().length === 0) {
+    return [];
+  }
+
+  const params = new URLSearchParams({
+    query: query.trim(),
+    type: type,
+  });
+
+  const res = await fetch(`${BASE_URL}/search?${params}`);
+
+  if (!res.ok) {
+    throw new Error('Failed to search assets');
+  }
+
+  const data = await res.json();
+  return data.results || [];
+}
+
+
+/**
  * Fetches historical prices for a crypto symbol.
  *
  * GET /api/v1/markets/:symbol/history?type=crypto&range=7d
