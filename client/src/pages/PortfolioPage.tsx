@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { getPortfolioSummary, getPortfolioHoldings, type PortfolioSummary, type Holding } from '../services/portfolioService';
+import { getPortfolioSummary, getPortfolioHoldings, getPortfolioSnapshots, type PortfolioSummary, type Holding } from '../services/portfolioService';
 import { getStockPrice, getCryptoPrice } from '../services/marketService';
 import { getTradeHistory } from '../services/tradeService';
 import type { Trade } from '../types/trade';
+import AssetChart from '../components/AssetChart'; // <-- Import Niko's Chart
+import type { PricePoint } from '../services/marketService';
 
 // We create a new interface that combines the DB holding + the Live Price
 interface LiveHolding extends Holding {
@@ -36,6 +38,7 @@ function PortfolioPage() {
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
   const [holdings, setHoldings] = useState<LiveHolding[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);
+  const [snapshots, setSnapshots] = useState<PricePoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [tradesLoading, setTradesLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,11 +49,13 @@ function PortfolioPage() {
     async function fetchData() {
       try {
         // 1. Fetch DB Data
-        const [summaryData, dbHoldings] = await Promise.all([
+        const [summaryData, dbHoldings, snapshotsData] = await Promise.all([
           getPortfolioSummary(),
-          getPortfolioHoldings()
+          getPortfolioHoldings(),
+          getPortfolioSnapshots()
         ]);
         setSummary(summaryData);
+        setSnapshots(snapshotsData);
 
         // 2. Fetch Live Market Prices for each holding
         const liveHoldingsPromises = dbHoldings.map(async (h) => {
@@ -148,6 +153,20 @@ function PortfolioPage() {
         )}
       </div>
 
+      {/* Portfolio Performance Chart (STOCK-94) */}
+            <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
+              {loading ? (
+                <div className="h-[300px] w-full flex items-center justify-center text-slate-500 animate-pulse bg-slate-800/20 rounded-lg">
+                  Loading performance data...
+                </div>
+              ) : (
+                <AssetChart 
+                  prices={snapshots} 
+                  height={300} 
+                  timeframe="1M" // Default to 1 Month view
+                />
+              )}
+            </div>
       {/* Tab Toggle */}
       <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
         <button

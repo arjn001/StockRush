@@ -1,4 +1,5 @@
 import { getAuthHeaders } from './authService';
+import type { PricePoint } from './marketService';
 
 const BASE_URL = '/api/v1/portfolio';
 
@@ -38,4 +39,18 @@ export async function getPortfolioHoldings(): Promise<Holding[]> {
   if (!res.ok) throw new Error('Failed to fetch holdings');
   const data = await res.json();
   return data.holdings;
+
+
+}
+
+export async function getPortfolioSnapshots(): Promise<PricePoint[]> {
+  const res = await fetch(`${BASE_URL}/snapshots`, {
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json'
+    }),
+  });
+  if (!res.ok) throw new Error('Failed to fetch portfolio snapshots');
+  const data = await res.json();
+  return data.snapshots;
+
 }
