@@ -37,7 +37,12 @@ const getCryptoMarkets = async (req, res) => {
 const getStockMarkets = async (req, res) => {
   try {
     const { search = '' } = req.query;
-    const popularStocks = ['AAPL', 'GOOGL', 'MSFT', 'AMZN', 'TSLA', 'META', 'NVDA', 'JPM', 'V', 'WMT'];
+    const popularStocks = [
+      'AAPL', 'GOOGL', 'MSFT', 'AMZN', 'TSLA',   // Big Tech
+      'META', 'NVDA', 'AMD', 'INTC', 'NFLX',     // Tech
+      'JPM', 'BAC', 'WFC', 'GS', 'MS',           // Finance
+      'JNJ', 'PFE', 'UNH', 'LLY', 'AbbV',        // Healthcare
+    ];
 
     // Fetch all stocks in parallel — Yahoo Finance has no rate limits
     const settled = await Promise.allSettled(
