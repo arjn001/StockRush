@@ -5,12 +5,12 @@
  * renders <DashboardGrid /> without worrying about grid internals.
  */
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { Responsive, useContainerWidth } from 'react-grid-layout'
 import type { LayoutItem } from 'react-grid-layout'
-import { DEFAULT_WIDGETS } from '../../types/dashboard'
 import type { DashboardWidget, WidgetType } from '../../types/dashboard'
 import { WIDGET_REGISTRY } from '../../config/widgetRegistry'
+import { useDashboardLayout } from '../../hooks/useDashboardLayout'
 import AddWidgetModal from './modals/AddWidgetModal'
 
 /** Convert our DashboardWidget[] → LayoutItem[] for react-grid-layout */
@@ -37,11 +37,16 @@ function renderWidget(widget: DashboardWidget) {
 
 function DashboardGrid() {
   const { width, containerRef } = useContainerWidth()
+  const { widgets, setWidgets, loading, saving, save } = useDashboardLayout()
 
   const [editMode, setEditMode] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [widgets, setWidgets] = useState<DashboardWidget[]>(DEFAULT_WIDGETS) 
-  const [gridLayout, setGridLayout] = useState<LayoutItem[]>(() => toGridLayout(DEFAULT_WIDGETS))
+  const [gridLayout, setGridLayout] = useState<LayoutItem[]>([])
+
+  // Sync gridLayout whenever widgets change (initial load or add/remove)
+  useEffect(() => {
+    setGridLayout(toGridLayout(widgets))
+  }, [widgets])
 
   const handleLayoutChange = useCallback((newLayout: readonly LayoutItem[]) => {
     setGridLayout([...newLayout])
@@ -66,15 +71,39 @@ function DashboardGrid() {
     setEditMode(true) // Automatically open edit mode to let user place the new widget
   }
 
+  /** Merge grid positions back into widgets and persist to server */
+  const handleDoneEditing = useCallback(() => {
+    const updatedWidgets = widgets.map((w) => {
+      const item = gridLayout.find((l) => l.i === w.id)
+      return item
+        ? { ...w, layout: { ...w.layout, x: item.x, y: item.y, w: item.w, h: item.h } }
+        : w
+    })
+    setWidgets(updatedWidgets)
+    save(updatedWidgets)
+    setEditMode(false)
+  }, [widgets, gridLayout, setWidgets, save])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <span className="text-sm text-muted">Loading dashboard...</span>
+      </div>
+    )
+  }
+
   return (
     <div ref={containerRef}>
       {/* Edit-mode toolbar */}
       <div className="flex items-center justify-between mb-3">
-        <div>
+        <div className="flex items-center gap-2">
           {editMode && (
             <p className="text-xs text-muted">
               Drag to move widgets · Resize from the bottom-right corner
             </p>
+          )}
+          {saving && (
+            <span className="text-xs text-muted">Saving...</span>
           )}
         </div>
         <div className="flex gap-2">
@@ -87,7 +116,7 @@ function DashboardGrid() {
             </button>
           )}
           <button
-            onClick={() => setEditMode((prev) => !prev)}
+            onClick={editMode ? handleDoneEditing : () => setEditMode(true)}
             className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors ${
               editMode
                 ? 'bg-blue text-white'
