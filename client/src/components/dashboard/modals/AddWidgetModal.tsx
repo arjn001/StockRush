@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { getStockMarkets, getCryptoMarkets } from '../../../services/marketService';
 import type { StockQuote } from '../../../services/marketService';
 import type { WidgetType } from '../../../types/dashboard';
+import { ADDABLE_WIDGET_TYPES, WIDGET_REGISTRY } from '../../../config/widgetRegistry';
 
 interface AddWidgetModalProps {
   isOpen: boolean;
@@ -64,12 +65,9 @@ export default function AddWidgetModal({ isOpen, onClose, onAdd }: AddWidgetModa
 
   const handleNext = () => {
     if (!selectedType) return;
-    if (
-      selectedType === 'learn-module' ||
-      selectedType === 'portfolio-summary' ||
-      selectedType === 'approved-reading'
-    ) {
-      onAdd(selectedType, {});
+    const entry = WIDGET_REGISTRY[selectedType];
+    if (entry && !entry.needsAsset) {
+      onAdd(selectedType, entry.defaultConfig);
       return;
     }
     setStep(2);
@@ -106,61 +104,22 @@ export default function AddWidgetModal({ isOpen, onClose, onAdd }: AddWidgetModa
         <div className="p-4 overflow-y-auto flex-1">
           {step === 1 ? (
             <div className="space-y-3">
-              <button
-                onClick={() => setSelectedType('price-card')}
-                className={`w-full flex items-center p-4 rounded-xl border transition-all text-left ${
-                  selectedType === 'price-card'
-                    ? 'border-blue bg-blue/10'
-                    : 'border-border bg-surface-alt/50 hover:border-muted'
-                }`}
-              >
-                <div className="flex-1">
-                  <h3 className="text-base font-semibold text-text">Price Card</h3>
-                  <p className="text-xs text-muted mt-1">A compact card displaying the current price and 24h change.</p>
-                </div>
-              </button>
-              
-              <button
-                onClick={() => setSelectedType('line-chart')}
-                className={`w-full flex items-center p-4 rounded-xl border transition-all text-left ${
-                  selectedType === 'line-chart'
-                    ? 'border-blue bg-blue/10'
-                    : 'border-border bg-surface-alt/50 hover:border-muted'
-                }`}
-              >
-                <div className="flex-1">
-                  <h3 className="text-base font-semibold text-text">Line Chart</h3>
-                  <p className="text-xs text-muted mt-1">An interactive historical price chart with timeframes.</p>
-                </div>
-              </button>
-
-              <button
-                onClick={() => setSelectedType('learn-module')}
-                className={`w-full flex items-center p-4 rounded-xl border transition-all text-left ${
-                  selectedType === 'learn-module'
-                    ? 'border-blue bg-blue/10'
-                    : 'border-border bg-surface-alt/50 hover:border-muted'
-                }`}
-              >
-                <div className="flex-1">
-                  <h3 className="text-base font-semibold text-text">Learning Lab</h3>
-                  <p className="text-xs text-muted mt-1">A dashboard entry point into the current lesson path and learning panel.</p>
-                </div>
-              </button>
-
-              <button
-                onClick={() => setSelectedType('approved-reading')}
-                className={`w-full flex items-center p-4 rounded-xl border transition-all text-left ${
-                  selectedType === 'approved-reading'
-                    ? 'border-blue bg-blue/10'
-                    : 'border-border bg-surface-alt/50 hover:border-muted'
-                }`}
-              >
-                <div className="flex-1">
-                  <h3 className="text-base font-semibold text-text">Approved Reading</h3>
-                  <p className="text-xs text-muted mt-1">A compact feed of moderator-approved educational market articles.</p>
-                </div>
-              </button>
+              {ADDABLE_WIDGET_TYPES.map(([type, entry]) => (
+                <button
+                  key={type}
+                  onClick={() => setSelectedType(type)}
+                  className={`w-full flex items-center p-4 rounded-xl border transition-all text-left ${
+                    selectedType === type
+                      ? 'border-blue bg-blue/10'
+                      : 'border-border bg-surface-alt/50 hover:border-muted'
+                  }`}
+                >
+                  <div className="flex-1">
+                    <h3 className="text-base font-semibold text-text">{entry.label}</h3>
+                    <p className="text-xs text-muted mt-1">{entry.description}</p>
+                  </div>
+                </button>
+              ))}
             </div>
           ) : (
             <div className="space-y-4 flex flex-col h-full">

@@ -6,7 +6,7 @@ export type WidgetType =
   | 'approved-reading'
   | 'quick-links'
   | 'placeholder';
-// Future types: 'learn-module' | 'news-recap' | 'video-of-day' | 'ai-assistant'
+// Future types: 'news-recap' | 'video-of-day' | 'ai-assistant'
 
 export interface WidgetLayout {
   x: number;
@@ -24,6 +24,15 @@ export interface DashboardWidget {
   type: WidgetType;
   config: Record<string, unknown>;
   layout: WidgetLayout;
+}
+
+export interface WidgetRegistryEntry {
+  component: React.ComponentType<{ config: Record<string, unknown> }>;
+  label: string;
+  description: string;
+  defaultLayout: WidgetLayout;
+  defaultConfig: Record<string, unknown>;
+  needsAsset: boolean;
 }
 
 // Graphs we have already worked/designed prior
