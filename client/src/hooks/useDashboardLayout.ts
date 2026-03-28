@@ -22,6 +22,7 @@ export function useDashboardLayout() {
   const [widgets, setWidgets] = useState<DashboardWidget[]>(DEFAULT_WIDGETS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Load saved layout on mount
   useEffect(() => {
@@ -35,7 +36,7 @@ export function useDashboardLayout() {
         }
       } catch (err) {
         console.error('Failed to load dashboard layout:', err);
-        // Fallback: keep DEFAULT_WIDGETS
+        setError('Could not load your saved layout. Using defaults.');
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -51,10 +52,11 @@ export function useDashboardLayout() {
       await saveDashboardLayout(currentWidgets, CURRENT_SCHEMA_VERSION);
     } catch (err) {
       console.error('Failed to save dashboard layout:', err);
+      setError('Could not save layout. Check your connection.');
     } finally {
       setSaving(false);
     }
   }, []);
 
-  return { widgets, setWidgets, loading, saving, save };
+  return { widgets, setWidgets, loading, saving, save, error };
 }

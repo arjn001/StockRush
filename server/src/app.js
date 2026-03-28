@@ -24,6 +24,8 @@ app.use('/api/v1/trades', tradeRoutes);
 app.use('/api/v1/portfolio', portfolioRoutes);
 app.use('/api/v1/watchlist', watchlistRoutes);
 app.use('/api/v1/learning', learningRoutes);
+app.use('/api/v1/leaderboard', leaderboardRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
