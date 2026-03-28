@@ -54,13 +54,8 @@ function DashboardGrid() {
 
   const handleAddWidget = (type: WidgetType, config: Record<string, unknown>) => {
     const id = `${type}-${Date.now()}`
-    
-    // Default config constraints based on type
-    const layout = type === 'price-card'
-      ? { x: 0, y: Infinity, w: 4, h: 2, minW: 3, minH: 2, maxH: 2 }
-      : type === 'learn-module' || type === 'portfolio-summary' || type === 'approved-reading'
-        ? { x: 0, y: Infinity, w: 4, h: 4, minW: 3, minH: 3, maxH: 6 }
-        : { x: 0, y: Infinity, w: 8, h: 4, minW: 4, minH: 3, maxH: 6 }
+    const entry = WIDGET_REGISTRY[type]
+    const layout = entry?.defaultLayout ?? { x: 0, y: Infinity, w: 4, h: 4, minW: 3, minH: 3 }
 
     const newWidget: DashboardWidget = { id, type, config, layout }
     
