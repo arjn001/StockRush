@@ -55,7 +55,30 @@ function DashboardGrid() {
   const handleLayoutChange = useCallback(
     (_currentLayout: readonly LayoutItem[], allLayouts: Record<string, LayoutItem[]>) => {
       if (allLayouts.lg) {
-        setGridLayout([...allLayouts.lg])
+        setGridLayout((prev) => {
+          // Merge: use lg layout positions, but preserve dimensions for items
+          // that the lg breakpoint may have defaulted to 1x1
+          const lgMap = new Map(allLayouts.lg.map((item) => [item.i, item]))
+          const prevMap = new Map(prev.map((item) => [item.i, item]))
+
+          const merged = allLayouts.lg.map((item) => {
+            const prevItem = prevMap.get(item.i)
+            // If lg gave us 1x1 but we had real dimensions, keep ours
+            if (prevItem && item.w === 1 && item.h === 1 && (prevItem.w > 1 || prevItem.h > 1)) {
+              return { ...item, w: prevItem.w, h: prevItem.h }
+            }
+            return item
+          })
+
+          // Include any items in prev not yet in lg (just added)
+          for (const [id, item] of prevMap) {
+            if (!lgMap.has(id)) {
+              merged.push(item)
+            }
+          }
+
+          return merged
+        })
       }
     },
     []
