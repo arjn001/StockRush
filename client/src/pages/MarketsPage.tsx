@@ -43,7 +43,7 @@ function MarketsPage() {
         if (activeTab === 'stocks') {
           result = await getStockMarkets();
         } else {
-          result = await getCryptoMarkets(1, 20);
+          result = await getCryptoMarkets(1);
         }
         setAssets(result.markets);
       }
