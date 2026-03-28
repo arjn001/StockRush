@@ -36,11 +36,18 @@ const searchAssets = async (query, type = 'all') => {
     if (type === 'all' || type === 'stock') {
       try {
         const stockResult = await yahooFinance.fetchStockPrice(normalizedQuery);
-        if (stockResult) {
+        
+        // Validate and provide defaults for required fields
+        if (stockResult && stockResult.symbol && stockResult.price !== undefined && stockResult.price !== null) {
           results.push({
-            ...stockResult,
             id: normalizedQuery,
+            symbol: stockResult.symbol,
+            name: stockResult.name || 'Unknown',
+            price: stockResult.price,
+            change_24h: stockResult.change_24h !== undefined ? stockResult.change_24h : 0,
+            volume_24h: stockResult.volume_24h || 0,
             market_type: 'stock',
+            last_updated: stockResult.last_updated || new Date().toISOString(),
           });
         }
       } catch (err) {
@@ -52,14 +59,34 @@ const searchAssets = async (query, type = 'all') => {
     if (type === 'all' || type === 'crypto') {
       try {
         // Try searching by symbol first (BTC, ETH, etc.)
-        const cryptoBySymbol = await searchCryptoBySymbol(normalizedQuery);
-        if (cryptoBySymbol) {
-          results.push(cryptoBySymbol);
+        let cryptoBySymbol = await searchCryptoBySymbol(normalizedQuery);
+        
+        if (cryptoBySymbol && cryptoBySymbol.symbol && cryptoBySymbol.price !== undefined && cryptoBySymbol.price !== null) {
+          results.push({
+            id: cryptoBySymbol.id || normalizedQuery.toLowerCase(),
+            symbol: cryptoBySymbol.symbol,
+            name: cryptoBySymbol.name || 'Unknown',
+            price: cryptoBySymbol.price,
+            change_24h: cryptoBySymbol.change_24h !== undefined ? cryptoBySymbol.change_24h : 0,
+            volume_24h: cryptoBySymbol.volume_24h || 0,
+            market_type: 'crypto',
+            last_updated: cryptoBySymbol.last_updated || new Date().toISOString(),
+          });
         } else {
           // Try searching by name (bitcoin, ethereum, etc.)
-          const cryptoByName = await searchCryptoByName(normalizedQuery);
-          if (cryptoByName) {
-            results.push(cryptoByName);
+          let cryptoByName = await searchCryptoByName(normalizedQuery);
+          
+          if (cryptoByName && cryptoByName.symbol && cryptoByName.price !== undefined && cryptoByName.price !== null) {
+            results.push({
+              id: cryptoByName.id || normalizedQuery.toLowerCase(),
+              symbol: cryptoByName.symbol,
+              name: cryptoByName.name || 'Unknown',
+              price: cryptoByName.price,
+              change_24h: cryptoByName.change_24h !== undefined ? cryptoByName.change_24h : 0,
+              volume_24h: cryptoByName.volume_24h || 0,
+              market_type: 'crypto',
+              last_updated: cryptoByName.last_updated || new Date().toISOString(),
+            });
           }
         }
       } catch (err) {
@@ -134,6 +161,7 @@ const searchCryptoBySymbol = async (symbol) => {
     return null;
   }
 };
+
 /**
  * Search crypto by name (bitcoin, ethereum, etc.)
  * Uses CoinGecko's search endpoint for flexible name matching
