@@ -37,20 +37,29 @@ function renderWidget(widget: DashboardWidget) {
 
 function DashboardGrid() {
   const { width, containerRef } = useContainerWidth()
-  const { widgets, setWidgets, loading, saving, save } = useDashboardLayout()
+  const { widgets, setWidgets, loading, saving, save, error } = useDashboardLayout()
 
   const [editMode, setEditMode] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [gridLayout, setGridLayout] = useState<LayoutItem[]>([])
+  const [gridLayout, setGridLayout] = useState<LayoutItem[]>(() => toGridLayout(widgets))
+  const [initialized, setInitialized] = useState(false)
 
-  // Sync gridLayout whenever widgets change (initial load or add/remove)
+  // Set gridLayout ONCE when the hook finishes loading saved data
   useEffect(() => {
-    setGridLayout(toGridLayout(widgets))
-  }, [widgets])
+    if (!loading && !initialized) {
+      setGridLayout(toGridLayout(widgets))
+      setInitialized(true)
+    }
+  }, [loading, initialized, widgets])
 
-  const handleLayoutChange = useCallback((newLayout: readonly LayoutItem[]) => {
-    setGridLayout([...newLayout])
-  }, [])
+  const handleLayoutChange = useCallback(
+    (_currentLayout: readonly LayoutItem[], allLayouts: Record<string, LayoutItem[]>) => {
+      if (allLayouts.lg) {
+        setGridLayout([...allLayouts.lg])
+      }
+    },
+    []
+  )
 
   const handleRemoveWidget = (id: string) => {
     setWidgets((prev) => prev.filter((w) => w.id !== id))
@@ -60,7 +69,7 @@ function DashboardGrid() {
   const handleAddWidget = (type: WidgetType, config: Record<string, unknown>) => {
     const id = `${type}-${Date.now()}`
     const entry = WIDGET_REGISTRY[type]
-    const layout = entry?.defaultLayout ?? { x: 0, y: Infinity, w: 4, h: 4, minW: 3, minH: 3 }
+    const layout = entry?.defaultLayout ?? { x: 0, y: 9999, w: 4, h: 4, minW: 3, minH: 3 }
 
     const newWidget: DashboardWidget = { id, type, config, layout }
     
@@ -104,6 +113,9 @@ function DashboardGrid() {
           )}
           {saving && (
             <span className="text-xs text-muted">Saving...</span>
+          )}
+          {error && (
+            <span className="text-xs text-peony">{error}</span>
           )}
         </div>
         <div className="flex gap-2">
