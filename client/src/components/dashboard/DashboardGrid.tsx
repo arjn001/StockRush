@@ -10,12 +10,8 @@ import { Responsive, useContainerWidth } from 'react-grid-layout'
 import type { LayoutItem } from 'react-grid-layout'
 import { DEFAULT_WIDGETS } from '../../types/dashboard'
 import type { DashboardWidget, WidgetType } from '../../types/dashboard'
-import LineChartWidget from './widgets/LineChartWidget'
-import PriceCardWidget from './widgets/PriceCardWidget'
+import { WIDGET_REGISTRY } from '../../config/widgetRegistry'
 import AddWidgetModal from './modals/AddWidgetModal'
-import { PortfolioSummaryWidget } from './widgets/PortfolioSummaryWidget';
-import LearnModuleWidget from './widgets/LearnModuleWidget';
-import ApprovedReadingWidget from './widgets/ApprovedReadingWidget';
 
 /** Convert our DashboardWidget[] → LayoutItem[] for react-grid-layout */
 function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
@@ -25,26 +21,18 @@ function toGridLayout(widgets: DashboardWidget[]): LayoutItem[] {
   }))
 }
 
-/** Resolve a DashboardWidget to the correct React component */
+/** Resolve a DashboardWidget to the correct React component via registry */
 function renderWidget(widget: DashboardWidget) {
-  switch (widget.type) {
-    case 'line-chart':
-      return <LineChartWidget config={widget.config} />
-    case 'price-card':
-      return <PriceCardWidget config={widget.config} />
-    case 'portfolio-summary':
-      return <PortfolioSummaryWidget config={widget.config} />
-    case 'learn-module':
-      return <LearnModuleWidget config={widget.config} />
-    case 'approved-reading':
-      return <ApprovedReadingWidget config={widget.config} />
-    default:
-      return (
-        <div className="w-full h-full flex items-center justify-center">
-          <span className="text-sm text-muted">{widget.type}</span>
-        </div>
-      )
+  const entry = WIDGET_REGISTRY[widget.type]
+  if (!entry) {
+    return (
+      <div className="w-full h-full flex items-center justify-center">
+        <span className="text-sm text-muted">{widget.type}</span>
+      </div>
+    )
   }
+  const Component = entry.component
+  return <Component config={widget.config} />
 }
 
 function DashboardGrid() {
