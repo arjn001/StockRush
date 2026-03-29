@@ -77,13 +77,13 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
     setIsLoadingHeart(true);
 
     try {
-      if (newState === false) {
+      if (!newState) {
         // Removing from watchlist
         await removeFromWatchlist(symbol);
       } else {
         // Adding to watchlist
         await addToWatchlist({
-          symbol: symbol.toUpperCase(),
+          symbol,
           market_type: marketType,
         });
       }
