@@ -16,4 +16,3 @@ CREATE INDEX IF NOT EXISTS idx_snapshots_date ON portfolio_snapshots(snapshot_da
 
 -- Portfolios index for symbol lookups
 CREATE INDEX IF NOT EXISTS idx_portfolios_symbol ON portfolios(symbol);
-```
