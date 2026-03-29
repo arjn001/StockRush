@@ -42,13 +42,17 @@ function MarketsPage() {
         // Otherwise, fetch default markets for the active tab
         if (activeTab === 'stocks') {
           result = await getStockMarkets();
+          console.log('Stocks result:', result);
         } else {
           result = await getCryptoMarkets(1);
+          console.log('Crypto result:', result); // DEBUG HERE
+          console.log('Crypto markets array:', result?.markets); // DEBUG HERE
         }
         setAssets(result.markets);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load market data');
+      console.error('Fetch error:', err); // DEBUG HERE
       setAssets([]);
     } finally {
       setLoading(false);
