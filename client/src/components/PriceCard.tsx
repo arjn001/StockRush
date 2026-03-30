@@ -56,7 +56,7 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
 
   useEffect(() => {
     checkIfInWatchlist();
-  }, [symbol]);
+  }, [symbol, marketType]);
 
   const checkIfInWatchlist = async () => {
     try {
@@ -77,13 +77,13 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
     setIsLoadingHeart(true);
 
     try {
-      if (newState === false) {
+      if (!newState) {
         // Removing from watchlist
         await removeFromWatchlist(symbol);
       } else {
         // Adding to watchlist
         await addToWatchlist({
-          symbol: symbol.toUpperCase(),
+          symbol,
           market_type: marketType,
         });
       }
@@ -147,11 +147,11 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
               xmlns="http://www.w3.org/2000/svg"
               className="transition-all duration-300"
             >
-              <path
+                <path
                 d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                fill={isInWatchlist ? '#1a2847' : '#FFF0F7'}
-                stroke={isInWatchlist ? 'none' : '#FFD4E5'}
-                strokeWidth={isInWatchlist ? '0' : '1.5'}
+                fill={isInWatchlist ? 'white' : 'none'}
+                stroke={isInWatchlist ? 'none' : 'white'}
+                strokeWidth={isInWatchlist ? '0' : '2'}
                 className="transition-all duration-300"
               />
             </svg>

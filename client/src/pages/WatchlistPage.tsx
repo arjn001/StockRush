@@ -42,22 +42,20 @@ const fetchWatchlistAndPrices = async () => {
 
     if (stocks.length > 0) {
       const stockData = await getStockMarkets();
-      // Handle both array and object responses
-      const stockArray = Array.isArray(stockData) ? stockData : Object.values(stockData);
+      const stockArray = stockData.markets || [];
       stockArray.forEach((quote: StockQuote) => {
-        prices[`${quote.symbol}-stock`] = quote;
+        prices[quote.symbol] = quote;
       });
     }
 
     if (cryptos.length > 0) {
-      const cryptoData = await getCryptoMarkets();
-      // Handle both array and object responses
-      const cryptoArray = Array.isArray(cryptoData) ? cryptoData : Object.values(cryptoData);
+      const cryptoData = await getCryptoMarkets(1);
+      const cryptoArray = cryptoData.markets || [];
       cryptoArray.forEach((quote: StockQuote) => {
-        prices[`${quote.symbol}-crypto`] = quote;
+        prices[quote.symbol] = quote;
       });
     }
-
+    
     setPricesMap(prices);
   } catch (err) {
     setError(err instanceof Error ? err.message : 'Failed to load watchlist');
@@ -130,7 +128,7 @@ const handleRemove = async (symbol: string) => {
       ) : (
         <div className="space-y-3">
           {watchlistItems.map((item) => {
-            const priceKey = `${item.symbol}-${item.market_type}`;
+            const priceKey = item.symbol;
             const priceData = pricesMap[priceKey];
 
             return (

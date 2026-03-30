@@ -65,3 +65,28 @@ INSERT INTO portfolio_snapshots (user_id, total_value, snapshot_date) VALUES
   ('11111111-1111-1111-1111-111111111111', 9950.00, CURRENT_DATE - INTERVAL '3 days'),
   ('11111111-1111-1111-1111-111111111111', 10400.00, CURRENT_DATE - INTERVAL '2 days'),
   ('11111111-1111-1111-1111-111111111111', 10350.00, CURRENT_DATE - INTERVAL '1 day');
+
+
+-- Seed market_data table with crypto and stocks
+INSERT INTO market_data (symbol, name, price, change_24h, volume_24h, market_type, last_updated) VALUES
+  -- Cryptocurrencies
+  ('BTC', 'Bitcoin', 67500.00, 2.45, 28500000000.00, 'crypto', CURRENT_TIMESTAMP),
+  ('ETH', 'Ethereum', 3500.00, 1.85, 15200000000.00, 'crypto', CURRENT_TIMESTAMP),
+  ('SOL', 'Solana', 192.50, 3.20, 2100000000.00, 'crypto', CURRENT_TIMESTAMP),
+  ('ADA', 'Cardano', 1.25, 1.10, 900000000.00, 'crypto', CURRENT_TIMESTAMP),
+  ('LINK', 'Chainlink', 28.75, 2.30, 850000000.00, 'crypto', CURRENT_TIMESTAMP),
+  ('DOGE', 'Dogecoin', 0.42, 4.50, 650000000.00, 'crypto', CURRENT_TIMESTAMP),
+  ('XRP', 'Ripple', 2.85, 0.95, 1200000000.00, 'crypto', CURRENT_TIMESTAMP),
+  ('MATIC', 'Polygon', 0.95, 2.15, 450000000.00, 'crypto', CURRENT_TIMESTAMP),
+  
+  -- Stocks
+  ('AAPL', 'Apple Inc.', 247.99, -0.39, 52300000.00, 'stock', CURRENT_TIMESTAMP),
+  ('GOOGL', 'Alphabet Inc.', 301.00, -2.00, 18500000.00, 'stock', CURRENT_TIMESTAMP),
+  ('MSFT', 'Microsoft Corporation', 381.85, -1.85, 22000000.00, 'stock', CURRENT_TIMESTAMP),
+  ('AMZN', 'Amazon.com, Inc.', 205.37, -1.63, 42100000.00, 'stock', CURRENT_TIMESTAMP),
+  ('TSLA', 'Tesla, Inc.', 367.96, -3.24, 125000000.00, 'stock', CURRENT_TIMESTAMP),
+  ('META', 'Meta Platforms, Inc.', 593.66, -2.15, 18200000.00, 'stock', CURRENT_TIMESTAMP),
+  ('NVDA', 'NVIDIA Corporation', 172.93, -3.03, 52500000.00, 'stock', CURRENT_TIMESTAMP),
+  ('JPM', 'JPMorgan Chase & Co.', 286.56, -0.49, 8900000.00, 'stock', CURRENT_TIMESTAMP),
+  ('V', 'Visa Inc.', 290.45, 1.25, 6200000.00, 'stock', CURRENT_TIMESTAMP),
+  ('WMT', 'Walmart Inc.', 98.50, 0.75, 7500000.00, 'stock', CURRENT_TIMESTAMP);

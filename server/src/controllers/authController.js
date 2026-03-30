@@ -47,10 +47,10 @@ const register = async (req, res) => {
 
     // Create user with $10,000 default balance
     const result = await db.query(
-    `INSERT INTO users (username, email, password_hash)
-    VALUES ($1, $2, $3)
-    RETURNING id, username, email, balance, xp, level, created_at`,
-    [username, email, passwordHash]
+      `INSERT INTO users (username, email, password_hash, balance, xp, level)
+       VALUES ($1, $2, $3, 10000.00, 0, 1)
+       RETURNING id, username, email, balance, xp, level, created_at`,
+      [username, email, passwordHash]
     );
 
     const user = result.rows[0];

@@ -78,3 +78,5 @@ CREATE TABLE IF NOT EXISTS portfolio_snapshots (
 );
 
 CREATE INDEX idx_snapshots_user_date ON portfolio_snapshots(user_id, snapshot_date);
+
+
