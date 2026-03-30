@@ -54,7 +54,7 @@ export const DEFAULT_WIDGETS: DashboardWidget[] = [
     id: 'chart-bitcoin',
     type: 'price-card',
     config: { symbol: 'bitcoin', marketType: 'crypto' },
-    layout: { x: 8, y: 4, w: 4, h: 2, minW: 3, minH: 2, maxH: 2 },
+    layout: { x: 8, y: 4, w: 4, h: 2, minW: 3, minH: 2 },
   },
   {    
     id: 'portfolio-summary',
