@@ -18,7 +18,7 @@ export const WIDGET_REGISTRY: Partial<Record<WidgetType, WidgetRegistryEntry>> =
     component: PriceCardWidget,
     label: 'Price Card',
     description: 'A compact card displaying the current price and 24h change.',
-    defaultLayout: { x: 0, y: 9999, w: 4, h: 2, minW: 3, minH: 2, maxH: 2 },
+    defaultLayout: { x: 0, y: 9999, w: 4, h: 2, minW: 3, minH: 2 },
     defaultConfig: {},
     needsAsset: true,
   },
