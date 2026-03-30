@@ -53,15 +53,16 @@ function DashboardGrid() {
   }, [loading, initialized, widgets])
 
   const handleLayoutChange = useCallback(
-    (_currentLayout: readonly LayoutItem[], allLayouts: Record<string, LayoutItem[]>) => {
-      if (allLayouts.lg) {
+    (_currentLayout: readonly LayoutItem[], allLayouts: Partial<Record<string, readonly LayoutItem[]>>) => {
+      const lg = allLayouts.lg
+      if (lg) {
         setGridLayout((prev) => {
           // Merge: use lg layout positions, but preserve dimensions for items
           // that the lg breakpoint may have defaulted to 1x1
-          const lgMap = new Map(allLayouts.lg.map((item) => [item.i, item]))
+          const lgMap = new Map(lg.map((item) => [item.i, item]))
           const prevMap = new Map(prev.map((item) => [item.i, item]))
 
-          const merged = allLayouts.lg.map((item) => {
+          const merged = lg.map((item) => {
             const prevItem = prevMap.get(item.i)
             // If lg gave us 1x1 but we had real dimensions, keep ours
             if (prevItem && item.w === 1 && item.h === 1 && (prevItem.w > 1 || prevItem.h > 1)) {
@@ -116,7 +117,7 @@ function DashboardGrid() {
     setEditMode(false)
   }, [widgets, gridLayout, setWidgets, save])
 
-  if (loading) {
+  if (loading || !initialized) {
     return (
       <div className="flex items-center justify-center py-20">
         <span className="text-sm text-muted">Loading dashboard...</span>
