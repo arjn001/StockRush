@@ -4,19 +4,18 @@ import {
   reviewExternalLearningResource,
   type ExternalLearningResource,
 } from '../services/externalLearningService';
-import { KEY_ARTICLES, LEARNING_LESSONS, type LearningLessonNode } from '../data/learningContent';
+import { KEY_ARTICLES, type LearningLessonNode } from '../data/learningContent';
+import { useLearningLessonSelection } from '../hooks/useLearningLessonSelection';
 
 function LearnPage() {
-  const [activeLessonId, setActiveLessonId] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('lesson') ?? 'risk-diversification';
-  });
   const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
   const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
   const [externalLoading, setExternalLoading] = useState(false);
   const [externalError, setExternalError] = useState<string | null>(null);
   const [apiFocusInput, setApiFocusInput] = useState('');
   const [apiFocus, setApiFocus] = useState('');
+  const { activeLesson, childLessonsByParent, rootLessons, setActiveLessonId } =
+    useLearningLessonSelection();
   const rawUser = localStorage.getItem('user');
   const currentUser = useMemo(() => {
     if (!rawUser) {
@@ -31,11 +30,6 @@ function LearnPage() {
   }, [rawUser]);
   const isModerator = currentUser?.username === 'admin';
 
-  const activeLesson = useMemo(
-    () => LEARNING_LESSONS.find((lesson) => lesson.id === activeLessonId) ?? LEARNING_LESSONS[0],
-    [activeLessonId]
-  );
-
   const resourcesByCategory = useMemo(() => {
     const groups: Record<string, ExternalLearningResource[]> = {};
     for (const resource of externalResources) {
@@ -47,34 +41,6 @@ function LearnPage() {
     }
     return Object.entries(groups);
   }, [externalResources]);
-
-  const rootLessons = useMemo(
-    () => LEARNING_LESSONS.filter((lesson) => lesson.parentId === null),
-    []
-  );
-
-  const childLessonsByParent = useMemo(
-    () =>
-      LEARNING_LESSONS.reduce<Record<string, LearningLessonNode[]>>((acc, lesson) => {
-        if (!lesson.parentId) {
-          return acc;
-        }
-
-        if (!acc[lesson.parentId]) {
-          acc[lesson.parentId] = [];
-        }
-
-        acc[lesson.parentId].push(lesson);
-        return acc;
-      }, {}),
-    []
-  );
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    params.set('lesson', activeLessonId);
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.toString()}`);
-  }, [activeLessonId]);
 
   useEffect(() => {
     if (activeTab !== 'api') {
