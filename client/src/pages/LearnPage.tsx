@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
-import { KEY_ARTICLES, type LearningLessonNode } from '../data/learningContent';
+import {
+  KEY_ARTICLES,
+  type LearningPathNodeViewModel,
+} from '../data/learningContent';
 import { useExternalLearningResources } from '../hooks/useExternalLearningResources';
 import { useLearningLessonSelection } from '../hooks/useLearningLessonSelection';
 
 function LearnPage() {
   const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
-  const { activeLesson, childLessonsByParent, rootLessons, setActiveLessonId } =
-    useLearningLessonSelection();
+  const { activeLesson, pathNodesById, pathTree, setActiveLessonId } = useLearningLessonSelection();
   const {
     apiFocus,
     apiFocusInput,
@@ -32,17 +34,18 @@ function LearnPage() {
   }, [rawUser]);
   const isModerator = currentUser?.username === 'admin';
 
-  function renderLessonNode(lesson: LearningLessonNode, depth = 0) {
-    const children = childLessonsByParent[lesson.id] ?? [];
-    const isActive = lesson.id === activeLesson.id;
+  function renderLessonNode(node: LearningPathNodeViewModel, depth = 0) {
+    const lesson = pathNodesById.get(node.id) ?? activeLesson;
+    const children = node.children;
+    const isActive = node.id === activeLesson.id;
     const offsetClass = depth === 0 ? '' : depth % 2 === 0 ? 'ml-0' : 'ml-6 sm:ml-10 lg:ml-14';
 
     return (
-      <div key={lesson.id} className={offsetClass}>
+      <div key={node.id} className={offsetClass}>
         <button
           type="button"
-          disabled={lesson.status === 'locked'}
-          onClick={() => lesson.status !== 'locked' && setActiveLessonId(lesson.id)}
+          disabled={!node.isSelectable}
+          onClick={() => node.isSelectable && setActiveLessonId(node.id)}
           className="group flex w-full items-start gap-3 sm:gap-4 text-left"
         >
           <div className="flex shrink-0 flex-col items-center">
@@ -57,7 +60,7 @@ function LearnPage() {
                       : 'border-border bg-surface-alt text-muted'
               }`}
             >
-              {lesson.status === 'completed' ? 'Done' : lesson.status === 'locked' ? 'Lock' : 'Now'}
+              {node.status === 'completed' ? 'Done' : node.status === 'locked' ? 'Lock' : 'Now'}
             </div>
             {children.length > 0 && (
               <div className="mt-2 h-8 w-1 rounded-full bg-border sm:h-10" />
@@ -87,7 +90,7 @@ function LearnPage() {
 
         {children.length > 0 && (
           <div className="mt-6 space-y-6">
-            {children.map((child) => renderLessonNode(child, depth + 1))}
+            {children.map((child: LearningPathNodeViewModel) => renderLessonNode(child, depth + 1))}
           </div>
         )}
       </div>
@@ -129,7 +132,7 @@ function LearnPage() {
             The node tree below is fully client-side. Clicking a node swaps the lesson detail panel without a page reload.
           </p>
           <div className="mt-6 space-y-6">
-            {rootLessons.map((lesson) => renderLessonNode(lesson))}
+            {pathTree.map((node: LearningPathNodeViewModel) => renderLessonNode(node))}
           </div>
         </aside>
 
