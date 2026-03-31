@@ -66,4 +66,17 @@ const getTradeHistory = async (userId) => {
   return result.rows;
 };
 
-module.exports = { getHoldings, getSummary, getTradeHistory };
+/**
+ * Get historical portfolio snapshots for the performance chart
+ */
+const getSnapshots = async (userId) => {
+  const result = await db.query(
+    `SELECT snapshot_date as timestamp, total_value as price 
+     FROM portfolio_snapshots 
+     WHERE user_id = $1 
+     ORDER BY snapshot_date ASC`,
+    [userId]
+  );
+  return result.rows;
+};
+module.exports = { getHoldings, getSummary, getTradeHistory, getSnapshots };

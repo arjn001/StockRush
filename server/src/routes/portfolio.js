@@ -18,5 +18,6 @@ router.use(authMiddleware);
 router.get('/', portfolioController.holdings);
 router.get('/summary', portfolioController.summary);
 router.get('/history', portfolioController.history);
+router.get('/snapshots', portfolioController.snapshots);
 
 module.exports = router;

@@ -62,4 +62,20 @@ const history = async (req, res) => {
   }
 };
 
-module.exports = { holdings, summary, history };
+/**
+ * GET /api/v1/portfolio/snapshots
+ * Returns daily portfolio value history for charts
+ */
+const snapshots = async (req, res) => {
+  try {
+    const data = await portfolioService.getSnapshots(req.user.id);
+    return res.json({ snapshots: data });
+  } catch (err) {
+    console.error('Snapshots error:', err.message);
+    return res.status(500).json({ error: 'Failed to fetch portfolio snapshots' });
+  }
+};
+
+// Update your exports at the very bottom!
+module.exports = { holdings, summary, history, snapshots };
+
