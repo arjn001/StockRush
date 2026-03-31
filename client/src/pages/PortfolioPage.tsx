@@ -178,10 +178,9 @@ function PortfolioPage() {
                   Loading performance data...
                 </div>
               ) : (
-                <AssetChart 
-                  prices={snapshots} 
-                  height={300} 
-                  timeframe="1M" // Default to 1 Month view
+                <AssetChart
+                  prices={snapshots}
+                  height={300}
                 />
               )}
             </div>
