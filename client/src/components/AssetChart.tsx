@@ -103,7 +103,7 @@ function toChartData(prices: PricePoint[]): ChartDataPoint[] {
   return prices
     .map((point) => ({
       time: point.timestamp.split('T')[0],
-      value: point.price,
+      value: typeof point.price === 'string' ? parseFloat(point.price) : point.price,
     }))
     .filter((point) => {
       if (seen.has(point.time)) return false;
