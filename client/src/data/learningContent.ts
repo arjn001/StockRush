@@ -3,6 +3,8 @@ export interface LearningSection {
   body: string;
 }
 
+export type LearningLessonStatus = 'completed' | 'active' | 'locked';
+
 export interface LearningLessonNode {
   id: string;
   parentId: string | null;
@@ -11,7 +13,20 @@ export interface LearningLessonNode {
   description: string;
   minutes: string;
   sections: LearningSection[];
-  status: 'completed' | 'active' | 'locked';
+  status: LearningLessonStatus;
+}
+
+export interface LearningPathNodeViewModel {
+  id: string;
+  parentId: string | null;
+  title: string;
+  topic: string;
+  minutes: string;
+  description: string;
+  status: LearningLessonStatus;
+  statusLabel: string;
+  isSelectable: boolean;
+  children: LearningPathNodeViewModel[];
 }
 
 export const LEARNING_LESSONS: LearningLessonNode[] = [
@@ -112,4 +127,55 @@ export const KEY_ARTICLES = [
 
 export function getCurrentLearningLesson() {
   return LEARNING_LESSONS.find((lesson) => lesson.status === 'active') ?? LEARNING_LESSONS[0];
+}
+
+export function getLearningLessonStatusLabel(status: LearningLessonStatus) {
+  switch (status) {
+    case 'completed':
+      return 'Completed';
+    case 'active':
+      return 'Current';
+    case 'locked':
+      return 'Locked';
+  }
+}
+
+export function buildLearningPathViewModel(
+  lessons: LearningLessonNode[] = LEARNING_LESSONS
+): LearningPathNodeViewModel[] {
+  const nodesById = new Map<string, LearningPathNodeViewModel>();
+
+  for (const lesson of lessons) {
+    nodesById.set(lesson.id, {
+      id: lesson.id,
+      parentId: lesson.parentId,
+      title: lesson.title,
+      topic: lesson.topic,
+      minutes: lesson.minutes,
+      description: lesson.description,
+      status: lesson.status,
+      statusLabel: getLearningLessonStatusLabel(lesson.status),
+      isSelectable: lesson.status !== 'locked',
+      children: [],
+    });
+  }
+
+  const roots: LearningPathNodeViewModel[] = [];
+
+  for (const node of nodesById.values()) {
+    if (!node.parentId) {
+      roots.push(node);
+      continue;
+    }
+
+    const parent = nodesById.get(node.parentId);
+    if (!parent) {
+      roots.push(node);
+      continue;
+    }
+
+    parent.children.push(node);
+  }
+
+  return roots;
 }
