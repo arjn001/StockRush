@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
-import {
-  getExternalLearningResources,
-  reviewExternalLearningResource,
-  type ExternalLearningResource,
-} from '../services/externalLearningService';
+import { useMemo, useState } from 'react';
 import { KEY_ARTICLES, type LearningLessonNode } from '../data/learningContent';
+import { useExternalLearningResources } from '../hooks/useExternalLearningResources';
 import { useLearningLessonSelection } from '../hooks/useLearningLessonSelection';
 
 function LearnPage() {
   const [activeTab, setActiveTab] = useState<'path' | 'articles' | 'api'>('path');
-  const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
-  const [externalLoading, setExternalLoading] = useState(false);
-  const [externalError, setExternalError] = useState<string | null>(null);
-  const [apiFocusInput, setApiFocusInput] = useState('');
-  const [apiFocus, setApiFocus] = useState('');
   const { activeLesson, childLessonsByParent, rootLessons, setActiveLessonId } =
     useLearningLessonSelection();
+  const {
+    apiFocus,
+    apiFocusInput,
+    applyApiFocus,
+    externalError,
+    externalLoading,
+    externalResources,
+    resourcesByCategory,
+    reviewResource,
+    setApiFocusInput,
+  } = useExternalLearningResources(activeTab);
   const rawUser = localStorage.getItem('user');
   const currentUser = useMemo(() => {
     if (!rawUser) {
@@ -29,67 +31,6 @@ function LearnPage() {
     }
   }, [rawUser]);
   const isModerator = currentUser?.username === 'admin';
-
-  const resourcesByCategory = useMemo(() => {
-    const groups: Record<string, ExternalLearningResource[]> = {};
-    for (const resource of externalResources) {
-      const category = resource.queryCategory ?? resource.objective;
-      if (!groups[category]) {
-        groups[category] = [];
-      }
-      groups[category].push(resource);
-    }
-    return Object.entries(groups);
-  }, [externalResources]);
-
-  useEffect(() => {
-    if (activeTab !== 'api') {
-      return;
-    }
-
-    let cancelled = false;
-
-    async function loadExternalResources() {
-      try {
-        setExternalLoading(true);
-        setExternalError(null);
-        const resources = await getExternalLearningResources(apiFocus);
-        if (!cancelled) {
-          setExternalResources(resources);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setExternalError(err instanceof Error ? err.message : 'Failed to load external resources');
-        }
-      } finally {
-        if (!cancelled) {
-          setExternalLoading(false);
-        }
-      }
-    }
-
-    loadExternalResources();
-    return () => {
-      cancelled = true;
-    };
-  }, [activeTab, apiFocus]);
-
-  function handleApiFocusSubmit() {
-    setApiFocus(apiFocusInput.trim());
-  }
-
-  async function handleReviewExternalResource(
-    resourceId: string,
-    articleUrl: string,
-    status: 'approved' | 'rejected'
-  ) {
-    try {
-      await reviewExternalLearningResource(resourceId, articleUrl, status);
-      setExternalResources(await getExternalLearningResources(apiFocus));
-    } catch (err) {
-      setExternalError(err instanceof Error ? err.message : 'Failed to review external resource');
-    }
-  }
 
   function renderLessonNode(lesson: LearningLessonNode, depth = 0) {
     const children = childLessonsByParent[lesson.id] ?? [];
@@ -305,7 +246,7 @@ function LearnPage() {
             />
             <button
               type="button"
-              onClick={handleApiFocusSubmit}
+              onClick={applyApiFocus}
               className="rounded-xl bg-blue px-4 py-3 text-sm font-semibold text-white hover:bg-blue/90"
             >
               Load Focus
@@ -427,18 +368,14 @@ function LearnPage() {
                           <>
                             <button
                               type="button"
-                              onClick={() =>
-                                handleReviewExternalResource(resource.id, resource.articleUrl!, 'approved')
-                              }
+                              onClick={() => reviewResource(resource.id, resource.articleUrl!, 'approved')}
                               className="rounded-lg bg-green px-3 py-2 text-xs font-semibold text-white hover:bg-green-dim"
                             >
                               Approve
                             </button>
                             <button
                               type="button"
-                              onClick={() =>
-                                handleReviewExternalResource(resource.id, resource.articleUrl!, 'rejected')
-                              }
+                              onClick={() => reviewResource(resource.id, resource.articleUrl!, 'rejected')}
                               className="rounded-lg bg-red px-3 py-2 text-xs font-semibold text-white hover:bg-red/80"
                             >
                               Reject
