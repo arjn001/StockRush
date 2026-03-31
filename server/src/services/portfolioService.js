@@ -77,6 +77,9 @@ const getSnapshots = async (userId) => {
      ORDER BY snapshot_date ASC`,
     [userId]
   );
-  return result.rows;
+  return result.rows.map(row => ({
+    timestamp: row.timestamp,
+    price: parseFloat(row.price),
+  }));
 };
 module.exports = { getHoldings, getSummary, getTradeHistory, getSnapshots };

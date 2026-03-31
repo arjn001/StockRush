@@ -132,9 +132,9 @@ function PortfolioPage() {
       {error && <div className="bg-red-500/10 border border-red-500/20 p-4 text-red-400 text-sm rounded-xl">{error}</div>}
 
       {/* Summary Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         {loading ? (
-          [...Array(3)].map((_, i) => <div key={i} className="h-32 bg-slate-900/50 rounded-xl animate-pulse" />)
+          [...Array(4)].map((_, i) => <div key={i} className="h-32 bg-slate-900/50 rounded-xl animate-pulse" />)
         ) : (
           <>
             <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-sm">
@@ -145,6 +145,24 @@ function PortfolioPage() {
               <p className="text-slate-500 text-xs uppercase tracking-widest font-semibold mb-2">Total Invested</p>
               <p className="text-3xl font-bold text-white">${summary?.total_invested?.toLocaleString(undefined, { minimumFractionDigits: 2 }) ?? '0.00'}</p>
             </div>
+            {/* Net P&L Card */}
+            {(() => {
+              const netPnlDollar = holdings.reduce((sum, h) => sum + (h.pnlDollar ?? 0), 0);
+              const netPnlPercent = summary?.total_invested && summary.total_invested > 0
+                ? (netPnlDollar / summary.total_invested) * 100
+                : 0;
+              const isPositive = netPnlDollar > 0.01;
+              const isNegative = netPnlDollar < -0.01;
+              const pnlColor = isPositive ? 'text-green-400' : isNegative ? 'text-red-400' : 'text-slate-400';
+              const sign = isPositive ? '+' : '';
+              return (
+                <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-sm">
+                  <p className="text-slate-500 text-xs uppercase tracking-widest font-semibold mb-2">Net Return (P&amp;L)</p>
+                  <p className={`text-3xl font-bold ${pnlColor}`}>{sign}${Math.abs(netPnlDollar).toFixed(2)}</p>
+                  <p className={`text-sm font-medium mt-1 ${pnlColor}`}>{sign}{netPnlPercent.toFixed(2)}%</p>
+                </div>
+              );
+            })()}
             <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-sm">
               <p className="text-slate-500 text-xs uppercase tracking-widest font-semibold mb-2">Active Assets</p>
               <p className="text-3xl font-bold text-blue-400">{summary?.holdings_count ?? 0}</p>
@@ -160,10 +178,9 @@ function PortfolioPage() {
                   Loading performance data...
                 </div>
               ) : (
-                <AssetChart 
-                  prices={snapshots} 
-                  height={300} 
-                  timeframe="1M" // Default to 1 Month view
+                <AssetChart
+                  prices={snapshots}
+                  height={300}
                 />
               )}
             </div>

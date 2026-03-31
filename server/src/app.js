@@ -11,6 +11,8 @@ const learningRoutes = require('./routes/learning');
 const leaderboardRoutes = require('./routes/leaderboard');
 const dashboardRoutes = require('./routes/dashboard');
 
+const { startSnapshotJob } = require('./jobs/snapshotJob');
+
 const app = express();
 
 // Middleware
@@ -36,6 +38,9 @@ app.get('/api/health', (req, res) => {
 const errorHandler = require('./middleware/errorHandler');
 app.use(errorHandler);
 
+
+// Start background jobs
+startSnapshotJob();
 
 module.exports = app;
 
