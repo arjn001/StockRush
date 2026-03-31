@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { LEARNING_LESSONS, type LearningLessonNode } from '../data/learningContent';
+import {
+  buildLearningPathViewModel,
+  LEARNING_LESSONS,
+  type LearningPathNodeViewModel,
+} from '../data/learningContent';
 
 const DEFAULT_LESSON_ID = 'risk-diversification';
 
@@ -16,27 +20,19 @@ export function useLearningLessonSelection() {
     [activeLessonId]
   );
 
-  const rootLessons = useMemo(
-    () => LEARNING_LESSONS.filter((lesson) => lesson.parentId === null),
-    []
-  );
+  const pathTree = useMemo(() => buildLearningPathViewModel(), []);
 
-  const childLessonsByParent = useMemo(
-    () =>
-      LEARNING_LESSONS.reduce<Record<string, LearningLessonNode[]>>((acc, lesson) => {
-        if (!lesson.parentId) {
-          return acc;
-        }
+  const pathNodesById = useMemo(() => {
+    const nodes = new Map<string, LearningPathNodeViewModel>();
 
-        if (!acc[lesson.parentId]) {
-          acc[lesson.parentId] = [];
-        }
+    function visit(node: LearningPathNodeViewModel) {
+      nodes.set(node.id, node);
+      node.children.forEach(visit);
+    }
 
-        acc[lesson.parentId].push(lesson);
-        return acc;
-      }, {}),
-    []
-  );
+    pathTree.forEach(visit);
+    return nodes;
+  }, [pathTree]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -47,8 +43,8 @@ export function useLearningLessonSelection() {
   return {
     activeLesson,
     activeLessonId,
-    childLessonsByParent,
-    rootLessons,
+    pathNodesById,
+    pathTree,
     setActiveLessonId,
   };
 }
