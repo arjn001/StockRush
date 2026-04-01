@@ -275,7 +275,37 @@ stockrush/
   - Deliverables: `server/src/services/portfolioService.js::createSnapshot()`, `client/src/components/AssetChart.tsx`, database snapshot integration
   - Key Features: Daily portfolio value tracking, automatic snapshot creation after trades, interactive performance chart with timeframe selection
 
+### Aleena — "Engineered the live Portfolio Dashboard, integrating real-time market data for dynamic P&L calculations, and built the full-stack architecture for the historical portfolio performance chart."
 
+- **[STOCK-91](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-91) — Wire PortfolioPage to live API and establish full-stack connection**
+  - Branch: [`feature/STOCK-91-wire-portfoliopage-to-live-api`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-91-wire-portfoliopage-to-live-api)
+  - PR: [Pull Request #22](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/22)
+  - Deliverables: `client/src/services/portfolioService.ts`, `client/src/pages/PortfolioPage.tsx`
+
+- **[STOCK-86](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-86) — Build Holdings table with real-time P&L delta calculations**
+  - Branch: [`feature/STOCK-86-build-portfoliopage-holdings-table`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-86-build-portfoliopage-holdings-table)
+  - PR: [Pull Request #27](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/27)
+  - Deliverables: `client/src/pages/PortfolioPage.tsx`
+
+- **[STOCK-96](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-96) — Wire DashboardPage summary metric cards to real data**
+  - Branch: [`feature/STOCK-96-wire-dashboardpage-to-real-data`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-96-wire-dashboardpage-to-real-data)
+  - PR: [Pull Request #23](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/23)
+  - Deliverables: `client/src/pages/DashboardPage.tsx`
+
+- **[STOCK-94](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-94) — Build Portfolio Performance historical time-series chart**
+  - Branch: [`feature/STOCK-94-build-portfolio-performance-chart`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-94-build-portfolio-performance-chart)
+  - PR: [Pull Request #42](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/42)
+  - Deliverables: `database/migrations/`, `server/src/services/portfolioService.js`, `server/src/controllers/portfolioController.js`, `server/src/routes/portfolio.js`, `client/src/services/portfolioService.ts`, `client/src/pages/PortfolioPage.tsx`, `client/src/components/AssetChart.tsx`
+
+- **[STOCK-98](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-98) — Restyle AssetDetailPage and market browsing charts**
+  - Branch: [`feature/STOCK-98-restyle-assetdetailpage-assetch`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-98-restyle-assetdetailpage-assetch)
+  - PR: [Pull Request #18](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/18)
+  - Deliverables: `client/src/pages/AssetDetailPage.tsx`, `client/src/components/AssetChart.tsx`
+
+- **[STOCK-126](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-126) — Post-sprint: Backfill historical snapshots and build Net P&L card**
+  - Branch: [`feature/STOCK-126-Backfill-Historical-Portfolio-Snapshots`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-126-Backfill-Historical-Portfolio-Snapshots)
+  - PR: [Pull Request #45](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/45)
+  - Deliverables: `database/seeds/backfill_snapshots.sql`, `client/src/pages/PortfolioPage.tsx`
 
 
 
