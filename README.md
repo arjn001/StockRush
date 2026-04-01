@@ -330,7 +330,37 @@ stockrush/
   - Deliverables: `database/seeds/backfill_snapshots.sql`, `client/src/pages/PortfolioPage.tsx`
 
 
+### Angelica — "Built the full-stack leaderboard feature, engineered the backend API architecture with Redis caching and centralized error handling, and established the database foundation with verified migrations and indexed queries."
 
+- **[STOCK-97](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-97) — Build Leaderboard backend API**
+  - Branch: [`feature/STOCK-97-build-leaderboard-backend`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-97-build-leaderboard-backend)
+  - PR: [Pull Request #38](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/38)
+  - Deliverables: `server/src/controllers/leaderboardController.js`, `server/src/routes/leaderboard.js`, `server/src/app.js`
+
+- **[STOCK-99](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-99) — Build LeaderboardPage.tsx frontend**
+  - Branch: [`feature/STOCK-99-build-leaderboardpage.tsx`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-99-build-leaderboardpage.tsx)
+  - PR: [Pull Request #40](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/40)
+  - Deliverables: `client/src/pages/LeaderboardPage.tsx`, `client/public/angelica.jpg`, `client/public/arjun.jpg`, `client/public/aleena.jpg`, `client/public/nikola.jpg`, `client/public/sampada.jpg`
+
+- **[STOCK-95](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-95) — Set up Redis caching for portfolio endpoints**
+  - Branch: [`feature/STOCK-95-set-up-redis-caching-for-portfo`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-95-set-up-redis-caching-for-portfo)
+  - PR: [Pull Request #36](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/36)
+  - Deliverables: `server/src/controllers/portfolioController.js`, `server/src/controllers/tradeController.js`
+
+- **[STOCK-116](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-116) — Consistent error handler middleware**
+  - Branch: [`feature/STOCK-116-consistent-error-handler-middl`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-116-consistent-error-handler-middl)
+  - PR: [Pull Request #33](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/33)
+  - Deliverables: `server/src/middleware/errorHandler.js`, `server/src/app.js`
+
+- **[STOCK-92](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-92) — Run and verify all DB migrations**
+  - Branch: [`feature/STOCK-92-run-and-verify-all-db-migration`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-92-run-and-verify-all-db-migration)
+  - PR: [Pull Request #35](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/35)
+  - Deliverables: `database/migrations/002_verify_indexes.sql`
+
+- **[STOCK-93](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-93) — Write unit tests for trade engine**
+  - Branch: [`feature/STOCK-93-write-unit-tests-for-trade-engi`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-93-write-unit-tests-for-trade-engi)
+  - PR: [Pull Request #34](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/34)
+  - Deliverables: `server/tests/trades.test.js`, `server/src/services/__mocks__/cacheService.js`
 
 
 ## Burn-Up Chart
