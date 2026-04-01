@@ -292,8 +292,6 @@ stockrush/
 
 ---
 
-## Project Status
-**Sprint 2 Complete** ✅ — All core trading features implemented. Sprint 3 (Leaderboards & Gamification) underway.
 
 ## Setup
 
@@ -329,4 +327,4 @@ The client runs on `http://localhost:3000` and the server on `http://localhost:3
 ---
 
 ## Project Status
-**In Progress** — Sprint 1 complete, Sprint 2 underway.
+**Sprint 2 Complete** ✅ — All core trading features implemented. Sprint 3 (Leaderboards & Gamification) underway.
