@@ -262,37 +262,37 @@ stockrush/
 ### Arjun — "Built the buy/sell trading engine with atomic transactions, portfolio management APIs, portfolio performance tracking with daily snapshots, and improved market data by replacing Alpha Vantage with Yahoo Finance for unlimited stock data access."
 
 - **[STOCK-101](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-101) — Switch Alpha Vantage to Yahoo Finance for unlimited stock data**
-  - Branch: [`feature/STOCK-101-switch-alpha-vantage-to-yahoo-finance`] (https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-101-switch-alpha-vantage-to-yahoo-finance)
+  - Branch: [`feature/STOCK-101-switch-alpha-vantage-to-yahoo-finance`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-101-switch-alpha-vantage-to-yahoo-finance)
   - Deliverables: `server/src/services/yahooFinanceAdapter.js`, `server/package.json` (added yahoo-finance2)
   - Key Changes: Replaced rate-limited Alpha Vantage with unlimited Yahoo Finance API, no API key required, all 10 stocks load reliably
 
 - **[STOCK-100](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-100) — Implement Buy/Sell Trade Engine**
-  - Branch: [`feature/STOCK-100-implement-buy-sell-trade-engine`] (https://bitbucket.org/cs3398-jawa-s26/stockrush/src/7f898b4fcb9e26d8a5e80159458f73b2e6ac4ba0/?at=feature%2FSTOCK-100-implement-buy-sell-trade-engine)
+  - Branch: [`feature/STOCK-100-implement-buy-sell-trade-engine`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-100-implement-buy-sell-trade-engine)
   - Deliverables: `server/src/controllers/tradeController.js`, `server/src/services/tradeService.js`, `server/src/routes/trades.js`
   - Key Features: Atomic database transactions, balance validation, weighted average price calculation, portfolio upsert logic, full error handling
 
 - **[STOCK-103](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-103) — Portfolio + Trade History API setup**
-  - Branch: [`feature/STOCK-103-portfolio-trade-history-api`] (https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-103-portfolio-trade-history-api-setup/)
+  - Branch: [`feature/STOCK-103-portfolio-trade-history-api`](https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-103-portfolio-trade-history-api-setup/)
   - Deliverables: `server/src/controllers/portfolioController.js`, `server/src/services/portfolioService.js`, `server/src/routes/portfolio.js`
   - Key Features: Portfolio summary with live P&L, holdings enrichment with real-time prices, paginated trade history, portfolio snapshots for performance tracking
 
 - **[STOCK-85](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-85) — Write trading + portfolio API contracts**
-  - [Branch: `feature/STOCK-85-write-trading-portfolio-api-contracts`] (https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-85-write-trading-portfolio-api-contracts/)
+  - [Branch: `feature/STOCK-85-write-trading-portfolio-api-contracts`](https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-85-write-trading-portfolio-api-contracts/)
   - Deliverables: `docs/api-contracts/trading-endpoints.md`
   - Key Content: Documented all buy, sell, history, portfolio, and snapshots endpoints with request/response schemas
 
 - **[STOCK-110](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-110) — PortfolioSummaryWidget**
-  - Branch: [`feature/STOCK-110-portfolio-summary-widget`] (https://bitbucket.org/cs3398-jawa-s26/stockrush/src/16309bcd4c70228482f5ad9b7d160118ee711443/?at=feature%2FSTOCK-110-portfolio-summary-widget)
+  - Branch: [`feature/STOCK-110-portfolio-summary-widget`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-110-portfolio-summary-widget)
   - Deliverables: `client/src/components/dashboard/widgets/PortfolioSummaryWidget.tsx`, `client/src/config/widgetRegistry.ts`
   - Key Features: Dashboard widget displaying total portfolio value, today's P&L, cash balance, registered in widget system
 
 - **[STOCK-117](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-117) — Global Asset Search for Stocks and Crypto**
-  - Branch: [`feature/STOCK-117-global-asset-search`] (https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-117-global-asset-search-for-stocks/)
+  - Branch: [`feature/STOCK-117-global-asset-search`](https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-117-global-asset-search-for-stocks/)
   - Deliverables: `server/src/services/searchService.js`, `server/src/controllers/marketController.js::search()`, `client/src/pages/MarketsPage.tsx`
   - Key Features: Dynamic search ANY stock/crypto by symbol or name, real-time results, combined stock and crypto search
 
 - **[STOCK-123](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-123) — Fix Crypto Detail Page & Remove Duplicate Trade UI**
-  - Branch: [`bugfix/STOCK-123-fix-crypto-detail-page`] (https://bitbucket.org/cs3398-jawa-s26/stockrush/src/d402c03d2cd4e3213ec9cad76398d6be36a214ae/?at=bugfix%2FSTOCK-123-fix-crypto-detail-page-remove-duplicate-trade-UI)
+  - Branch: [`bugfix/STOCK-123-fix-crypto-detail-page`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-123-fix-crypto-detail-page-remove-duplicate-trade-UI)
   - Deliverables: `client/src/pages/AssetDetailPage.tsx`, `client/src/services/marketService.ts`
   - Key Fixes: Fixed crypto detail page data loading, removed duplicate Buy/Sell buttons, resolved merge conflicts
 
