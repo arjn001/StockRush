@@ -226,24 +226,74 @@ stockrush/
 
 ## Burn-Up Chart
 
-![Burn-Up Chart Sprint 1](./img/burnup_sprint1.png)
+![Burn-Up Chart Sprint 1](./img/burnup_sprint_2.png)
 
 ---
 
-## Next Steps — Sprint 2
+## Sprint 2 Contributions
 
-- Implement full buy/sell trading engine with balance validation and portfolio tracking
-- Replace Alpha Vantage with Yahoo Finance to eliminate API rate limits
-- Build portfolio page showing live holdings, P&L per asset, and total value
-- Build trade history page showing past buy/sell transactions
-- Add portfolio performance chart showing value over time using TradingView
-- Expand draggable dashboard widget system with portfolio and price card widgets
-- Persist dashboard layout to localStorage so customizations survive page refresh
-- Build watchlist page — add/remove assets with live prices
-- Build profile page showing user stats, balance, level, and XP
-- Restyle remaining pages (Markets, Asset Detail) to match navy theme
+### Arjun — "Built the buy/sell trading engine with atomic transactions, portfolio management APIs, portfolio performance tracking with daily snapshots, and improved market data by replacing Alpha Vantage with Yahoo Finance for unlimited stock data access."
+
+- **[STOCK-101](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-101) — Switch Alpha Vantage to Yahoo Finance for unlimited stock data**
+  - Branch: `feature/STOCK-101-switch-alpha-vantage-to-yahoo-finance`
+  - Deliverables: `server/src/services/yahooFinanceAdapter.js`, `server/package.json` (added yahoo-finance2)
+  - Key Changes: Replaced rate-limited Alpha Vantage with unlimited Yahoo Finance API, no API key required, all 10 stocks load reliably
+
+- **[STOCK-100](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-100) — Implement Buy/Sell Trade Engine**
+  - Branch: `feature/STOCK-100-implement-buy-sell-trade-engine`
+  - Deliverables: `server/src/controllers/tradeController.js`, `server/src/services/tradeService.js`, `server/src/routes/trades.js`
+  - Key Features: Atomic database transactions, balance validation, weighted average price calculation, portfolio upsert logic, full error handling
+
+- **[STOCK-103](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-103) — Portfolio + Trade History API setup**
+  - Branch: `feature/STOCK-103-portfolio-trade-history-api`
+  - Deliverables: `server/src/controllers/portfolioController.js`, `server/src/services/portfolioService.js`, `server/src/routes/portfolio.js`
+  - Key Features: Portfolio summary with live P&L, holdings enrichment with real-time prices, paginated trade history, portfolio snapshots for performance tracking
+
+- **[STOCK-85](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-85) — Write trading + portfolio API contracts**
+  - Branch: `feature/STOCK-85-write-trading-portfolio-api-contracts`
+  - Deliverables: `docs/api-contracts/trading-endpoints.md`
+  - Key Content: Documented all buy, sell, history, portfolio, and snapshots endpoints with request/response schemas
+
+- **[STOCK-110](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-110) — PortfolioSummaryWidget**
+  - Branch: `feature/STOCK-110-portfolio-summary-widget`
+  - Deliverables: `client/src/components/dashboard/widgets/PortfolioSummaryWidget.tsx`, `client/src/config/widgetRegistry.ts`
+  - Key Features: Dashboard widget displaying total portfolio value, today's P&L, cash balance, registered in widget system
+
+- **[STOCK-117](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-117) — Global Asset Search for Stocks and Crypto**
+  - Branch: `feature/STOCK-117-global-asset-search`
+  - Deliverables: `server/src/services/searchService.js`, `server/src/controllers/marketController.js::search()`, `client/src/pages/MarketsPage.tsx`
+  - Key Features: Dynamic search ANY stock/crypto by symbol or name, real-time results, combined stock and crypto search
+
+- **[STOCK-123](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-123) — Fix Crypto Detail Page & Remove Duplicate Trade UI**
+  - Branch: `feature/STOCK-123-fix-crypto-detail-page`
+  - Deliverables: `client/src/pages/AssetDetailPage.tsx`, `client/src/services/marketService.ts`
+  - Key Fixes: Fixed crypto detail page data loading, removed duplicate Buy/Sell buttons, resolved merge conflicts
+
+- **[STOCK-94](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-94) — Portfolio Performance Chart with Dynamic Snapshots**
+  - Branch: `feature/STOCK-94-build-portfolio-performance-chart`
+  - [PR #42](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/42) — Merged into dev
+  - Deliverables: `server/src/services/portfolioService.js::createSnapshot()`, `client/src/components/AssetChart.tsx`, database snapshot integration
+  - Key Features: Daily portfolio value tracking, automatic snapshot creation after trades, interactive performance chart with timeframe selection
 
 ---
+
+## Next Steps — Sprint 3
+
+- Implement dynamic category/sector mapping for better asset organization
+- Add price alert functionality on watchlist with email notifications
+- Build global leaderboard ranked by portfolio return %
+- Implement XP and leveling system tied to trading activity
+- Add advanced charting features (moving averages, indicators)
+- Build user profile page with stats and achievements
+- Implement social features (follow users, share portfolios)
+- Add more payment methods and deposit/withdrawal simulation
+- Performance optimization and caching improvements
+- Comprehensive unit and integration test coverage
+
+---
+
+## Project Status
+**Sprint 2 Complete** ✅ — All core trading features implemented. Sprint 3 (Leaderboards & Gamification) underway.
 
 ## Setup
 
