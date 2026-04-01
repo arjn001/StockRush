@@ -226,7 +226,7 @@ stockrush/
 
 ## Burn-Up Chart
 
-![Burn-Up Chart Sprint 1](./img/img/burnup_sprint1.png)
+![Burn-Up Chart Sprint 1](./img/burnup_sprint1.png)
 
 ---
 
@@ -283,7 +283,7 @@ stockrush/
 
 ## Burn-Up Chart
 
-![Burn-Up Chart Sprint 1](./img/img/burnup_sprint_2.png)
+![Burn-Up Chart Sprint 2](./img/burnup_sprint_2.png)
 
 
 ---
