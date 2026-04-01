@@ -362,6 +362,36 @@ stockrush/
   - PR: [Pull Request #34](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/34)
   - Deliverables: `server/tests/trades.test.js`, `server/src/services/__mocks__/cacheService.js`
 
+### Nikola — "Architected the frontend trading experience, building the Buy/Sell panel, Trade History UI, and Portfolio Dashboard widgets while establishing secure JWT authentication across all API calls."
+
+- **[STOCK-106](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-106) — Update authService.ts to send JWT on all requests**
+  - Branch: [`STOCK-106-update-authservice.ts-to-send-jwt`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-106-update-authservice.ts-to-send-jwt)
+
+- **[STOCK-102](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-102) — Build Buy/Sell panel on AssetDetailPage**
+  - Branch: [`STOCK-102-build-buy-sell-panel-on-assetd`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-102-build-buy-sell-panel-on-assetd)
+
+- **[STOCK-120](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-120) — Add API resources to learning page**
+  - Branch: [`STOCK-120-add-api-resources-to-learning-page`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-120-add-api-resources-to-learning-page)
+  - PR: [Pull Request #32](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/32)
+
+- **[STOCK-118](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-118) — Add Learning Panel**
+  - Branch: [`STOCK-118-add-learning-panel`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-118-add-learning-panel)
+  - PR: [Pull Request #30](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/30)
+
+- **[STOCK-109](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-109) — Build PriceCardWidget**
+  - Branch: [`STOCK-109-build-pricecardwidget`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-109-build-pricecardwidget)
+  - PR: [Pull Request #19](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/19)
+
+- **[STOCK-119](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-119) — Fixing line chart view**
+  - Branch: [`bugfix/STOCK-119-fixing-line-chart-view`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-119-fixing-line-chart-view)
+  - PR: [Pull Request #29](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/29)
+
+- **[STOCK-107](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-107) — Build Trade History UI**
+  - Branch: [`STOCK-107-build-trade-history-ui`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-107-build-trade-history-ui)
+
+- **[STOCK-111](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-111) — Persist dashboard layout to localStorage**
+  - Branch: [`STOCK-111-persist-dashboard-layout-to-lo`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-111-persist-dashboard-layout-to-lo)
+  - PR: [Pull Request #43](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/43)
 
 ## Burn-Up Chart
 
