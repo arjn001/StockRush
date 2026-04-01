@@ -84,7 +84,7 @@ stockrush/
 
 ## Features
 
-### Sprint 1 ✅
+### Sprint 1 ✓⃣
 - User registration and login with JWT authentication
 - $10,000 virtual balance on account creation
 - Live stock prices via Alpha Vantage API
@@ -96,7 +96,7 @@ stockrush/
 - Protected routes — dashboard requires login
 - Navbar with live balance display and logout
 
-### Sprint 2 (In Progress)
+### Sprint 2 ✓⃣
 - Buy / Sell trading engine with balance validation
 - Portfolio page showing holdings and P&L
 - Trade history page
