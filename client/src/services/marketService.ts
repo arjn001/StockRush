@@ -37,6 +37,7 @@ export interface StockQuote {
   volume_24h: number;
   market_type: string;
   last_updated: string;
+  category?: string;
 }
 
 /** Full response from the /:symbol/history endpoint */

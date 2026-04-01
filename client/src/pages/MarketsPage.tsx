@@ -184,6 +184,7 @@ function MarketsPage() {
               price={asset.price}
               change24h={asset.change_24h}
               marketType={asset.market_type as 'stock' | 'crypto'}
+              category={asset.category}
             />
           ))}
         </div>

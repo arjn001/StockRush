@@ -17,6 +17,7 @@ interface PriceCardProps {
   price: number;
   change24h: number;
   marketType: 'stock' | 'crypto';
+  category?: string;
 }
 
 function formatUSD(amount: number): string {
@@ -36,7 +37,7 @@ function formatUSD(amount: number): string {
   });
 }
 
-function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCardProps) {
+function PriceCard({ id, symbol, name, price, change24h, marketType, category }: PriceCardProps) {
   const navigate = useNavigate();
     // Guard: If critical data is missing, don't render
     if (!symbol || !name || price === undefined || price === null || change24h === undefined) {
@@ -128,6 +129,13 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
             {symbol.toUpperCase()}
           </h3>
           <p className="text-xs text-honeydew/50 truncate mt-0.5">{name}</p>
+           {/* Category Badge */}
+           {category && (
+            <span className="inline-block mt-2 px-2 py-0.5 rounded text-[10px] font-medium 
+                           bg-blue/20 text-blue uppercase tracking-widest">
+              {category}
+            </span>
+          )}
         </div>
 
         {/* Heart Icon - NOW OUTSIDE THE BUTTON */}
