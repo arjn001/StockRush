@@ -103,6 +103,7 @@ const getCryptoPrice = async (symbol) => {
       low_24h: coin.market_data.low_24h.usd,
       volume_24h: coin.market_data.total_volume.usd,
       market_type: 'crypto',
+      category: coin.categories?.[0] || 'Other',
       last_updated: coin.last_updated
     };
 
