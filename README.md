@@ -226,7 +226,7 @@ stockrush/
 
 ## Burn-Up Chart
 
-![Burn-Up Chart Sprint 1](./img/burnup_sprint_2.png)
+![Burn-Up Chart Sprint 1](./img/img/burnup_sprint1.png)
 
 ---
 
@@ -274,6 +274,17 @@ stockrush/
   - [PR #42](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/42) — Merged into dev
   - Deliverables: `server/src/services/portfolioService.js::createSnapshot()`, `client/src/components/AssetChart.tsx`, database snapshot integration
   - Key Features: Daily portfolio value tracking, automatic snapshot creation after trades, interactive performance chart with timeframe selection
+
+
+
+
+
+
+
+## Burn-Up Chart
+
+![Burn-Up Chart Sprint 1](./img/img/burnup_sprint_2.png)
+
 
 ---
 
