@@ -19,6 +19,7 @@ const fetchStockPrice = async (symbol) => {
     change_24h: quote.regularMarketChangePercent,
     volume_24h: quote.regularMarketVolume,
     market_type: 'stock',
+    category: quote.sector || 'Other',
     last_updated: new Date().toISOString(),
   };
 };

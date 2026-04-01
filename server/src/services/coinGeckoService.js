@@ -43,6 +43,7 @@ const getCryptoList = async (page = 1, limit = 20, search = '') => {
       market_cap: coin.market_cap,
       volume_24h: coin.total_volume,
       image: coin.image,
+      category: coin.categories?.[0] || 'Other',
       market_type: 'crypto'
     }));
 
