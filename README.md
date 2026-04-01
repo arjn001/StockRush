@@ -230,7 +230,34 @@ stockrush/
 
 ---
 
-## Sprint 2 Contributions
+##  Sprint 2 - Team Contributions
+
+### Sampada — "Built backend for watchlists and user profiles with live price integration, restyled market pages to navy theme, and added comprehensive error handling to market data APIs."
+
+- **[STOCK-112](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-112) — Restyle MarketsPage + PriceCard**
+  - Branch: [`feature/STOCK-112-restyle-marketspage-pricecard`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-112-restyle-marketspage-pricecard)
+  - Deliverables: `client/src/components/PriceCard.tsx`, 'client/src/pages/MarketsPage.tsx'
+  - Key changes: Navy theme, removed purple/grape classes, consistent styling
+
+- **[STOCK-113](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-113) — Build WatchlistPage**
+  - Branch: [`feature/STOCK-113-build-watchlistpage`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-113-build-watchlistpage)
+  - Deliverables: `client/src/components/PriceCard.tsx`, `client/src/pages/WatchlistPage.tsx`, `client/src/services/watchlistService.ts`
+  - Key changes: Add/remove watchlist items, live price display, frontend service integration
+
+- **[STOCK-114](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-114) — Build Watchlist backend routes**
+  - Branch: [`feature/STOCK-114-build-watchlist-backend-routes`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-114-build-watchlist-backend-routes)
+  - Deliverables: `server/src/controllers/watchlistController.js`, `server/src/routes/watchlist.js`, `server/src/services/watchlistService.js`
+  - Key changes: GET/POST/DELETE endpoints, auth middleware protection, database CRUD operations
+
+- **[STOCK-115](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-115) — Build ProfilePage**
+  - Branch: [`feature/STOCK-115-build-profilepage`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-115-build-profilepage)
+  - Deliverables: `server/src/controllers/authController.js` (getMe, updateProfile), `server/src/routes/auth.js` (GET/PATCH /me)
+  - Key changes: Profile data retrieval, display name updates, protected endpoints
+
+- **[STOCK-122](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-122) — Fix watchlist UI responsiveness and live price updates**
+  - Branch: [`bugfix/STOCK-122-fix-watchlist-ui-responsivenes`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/bugfix/STOCK-122-fix-watchlist-ui-responsivenes)
+  - Deliverables: `client/src/components/PriceCard.tsx`, `server/src/services/coinGeckoAdapter.js` (error handling), `server/src/services/alphaVantageAdapter.js` (error handling)
+  - Key changes: Error handling, API failure messages, live price integration, UI responsiveness
 
 ### Arjun — "Built the buy/sell trading engine with atomic transactions, portfolio management APIs, portfolio performance tracking with daily snapshots, and improved market data by replacing Alpha Vantage with Yahoo Finance for unlimited stock data access."
 
