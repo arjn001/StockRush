@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { LearningLessonDetail } from '../components/learning/LearningLessonDetail';
-import { LearningPathTree } from '../components/learning/LearningPathTree';
+import { LearningPathTab } from '../components/learning/LearningPathTab';
 import { KEY_ARTICLES } from '../data/learningContent';
 import { useExternalLearningResources } from '../hooks/useExternalLearningResources';
 import { useLearningLessonSelection } from '../hooks/useLearningLessonSelection';
@@ -61,15 +60,12 @@ function LearnPage() {
       </div>
 
       {activeTab === 'path' ? (
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
-        <LearningPathTree
-          activeLesson={activeLesson}
-          onSelectLesson={setActiveLessonId}
-          pathNodesById={pathNodesById}
-          pathTree={pathTree}
-        />
-        <LearningLessonDetail lesson={activeLesson} />
-      </div>
+      <LearningPathTab
+        activeLesson={activeLesson}
+        onSelectLesson={setActiveLessonId}
+        pathNodesById={pathNodesById}
+        pathTree={pathTree}
+      />
       ) : activeTab === 'articles' ? (
         <section className="rounded-[28px] border border-border bg-surface p-6">
           <div className="flex items-center justify-between gap-4">
