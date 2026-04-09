@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
+    "rag:init": "node src/scripts/initializeRAG.js",
     "test": "jest",
     "test:watch": "jest --watchAll"
   },
