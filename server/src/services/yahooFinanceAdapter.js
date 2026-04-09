@@ -23,6 +23,14 @@ const fetchStockPrice = async (symbol) => {
   };
 };
 
+// Batched price fetch for the realtime stream. yahoo-finance2 accepts an
+// array and returns an array of raw quote objects; normalization to the
+// PriceUpdate shape is the provider's job (server/src/realtime/providers).
+const fetchStockPriceBatch = async (symbols) => {
+  if (!symbols || symbols.length === 0) return [];
+  return yahooFinance.quote(symbols);
+};
+
 const fetchStockHistory = async (symbol) => {
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
@@ -45,4 +53,4 @@ const fetchStockHistory = async (symbol) => {
       }));
   };
   
-  module.exports = { fetchStockPrice, fetchStockHistory };
+  module.exports = { fetchStockPrice, fetchStockPriceBatch, fetchStockHistory };
