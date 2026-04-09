@@ -218,6 +218,17 @@ function LearnPage() {
       </div>
 
       {activeTab === 'path' ? (
+        <div className="space-y-6">
+  <div className="rounded-[28px] border border-border bg-surface p-6">
+    <div className="flex items-center justify-between mb-3">
+      <span className="text-sm font-semibold text-text">Overall Progress</span>
+      <span className="text-sm font-semibold text-blue">{progressPercent}%</span>
+    </div>
+    <div className="h-2 w-full rounded-full bg-surface-alt">
+      <div className="h-2 rounded-full bg-blue transition-all" style={{ width: `${progressPercent}%` }} />
+    </div>
+    <p className="mt-2 text-xs text-muted">{completedCount} of {LEARNING_LESSONS.length} lessons complete</p>
+  </div>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[420px_minmax(0,1fr)]">
         <aside className="rounded-[28px] border border-border bg-surface p-6">
           <h2 className="text-lg font-semibold text-text">Lesson Graph</h2>
@@ -289,6 +300,7 @@ function LearnPage() {
             </div>
           </div>
         </section>
+      </div>
       </div>
       ) : activeTab === 'articles' ? (
         <section className="rounded-[28px] border border-border bg-surface p-6">
