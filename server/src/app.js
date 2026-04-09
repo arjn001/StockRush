@@ -42,5 +42,18 @@ app.use(errorHandler);
 // Start background jobs
 startSnapshotJob();
 
-module.exports = app;
+// Realtime (Socket.IO) bootstrap is composed here and invoked from server.js
+// once the http.Server has been created. This is the single place where the
+// realtime subsystem's dependencies are wired together — subsequent commits
+// will flesh out the body module by module (registry → providers → stream
+// service → orchestrator → socket server). Keeping the call site stable in
+// server.js means those follow-up commits only touch files under src/realtime.
+function bootstrapRealtime(httpServer) {
+  // Intentionally empty — realtime modules are introduced in subsequent commits.
+  // Accepting httpServer now fixes the signature so server.js does not need to
+  // change again.
+  void httpServer;
+}
 
+module.exports = app;
+module.exports.bootstrapRealtime = bootstrapRealtime;
