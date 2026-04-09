@@ -2,6 +2,24 @@
   "name": "stockrush",
   "version": "0.1.0",
   "private": true,
-  "description": "Real-time trading simulator and portfolio platform"
+  "description": "Real-time trading simulator and portfolio platform",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev --workspace=client",
+    "build:client": "npm run build --workspace=client",
+    "preview:client": "npm run preview --workspace=client"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.1",
+    "langchain": "^1.3.1",
+    "openai": "^6.34.0",
+    "pinecone-client": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.2"
+  }
 }
 
