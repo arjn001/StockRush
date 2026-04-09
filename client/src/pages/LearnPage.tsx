@@ -153,7 +153,7 @@ function LearnPage() {
                       : 'border-border bg-surface-alt text-muted'
               }`}
             >
-              {lesson.status === 'completed' ? 'Done' : lesson.status === 'locked' ? 'Lock' : 'Now'}
+              {lesson.status === 'completed' ? '✓' : lesson.status === 'locked' ? '🔒' : 'NOW'}
             </div>
             {children.length > 0 && (
               <div className="mt-2 h-8 w-1 rounded-full bg-border sm:h-10" />
