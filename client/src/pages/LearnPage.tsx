@@ -70,6 +70,9 @@ function LearnPage() {
     []
   );
 
+  const completedCount = LEARNING_LESSONS.filter(l => l.status === 'completed').length;
+  const progressPercent = Math.round((completedCount / LEARNING_LESSONS.length) * 100);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     params.set('lesson', activeLessonId);
