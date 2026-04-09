@@ -4,13 +4,21 @@ import {
   reviewExternalLearningResource,
   type ExternalLearningResource,
 } from '../services/externalLearningService';
+import { useCurrentUser } from './useCurrentUser';
 
-export function useExternalLearningResources(activeTab: 'path' | 'articles' | 'api') {
+interface UseExternalLearningResourcesOptions {
+  enabled: boolean;
+}
+
+export function useExternalLearningResources({ enabled }: UseExternalLearningResourcesOptions) {
   const [externalResources, setExternalResources] = useState<ExternalLearningResource[]>([]);
   const [externalLoading, setExternalLoading] = useState(false);
   const [externalError, setExternalError] = useState<string | null>(null);
   const [apiFocusInput, setApiFocusInput] = useState('');
   const [apiFocus, setApiFocus] = useState('');
+
+  const currentUser = useCurrentUser();
+  const canReview = currentUser?.username === 'admin';
 
   const resourcesByCategory = useMemo(() => {
     const groups: Record<string, ExternalLearningResource[]> = {};
@@ -25,7 +33,7 @@ export function useExternalLearningResources(activeTab: 'path' | 'articles' | 'a
   }, [externalResources]);
 
   useEffect(() => {
-    if (activeTab !== 'api') {
+    if (!enabled) {
       return;
     }
 
@@ -54,7 +62,7 @@ export function useExternalLearningResources(activeTab: 'path' | 'articles' | 'a
     return () => {
       cancelled = true;
     };
-  }, [activeTab, apiFocus]);
+  }, [enabled, apiFocus]);
 
   function applyApiFocus() {
     setApiFocus(apiFocusInput.trim());
@@ -77,6 +85,7 @@ export function useExternalLearningResources(activeTab: 'path' | 'articles' | 'a
     apiFocus,
     apiFocusInput,
     applyApiFocus,
+    canReview,
     externalError,
     externalLoading,
     externalResources,

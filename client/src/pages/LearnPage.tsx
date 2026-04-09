@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { LearningPathTab } from '../components/learning/LearningPathTab';
 import { KEY_ARTICLES } from '../data/learningContent';
 import { useExternalLearningResources } from '../hooks/useExternalLearningResources';
@@ -11,26 +11,14 @@ function LearnPage() {
     apiFocus,
     apiFocusInput,
     applyApiFocus,
+    canReview,
     externalError,
     externalLoading,
     externalResources,
     resourcesByCategory,
     reviewResource,
     setApiFocusInput,
-  } = useExternalLearningResources(activeTab);
-  const rawUser = localStorage.getItem('user');
-  const currentUser = useMemo(() => {
-    if (!rawUser) {
-      return null;
-    }
-
-    try {
-      return JSON.parse(rawUser);
-    } catch {
-      return null;
-    }
-  }, [rawUser]);
-  const isModerator = currentUser?.username === 'admin';
+  } = useExternalLearningResources({ enabled: activeTab === 'api' });
 
   return (
     <div className="space-y-6">
@@ -236,7 +224,7 @@ function LearnPage() {
                         >
                           Read Full Article
                         </a>
-                        {isModerator && resource.status === 'ok' && (
+                        {canReview && resource.status === 'ok' && (
                           <>
                             <button
                               type="button"
