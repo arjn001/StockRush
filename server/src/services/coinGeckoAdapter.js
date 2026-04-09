@@ -27,6 +27,25 @@ const fetchCryptoList = async (page = 1, limit = 20) => {
   }));
 };
 
+// Batched price fetch for the realtime stream. /coins/markets?ids= returns
+// up to ~250 coins in a single request — the budget win that keeps the
+// crypto tick under CoinGecko's free-tier quota regardless of symbol count.
+// Raw response is returned unchanged; the provider normalizes to PriceUpdate.
+const fetchCryptoPriceBatch = async (coinIds) => {
+  if (!coinIds || coinIds.length === 0) return [];
+  const response = await axios.get(`${BASE_URL}/coins/markets`, {
+    params: {
+      vs_currency: 'usd',
+      ids: coinIds.join(','),
+      per_page: Math.min(coinIds.length, 250),
+      page: 1,
+      sparkline: false,
+      ...(API_KEY ? { x_cg_demo_api_key: API_KEY } : {}),
+    },
+  });
+  return response.data;
+};
+
 const fetchCryptoPrice = async (coinId) => {
     const response = await axios.get(`${BASE_URL}/coins/${coinId}`, {
       params: {
@@ -67,4 +86,4 @@ const fetchCryptoPrice = async (coinId) => {
     }));
   };
   
-  module.exports = { fetchCryptoList, fetchCryptoPrice, fetchCryptoHistory };
+  module.exports = { fetchCryptoList, fetchCryptoPrice, fetchCryptoPriceBatch, fetchCryptoHistory };
