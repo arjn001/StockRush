@@ -39,7 +39,7 @@ function formatUSD(amount: number): string {
 function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCardProps) {
   const navigate = useNavigate();
 
-  const isPositive = change24h >= 0;
+  
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const [isInWatchlist, setIsInWatchlist] = useState(false);
   const [isLoadingHeart, setIsLoadingHeart] = useState(false);
@@ -49,6 +49,7 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
       return null;
     }
 
+  const isPositive = change24h >= 0;
 
   // Debug logging
   useEffect(() => {
@@ -56,11 +57,6 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
       console.log(`[PriceCard] ${symbol}:`, { id, symbol, marketType });
     }
   }, [id, symbol, marketType]);
-
-  useEffect(() => {
-    checkIfInWatchlist();
-  }, [symbol, marketType]);
-
   const checkIfInWatchlist = async () => {
     try {
       const items = await getWatchlist();
@@ -70,6 +66,12 @@ function PriceCard({ id, symbol, name, price, change24h, marketType }: PriceCard
       // Silently fail
     }
   };
+
+  useEffect(() => {
+    checkIfInWatchlist();
+  }, [symbol, marketType, checkIfInWatchlist]);
+
+
 
   const handleHeartClick = async (e: React.MouseEvent) => {
     e.stopPropagation();

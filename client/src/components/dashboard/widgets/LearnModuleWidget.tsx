@@ -5,7 +5,7 @@ interface LearnModuleWidgetProps {
   config: Record<string, unknown>;
 }
 
-function LearnModuleWidget({ config: _config }: LearnModuleWidgetProps) {
+function LearnModuleWidget({ }: LearnModuleWidgetProps) {
   const currentLesson = getCurrentLearningLesson();
   const completedLessons = LEARNING_LESSONS.filter((lesson) => lesson.status === 'completed').length;
   const totalLessons = LEARNING_LESSONS.length;

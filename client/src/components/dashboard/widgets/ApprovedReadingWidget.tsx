@@ -8,7 +8,7 @@ interface ApprovedReadingWidgetProps {
   config: Record<string, unknown>;
 }
 
-function ApprovedReadingWidget({ config: _config }: ApprovedReadingWidgetProps) {
+function ApprovedReadingWidget({ }: ApprovedReadingWidgetProps) {
   const [resources, setResources] = useState<ExternalLearningResource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
