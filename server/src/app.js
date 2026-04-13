@@ -10,6 +10,7 @@ const watchlistRoutes = require('./routes/watchlist');
 const learningRoutes = require('./routes/learning');
 const leaderboardRoutes = require('./routes/leaderboard');
 const dashboardRoutes = require('./routes/dashboard');
+const healthRoutes = require('./routes/health');
 
 const { startSnapshotJob } = require('./jobs/snapshotJob');
 
@@ -29,10 +30,9 @@ app.use('/api/v1/learning', learningRoutes);
 app.use('/api/v1/leaderboard', leaderboardRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'stockrush-api' });
-});
+// Health check routes (liveness & readiness probes)
+app.use('/api', healthRoutes);
+
 
 // Error handling middleware
 const errorHandler = require('./middleware/errorHandler');
