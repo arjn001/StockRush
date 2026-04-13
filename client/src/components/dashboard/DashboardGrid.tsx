@@ -48,11 +48,13 @@ function DashboardGrid() {
   useEffect(() => {
     if (!loading && !initialized) {
       const newLayout = toGridLayout(widgets)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setGridLayout(newLayout)
       setInitialized(true)
     }
+    
   }, [loading, initialized, widgets])
-
+  
   const handleLayoutChange = useCallback(
     (_currentLayout: readonly LayoutItem[], allLayouts: Partial<Record<string, readonly LayoutItem[]>>) => {
       const lg = allLayouts.lg

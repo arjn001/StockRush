@@ -4,11 +4,9 @@ import {
   type ExternalLearningResource,
 } from '../../../services/externalLearningService';
 
-interface ApprovedReadingWidgetProps {
-  config: Record<string, unknown>;
-}
 
-function ApprovedReadingWidget({ }: ApprovedReadingWidgetProps) {
+
+function ApprovedReadingWidget() {
   const [resources, setResources] = useState<ExternalLearningResource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
