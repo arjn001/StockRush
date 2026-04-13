@@ -47,7 +47,8 @@ function DashboardGrid() {
   // Set gridLayout ONCE when the hook finishes loading saved data
   useEffect(() => {
     if (!loading && !initialized) {
-      setGridLayout(toGridLayout(widgets))
+      const newLayout = toGridLayout(widgets)
+      setGridLayout(newLayout)
       setInitialized(true)
     }
   }, [loading, initialized, widgets])
