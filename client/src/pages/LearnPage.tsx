@@ -17,6 +17,8 @@ function LearnPage() {
   const [externalError, setExternalError] = useState<string | null>(null);
   const [apiFocusInput, setApiFocusInput] = useState('');
   const [apiFocus, setApiFocus] = useState('');
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
   const rawUser = localStorage.getItem('user');
   const currentUser = useMemo(() => {
     if (!rawUser) {
@@ -299,6 +301,65 @@ function LearnPage() {
               </p>
             </div>
           </div>
+          {activeLesson.quiz && activeLesson.quiz.length > 0 && (
+  <div className="mt-4 rounded-2xl border border-border bg-surface p-5">
+    <h3 className="text-sm font-semibold uppercase tracking-widest text-muted mb-4">Quick Quiz</h3>
+    {activeLesson.quiz.map((q, qi) => (
+      <div key={qi} className="mb-6">
+        <p className="text-sm font-semibold text-text mb-3">{qi + 1}. {q.question}</p>
+        <div className="space-y-2">
+          {q.options.map((option, oi) => {
+            const isSelected = quizAnswers[qi] === oi;
+            const isCorrect = oi === q.correctIndex;
+            const showResult = quizSubmitted;
+            return (
+              <button
+                key={oi}
+                type="button"
+                disabled={quizSubmitted}
+                onClick={() => setQuizAnswers(prev => ({ ...prev, [qi]: oi }))}
+                className={`w-full text-left rounded-xl border px-4 py-3 text-sm transition-colors ${
+                  showResult && isCorrect
+                    ? 'border-green bg-green/10 text-green'
+                    : showResult && isSelected && !isCorrect
+                    ? 'border-red-400 bg-red-400/10 text-red-400'
+                    : isSelected
+                    ? 'border-blue bg-blue/10 text-blue'
+                    : 'border-border bg-surface-alt text-text hover:bg-surface'
+                }`}
+              >
+                {option}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+    {!quizSubmitted ? (
+      <button
+        type="button"
+        onClick={() => setQuizSubmitted(true)}
+        disabled={Object.keys(quizAnswers).length < (activeLesson.quiz?.length ?? 0)}
+        className="mt-2 rounded-xl bg-blue px-5 py-2 text-sm font-semibold text-white hover:bg-blue/90 disabled:opacity-40"
+      >
+        Submit Quiz
+      </button>
+    ) : (
+      <div className="mt-3 flex items-center justify-between">
+        <p className="text-sm text-green font-semibold">
+          {activeLesson.quiz.filter((q, i) => quizAnswers[i] === q.correctIndex).length} / {activeLesson.quiz.length} correct
+        </p>
+        <button
+          type="button"
+          onClick={() => { setQuizAnswers({}); setQuizSubmitted(false); }}
+          className="rounded-xl border border-border px-4 py-2 text-sm text-muted hover:text-text"
+        >
+          Retry
+        </button>
+      </div>
+    )}
+  </div>
+)}
         </section>
       </div>
       </div>
