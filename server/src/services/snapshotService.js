@@ -13,6 +13,7 @@
 
 const db = require('../config/db');
 const { getStockPrice, getCryptoPrice } = require('./marketService');
+const { symbolToCoinId } = require('../utils/symbolMapper');
 
 /**
  * Calculate the live total portfolio value for a single user.
@@ -36,7 +37,8 @@ const calculateUserPortfolioValue = async (userId, balance) => {
         const quote = await getStockPrice(holding.symbol);
         livePrice = quote?.price ?? null;
       } else if (holding.market_type === 'crypto') {
-        const quote = await getCryptoPrice(holding.symbol);
+        const coinId = await symbolToCoinId(holding.symbol);
+        const quote = await getCryptoPrice(coinId);
         livePrice = quote?.price ?? null;
       }
 
