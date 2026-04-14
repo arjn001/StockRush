@@ -188,9 +188,12 @@ async function fetchAndStoreArticles() {
     }
   }
   
-module.exports = {
-  retryWithBackoff,
-  generateArticleHash,
-  extractTickerSymbols,
-
-};
+  module.exports = {
+    retryWithBackoff,
+    generateArticleHash,
+    extractTickerSymbols,
+    isDuplicate,
+    storeArticle,
+    fetchArticlesFromNewsAPI,
+    fetchAndStoreArticles,
+  };
