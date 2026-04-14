@@ -122,6 +122,30 @@ async function storeArticle(article) {
   }
 }
 
+/**
+ * Fetch articles from NewsAPI with retry logic
+ */
+async function fetchArticlesFromNewsAPI() {
+    return retryWithBackoff(async () => {
+      const response = await axios.get(NEWS_API_URL, {
+        params: {
+          q: 'stocks crypto markets finance',
+          sortBy: 'publishedAt',
+          language: 'en',
+          apiKey: NEWS_API_KEY,
+          pageSize: 100,
+        },
+        timeout: 10000,
+      });
+  
+      if (!response.data.articles) {
+        throw new Error('No articles in response');
+      }
+  
+      return response.data.articles;
+    });
+  }
+
 module.exports = {
   retryWithBackoff,
   generateArticleHash,
