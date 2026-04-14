@@ -68,7 +68,7 @@ function PortfolioPage() {
               const quote = await getCryptoPrice(h.symbol);
               currentPrice = quote.price;
             }
-          } catch (e) {
+          } catch{
             console.error(`Could not fetch live price for ${h.symbol}`);
           }
 
