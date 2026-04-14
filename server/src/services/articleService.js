@@ -145,7 +145,49 @@ async function fetchArticlesFromNewsAPI() {
       return response.data.articles;
     });
   }
-
+/**
+ * Main function: Fetch and process articles
+ * Called by the scheduled job
+ */
+async function fetchAndStoreArticles() {
+    const stats = {
+      fetched: 0,
+      stored: 0,
+      duplicates: 0,
+      errors: 0,
+    };
+  
+    try {
+      if (!NEWS_API_KEY) {
+        throw new Error('NEWS_API_KEY not configured');
+      }
+  
+      // Fetch articles with retry
+      const articles = await fetchArticlesFromNewsAPI();
+      stats.fetched = articles.length;
+  
+      console.log(`📰 Fetched ${articles.length} articles from NewsAPI`);
+  
+      // Process each article
+      for (const article of articles) {
+        const result = await storeArticle(article);
+        
+        if (result.stored) {
+          stats.stored++;
+        } else if (result.reason === 'duplicate') {
+          stats.duplicates++;
+        } else {
+          stats.errors++;
+        }
+      }
+  
+      return stats;
+    } catch (error) {
+      console.error('Fatal error in fetchAndStoreArticles:', error);
+      throw error;
+    }
+  }
+  
 module.exports = {
   retryWithBackoff,
   generateArticleHash,
