@@ -3,6 +3,12 @@ export interface LearningSection {
   body: string;
 }
 
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctIndex: number;
+}
+
 export interface LearningLessonNode {
   id: string;
   parentId: string | null;
@@ -12,6 +18,7 @@ export interface LearningLessonNode {
   minutes: string;
   sections: LearningSection[];
   status: 'completed' | 'active' | 'locked';
+  quiz?: QuizQuestion[];
 }
 
 export const LEARNING_LESSONS: LearningLessonNode[] = [
@@ -60,6 +67,28 @@ export const LEARNING_LESSONS: LearningLessonNode[] = [
       },
     ],
     status: 'active',
+    quiz: [
+  {
+    question: 'What is the main goal of diversification?',
+    options: [
+      'Maximize returns on a single stock',
+      'Spread risk across multiple positions',
+      'Avoid investing in crypto',
+      'Focus on one sector only',
+    ],
+    correctIndex: 1,
+  },
+  {
+    question: 'What does a concentrated portfolio mean?',
+    options: [
+      'Investing in many different sectors',
+      'Holding mostly cash',
+      'Having most capital in few positions',
+      'Only buying index funds',
+    ],
+    correctIndex: 2,
+  },
+],
   },
   {
     id: 'price-charts',
