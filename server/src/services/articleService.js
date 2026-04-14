@@ -50,8 +50,81 @@ function extractTickerSymbols(text) {
   return Array.from(symbols);
 }
 
+const redis = require('redis');
+
+const redisClient = redis.createClient({
+  url: process.env.REDIS_URL,
+});
+
+redisClient.connect().catch(console.error);
+
+const ARTICLE_CACHE_KEY = 'articles:processed';
+const ARTICLE_HASH_KEY = 'articles:hashes';
+
+/**
+ * Check if article already exists (duplicate detection)
+ */
+async function isDuplicate(articleHash) {
+  try {
+    const exists = await redisClient.sIsMember(ARTICLE_HASH_KEY, articleHash);
+    return exists;
+  } catch (error) {
+    console.error('Error checking duplicate:', error);
+    return false;
+  }
+}
+
+/**
+ * Store article in Redis cache with 30-day expiration
+ */
+async function storeArticle(article) {
+  try {
+    const articleHash = generateArticleHash(article.title);
+
+    // Check for duplicates
+    if (await isDuplicate(articleHash)) {
+      return { stored: false, reason: 'duplicate' };
+    }
+
+    // Extract ticker symbols
+    const symbols = extractTickerSymbols(`${article.title} ${article.description || ''}`);
+
+    // Prepare article data
+    const processedArticle = {
+      title: article.title,
+      description: article.description,
+      content: article.content,
+      source: article.source.name,
+      url: article.url,
+      imageUrl: article.urlToImage,
+      publishedAt: article.publishedAt,
+      author: article.author,
+      symbols: symbols,
+      hash: articleHash,
+      storedAt: new Date().toISOString(),
+    };
+
+    // Store in Redis with TTL (30 days = 2,592,000 seconds)
+    const key = `article:${articleHash}`;
+    await redisClient.setEx(key, 2592000, JSON.stringify(processedArticle));
+
+    // Add hash to deduplication set
+    await redisClient.sAdd(ARTICLE_HASH_KEY, articleHash);
+
+    // Add to articles list (keep last 1000)
+    await redisClient.lPush(ARTICLE_CACHE_KEY, key);
+    await redisClient.lTrim(ARTICLE_CACHE_KEY, 0, 999);
+
+    return { stored: true, article: processedArticle };
+  } catch (error) {
+    console.error('Error storing article:', error);
+    return { stored: false, reason: 'storage_error', error: error.message };
+  }
+}
+
 module.exports = {
   retryWithBackoff,
   generateArticleHash,
   extractTickerSymbols,
+
 };
