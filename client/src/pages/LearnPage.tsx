@@ -133,7 +133,7 @@ function LearnPage() {
   function renderLessonNode(lesson: LearningLessonNode, depth = 0) {
     const children = childLessonsByParent[lesson.id] ?? [];
     const isActive = lesson.id === activeLesson.id;
-    const offsetClass = depth === 0 ? '' : depth % 2 === 0 ? 'ml-0' : 'ml-6 sm:ml-10 lg:ml-14';
+    const offsetClass = depth === 0 ? '' : depth % 2 === 0 ? 'ml-0' : 'ml-4 sm:ml-8 lg:ml-12 border-l-2 border-dashed border-blue/20 pl-4';
 
     return (
       <div key={lesson.id} className={offsetClass}>
@@ -157,9 +157,9 @@ function LearnPage() {
             >
               {lesson.status === 'completed' ? '✓' : lesson.status === 'locked' ? '🔒' : 'NOW'}
             </div>
-            {children.length > 0 && (
-              <div className="mt-2 h-8 w-1 rounded-full bg-border sm:h-10" />
-            )}
+           {children.length > 0 && (
+  <div className="mt-2 h-8 w-0.5 rounded-full bg-gradient-to-b from-blue/40 to-border sm:h-12" />
+)}
           </div>
           <div
             className={`flex-1 rounded-2xl border p-4 transition-colors ${
