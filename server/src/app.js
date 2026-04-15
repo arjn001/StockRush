@@ -17,9 +17,29 @@ const { startSnapshotJob } = require('./jobs/snapshotJob');
 
 const app = express();
 
+// CORS configuration - restrict to allowed origins only
+const corsOptions = {
+  origin: (origin, callback) => {
+    const allowedOrigins = [
+      'http://localhost:3000',      // Client dev port
+      'http://localhost:5173',      // Vite dev port
+      process.env.CORS_ORIGIN_STAGING,
+      process.env.CORS_ORIGIN_PROD,
+    ].filter(Boolean); // Remove undefined values
+
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+  optionsSuccessStatus: 200,
+};
+
 // Middleware
 app.use(helmet()); 
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Routes
