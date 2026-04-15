@@ -1,12 +1,7 @@
 import { usePortfolioSummary } from '../../../hooks/usePortfolioSummary';
 
-interface PortfolioSummaryWidgetProps {
-  config: {
-    // Can be extended later with user preferences
-  };
-}
 
-export const PortfolioSummaryWidget = ({ config }: PortfolioSummaryWidgetProps) => {
+export const PortfolioSummaryWidget = () => {
   const { data, loading, error } = usePortfolioSummary();
 
   if (loading) {

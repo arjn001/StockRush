@@ -1,47 +1,39 @@
 /**
  * Leaderboard Controller
- * Author: Angelica
- * STOCK-97
- * 
- * Currently uses hardcoded team data for demo.
- * To make live: replace TEAM_DATA with a real DB query joining
- * users + portfolios + portfolio_snapshots.
+ * Author: Aleena
+ * STOCK-128
+ *
+ * Queries the leaderboard_mv materialized view which calculates:
+ *   - return_pct: portfolio return % vs $10,000 starting balance
+ *   - total_trades: total number of buy + sell trades
+ *   - win_rate: % of current positions where live price > avg buy price
+ *
+ * The view is refreshed concurrently on each request so data stays
+ * fresh without blocking reads. Requires migration 005 to be applied.
  */
 
-// Mock data for leaderboard (replace with real DB query in production)
 const db = require('../config/db');
-const authMiddleware = require('../middleware/authMiddleware');
-
-// Hardcoded team data, swapping this out for real results later
-const TEAM_DATA = [
-  { username: 'Angelica', display_name: 'Angelica G', total_value: 13428.67, starting_balance: 10000 },
-  { username: 'Arjun', display_name: 'Arjun G', total_value: 11680.00, starting_balance: 10000 },
-  { username: 'Sampada', display_name: 'Sampada N', total_value: 11990.00, starting_balance: 10000 },
-  { username: 'Nikola', display_name: 'Nikola M', total_value: 11950.00, starting_balance: 10000 },
-  { username: 'Aleena', display_name: 'Aleena T', total_value: 13200.00, starting_balance: 10000 },
-];
 
 const getLeaderboard = async (req, res) => {
   try {
+    // Refresh the view concurrently — non-blocking, readers see the old version until done
+    await db.query('REFRESH MATERIALIZED VIEW CONCURRENTLY leaderboard_mv');
 
-// get username, display name, and portfolio value
-// join users and portfolios tables
-// sort by highest portfolio value
+    const result = await db.query(
+      `SELECT
+         rank,
+         username,
+         display_name,
+         total_value,
+         starting_balance,
+         return_pct,
+         total_trades,
+         win_rate
+       FROM leaderboard_mv
+       ORDER BY rank`
+    );
 
-    const ranked = TEAM_DATA
-      .map((user, index) => ({
-        rank: index + 1,
-        username: user.username,
-        display_name: user.display_name,
-        total_value: user.total_value,
-        // calculate return percentage
-        return_pct: (((user.total_value - user.starting_balance) / user.starting_balance) * 100).toFixed(2),
-      }))
-      // sort users by highest portfolio value
-      .sort((a, b) => b.total_value - a.total_value)
-      .map((user, index) => ({ ...user, rank: index + 1 }));
-
-          return res.json({ leaderboard: ranked });
+    return res.json({ leaderboard: result.rows });
   } catch (err) {
     console.error('Leaderboard error:', err.message);
     return res.status(500).json({ error: 'Failed to fetch leaderboard' });
