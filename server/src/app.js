@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet'); 
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
@@ -17,6 +18,7 @@ const { startSnapshotJob } = require('./jobs/snapshotJob');
 const app = express();
 
 // Middleware
+app.use(helmet()); 
 app.use(cors());
 app.use(express.json());
 
