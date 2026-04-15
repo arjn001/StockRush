@@ -47,12 +47,20 @@ const addToWatchlist = async (req, res) => {
 
     res.status(201).json({
       message: 'Asset added to watchlist',
-      watchlist_item: result.rows[0],
+      watchlist: result.rows[0],
     });
   } catch (error) {
     // Handle unique constraint violation (asset already in watchlist)
     if (error.code === '23505') {
-      return res.status(409).json({ error: 'Asset already in watchlist' });
+      // Asset already in watchlist - return success (it's already there)
+      const existingResult = await db.query(
+        'SELECT id, symbol, market_type, alert_price, created_at FROM watchlists WHERE user_id = $1 AND symbol = $2',
+        [userId, symbol.toUpperCase()]
+      );
+      return res.status(200).json({
+        message: 'Asset already in watchlist',
+        watchlist: existingResult.rows,
+      });
     }
     console.error('Add to watchlist error:', error);
     res.status(500).json({ error: 'Internal server error' });
