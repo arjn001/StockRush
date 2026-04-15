@@ -47,7 +47,7 @@ export async function addToWatchlist(data: AddToWatchlistRequest): Promise<Watch
   });
 
   const response = await handleResponse(res);
-  return response.watchlist ? response.watchlist[0] : response;
+  return response.watchlist[0];
 }
 
 /**

@@ -10,7 +10,7 @@ const CURRENT_SCHEMA_VERSION = 1;
  * Each version bump adds a migration step in the chain.
  */
 function migrateLayout(widgets: DashboardWidget[], fromVersion: number): DashboardWidget[] {
-  let migrated = widgets;
+  const migrated = widgets;
   // Future migrations:
   // if (fromVersion < 2) { migrated = migrateV1toV2(migrated); }
   // if (fromVersion < 3) { migrated = migrateV2toV3(migrated); }
@@ -34,7 +34,7 @@ export function useDashboardLayout() {
           const migrated = migrateLayout(saved.widgets, saved.schemaVersion);
           setWidgets(migrated);
         }
-      } catch (err) {
+      } catch (err){
         console.error('Failed to load dashboard layout:', err);
         setError('Could not load your saved layout. Using defaults.');
       } finally {

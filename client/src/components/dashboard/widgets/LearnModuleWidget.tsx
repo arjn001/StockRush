@@ -1,11 +1,8 @@
 import { Link } from 'react-router-dom';
 import { LEARNING_LESSONS, getCurrentLearningLesson } from '../../../data/learningContent';
 
-interface LearnModuleWidgetProps {
-  config: Record<string, unknown>;
-}
 
-function LearnModuleWidget({ config: _config }: LearnModuleWidgetProps) {
+function LearnModuleWidget(){
   const currentLesson = getCurrentLearningLesson();
   const completedLessons = LEARNING_LESSONS.filter((lesson) => lesson.status === 'completed').length;
   const totalLessons = LEARNING_LESSONS.length;

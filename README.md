@@ -84,7 +84,7 @@ stockrush/
 
 ## Features
 
-### Sprint 1 ✅
+### Sprint 1 ✔
 - User registration and login with JWT authentication
 - $10,000 virtual balance on account creation
 - Live stock prices via Alpha Vantage API
@@ -96,7 +96,7 @@ stockrush/
 - Protected routes — dashboard requires login
 - Navbar with live balance display and logout
 
-### Sprint 2 (In Progress)
+### Sprint 2 ✔
 - Buy / Sell trading engine with balance validation
 - Portfolio page showing holdings and P&L
 - Trade history page
@@ -230,20 +230,191 @@ stockrush/
 
 ---
 
-## Next Steps — Sprint 2
+##  Sprint 2 - Team Contributions
 
-- Implement full buy/sell trading engine with balance validation and portfolio tracking
-- Replace Alpha Vantage with Yahoo Finance to eliminate API rate limits
-- Build portfolio page showing live holdings, P&L per asset, and total value
-- Build trade history page showing past buy/sell transactions
-- Add portfolio performance chart showing value over time using TradingView
-- Expand draggable dashboard widget system with portfolio and price card widgets
-- Persist dashboard layout to localStorage so customizations survive page refresh
-- Build watchlist page — add/remove assets with live prices
-- Build profile page showing user stats, balance, level, and XP
-- Restyle remaining pages (Markets, Asset Detail) to match navy theme
+### Sampada — "Built backend for watchlists and user profiles with live price integration, restyled market pages to navy theme, and added comprehensive error handling to market data APIs."
+
+- **[STOCK-112](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-112) — Restyle MarketsPage + PriceCard**
+  - Branch: [`feature/STOCK-112-restyle-marketspage-pricecard`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-112-restyle-marketspage-pricecard)
+  - Deliverables: `client/src/components/PriceCard.tsx`, 'client/src/pages/MarketsPage.tsx'
+  - Key changes: Navy theme, removed purple/grape classes, consistent styling
+
+- **[STOCK-113](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-113) — Build WatchlistPage**
+  - Branch: [`feature/STOCK-113-build-watchlistpage`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-113-build-watchlistpage)
+  - Deliverables: `client/src/components/PriceCard.tsx`, `client/src/pages/WatchlistPage.tsx`, `client/src/services/watchlistService.ts`
+  - Key changes: Add/remove watchlist items, live price display, frontend service integration
+
+- **[STOCK-114](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-114) — Build Watchlist backend routes**
+  - Branch: [`feature/STOCK-114-build-watchlist-backend-routes`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-114-build-watchlist-backend-routes)
+  - Deliverables: `server/src/controllers/watchlistController.js`, `server/src/routes/watchlist.js`, `server/src/services/watchlistService.js`
+  - Key changes: GET/POST/DELETE endpoints, auth middleware protection, database CRUD operations
+
+- **[STOCK-115](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-115) — Build ProfilePage**
+  - Branch: [`feature/STOCK-115-build-profilepage`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/feature/STOCK-115-build-profilepage)
+  - Deliverables: `server/src/controllers/authController.js` (getMe, updateProfile), `server/src/routes/auth.js` (GET/PATCH /me)
+  - Key changes: Profile data retrieval, display name updates, protected endpoints
+
+- **[STOCK-122](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-122) — Fix watchlist UI responsiveness and live price updates**
+  - Branch: [`bugfix/STOCK-122-fix-watchlist-ui-responsivenes`](https://bitbucket.org/cs3398-jawa-s26/%7Bce0eba5c-8e28-4cf9-9af3-30205a78e3fc%7D/branch/bugfix/STOCK-122-fix-watchlist-ui-responsivenes)
+  - Deliverables: `client/src/components/PriceCard.tsx`, `server/src/services/coinGeckoAdapter.js` (error handling), `server/src/services/alphaVantageAdapter.js` (error handling)
+  - Key changes: Error handling, API failure messages, live price integration, UI responsiveness
+
+### Arjun — "Built the buy/sell trading engine with atomic transactions, portfolio management APIs, portfolio performance tracking with daily snapshots, and improved market data by replacing Alpha Vantage with Yahoo Finance for unlimited stock data access."
+
+- **[STOCK-101](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-101) — Switch Alpha Vantage to Yahoo Finance for unlimited stock data**
+  - Branch: [`feature/STOCK-101-switch-alpha-vantage-to-yahoo-finance`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-101-switch-alpha-vantage-to-yahoo-finance)
+  - Deliverables: `server/src/services/yahooFinanceAdapter.js`, `server/package.json` (added yahoo-finance2)
+  - Key Changes: Replaced rate-limited Alpha Vantage with unlimited Yahoo Finance API, no API key required, all 10 stocks load reliably
+
+- **[STOCK-100](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-100) — Implement Buy/Sell Trade Engine**
+  - Branch: [`feature/STOCK-100-implement-buy-sell-trade-engine`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-100-implement-buy-sell-trade-engine)
+  - Deliverables: `server/src/controllers/tradeController.js`, `server/src/services/tradeService.js`, `server/src/routes/trades.js`
+  - Key Features: Atomic database transactions, balance validation, weighted average price calculation, portfolio upsert logic, full error handling
+
+- **[STOCK-103](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-103) — Portfolio + Trade History API setup**
+  - Branch: [`feature/STOCK-103-portfolio-trade-history-api`](https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-103-portfolio-trade-history-api-setup/)
+  - Deliverables: `server/src/controllers/portfolioController.js`, `server/src/services/portfolioService.js`, `server/src/routes/portfolio.js`
+  - Key Features: Portfolio summary with live P&L, holdings enrichment with real-time prices, paginated trade history, portfolio snapshots for performance tracking
+
+- **[STOCK-85](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-85) — Write trading + portfolio API contracts**
+  - [Branch: `feature/STOCK-85-write-trading-portfolio-api-contracts`](https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-85-write-trading-portfolio-api-contracts/)
+  - Deliverables: `docs/api-contracts/trading-endpoints.md`
+  - Key Content: Documented all buy, sell, history, portfolio, and snapshots endpoints with request/response schemas
+
+- **[STOCK-110](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-110) — PortfolioSummaryWidget**
+  - Branch: [`feature/STOCK-110-portfolio-summary-widget`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-110-portfolio-summary-widget)
+  - Deliverables: `client/src/components/dashboard/widgets/PortfolioSummaryWidget.tsx`, `client/src/config/widgetRegistry.ts`
+  - Key Features: Dashboard widget displaying total portfolio value, today's P&L, cash balance, registered in widget system
+
+- **[STOCK-117](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-117) — Global Asset Search for Stocks and Crypto**
+  - Branch: [`feature/STOCK-117-global-asset-search`](https://bitbucket.org/cs3398-jawa-s26/stockrush/src/STOCK-117-global-asset-search-for-stocks/)
+  - Deliverables: `server/src/services/searchService.js`, `server/src/controllers/marketController.js::search()`, `client/src/pages/MarketsPage.tsx`
+  - Key Features: Dynamic search ANY stock/crypto by symbol or name, real-time results, combined stock and crypto search
+
+- **[STOCK-123](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-123) — Fix Crypto Detail Page & Remove Duplicate Trade UI**
+  - Branch: [`bugfix/STOCK-123-fix-crypto-detail-page`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-123-fix-crypto-detail-page-remove-duplicate-trade-UI)
+  - Deliverables: `client/src/pages/AssetDetailPage.tsx`, `client/src/services/marketService.ts`
+  - Key Fixes: Fixed crypto detail page data loading, removed duplicate Buy/Sell buttons, resolved merge conflicts
+
+
+### Aleena — "Engineered the live Portfolio Dashboard, integrating real-time market data for dynamic P&L calculations, and built the full-stack architecture for the historical portfolio performance chart."
+
+- **[STOCK-91](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-91) — Wire PortfolioPage to live API and establish full-stack connection**
+  - Branch: [`feature/STOCK-91-wire-portfoliopage-to-live-api`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-91-wire-portfoliopage-to-live-api)
+  - PR: [Pull Request #22](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/22)
+  - Deliverables: `client/src/services/portfolioService.ts`, `client/src/pages/PortfolioPage.tsx`
+
+- **[STOCK-86](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-86) — Build Holdings table with real-time P&L delta calculations**
+  - Branch: [`feature/STOCK-86-build-portfoliopage-holdings-table`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-86-build-portfoliopage-holdings-table)
+  - PR: [Pull Request #27](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/27)
+  - Deliverables: `client/src/pages/PortfolioPage.tsx`
+
+- **[STOCK-96](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-96) — Wire DashboardPage summary metric cards to real data**
+  - Branch: [`feature/STOCK-96-wire-dashboardpage-to-real-data`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-96-wire-dashboardpage-to-real-data)
+  - PR: [Pull Request #23](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/23)
+  - Deliverables: `client/src/pages/DashboardPage.tsx`
+
+- **[STOCK-94](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-94) — Build Portfolio Performance historical time-series chart**
+  - Branch: [`feature/STOCK-94-build-portfolio-performance-chart`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-94-build-portfolio-performance-chart)
+  - PR: [Pull Request #42](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/42)
+  - Deliverables: `database/migrations/`, `server/src/services/portfolioService.js`, `server/src/controllers/portfolioController.js`, `server/src/routes/portfolio.js`, `client/src/services/portfolioService.ts`, `client/src/pages/PortfolioPage.tsx`, `client/src/components/AssetChart.tsx`
+
+- **[STOCK-98](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-98) — Restyle AssetDetailPage and market browsing charts**
+  - Branch: [`feature/STOCK-98-restyle-assetdetailpage-assetch`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-98-restyle-assetdetailpage-assetch)
+  - PR: [Pull Request #18](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/18)
+  - Deliverables: `client/src/pages/AssetDetailPage.tsx`, `client/src/components/AssetChart.tsx`
+
+- **[STOCK-126](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-126) — Post-sprint: Backfill historical snapshots and build Net P&L card**
+  - Branch: [`feature/STOCK-126-Backfill-Historical-Portfolio-Snapshots`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-126-Backfill-Historical-Portfolio-Snapshots)
+  - PR: [Pull Request #45](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/45)
+  - Deliverables: `database/seeds/backfill_snapshots.sql`, `client/src/pages/PortfolioPage.tsx`
+
+
+### Angelica — "Built the full-stack leaderboard feature, engineered the backend API architecture with Redis caching and centralized error handling, and established the database foundation with verified migrations and indexed queries."
+
+- **[STOCK-97](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-97) — Build Leaderboard backend API**
+  - Branch: [`feature/STOCK-97-build-leaderboard-backend`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-97-build-leaderboard-backend)
+  - PR: [Pull Request #38](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/38)
+  - Deliverables: `server/src/controllers/leaderboardController.js`, `server/src/routes/leaderboard.js`, `server/src/app.js`
+
+- **[STOCK-99](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-99) — Build LeaderboardPage.tsx frontend**
+  - Branch: [`feature/STOCK-99-build-leaderboardpage.tsx`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-99-build-leaderboardpage.tsx)
+  - PR: [Pull Request #40](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/40)
+  - Deliverables: `client/src/pages/LeaderboardPage.tsx`, `client/public/angelica.jpg`, `client/public/arjun.jpg`, `client/public/aleena.jpg`, `client/public/nikola.jpg`, `client/public/sampada.jpg`
+
+- **[STOCK-95](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-95) — Set up Redis caching for portfolio endpoints**
+  - Branch: [`feature/STOCK-95-set-up-redis-caching-for-portfo`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-95-set-up-redis-caching-for-portfo)
+  - PR: [Pull Request #36](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/36)
+  - Deliverables: `server/src/controllers/portfolioController.js`, `server/src/controllers/tradeController.js`
+
+- **[STOCK-116](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-116) — Consistent error handler middleware**
+  - Branch: [`feature/STOCK-116-consistent-error-handler-middl`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-116-consistent-error-handler-middl)
+  - PR: [Pull Request #33](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/33)
+  - Deliverables: `server/src/middleware/errorHandler.js`, `server/src/app.js`
+
+- **[STOCK-92](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-92) — Run and verify all DB migrations**
+  - Branch: [`feature/STOCK-92-run-and-verify-all-db-migration`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-92-run-and-verify-all-db-migration)
+  - PR: [Pull Request #35](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/35)
+  - Deliverables: `database/migrations/002_verify_indexes.sql`
+
+- **[STOCK-93](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-93) — Write unit tests for trade engine**
+  - Branch: [`feature/STOCK-93-write-unit-tests-for-trade-engi`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-93-write-unit-tests-for-trade-engi)
+  - PR: [Pull Request #34](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/34)
+  - Deliverables: `server/tests/trades.test.js`, `server/src/services/__mocks__/cacheService.js`
+
+### Nikola — "Architected the frontend trading experience, building the Buy/Sell panel, Trade History UI, and Portfolio Dashboard widgets while establishing secure JWT authentication across all API calls."
+
+- **[STOCK-106](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-106) — Update authService.ts to send JWT on all requests**
+  - Branch: [`STOCK-106-update-authservice.ts-to-send-jwt`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-106-update-authservice.ts-to-send-jwt)
+
+- **[STOCK-102](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-102) — Build Buy/Sell panel on AssetDetailPage**
+  - Branch: [`STOCK-102-build-buy-sell-panel-on-assetd`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-102-build-buy-sell-panel-on-assetd)
+
+- **[STOCK-120](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-120) — Add API resources to learning page**
+  - Branch: [`STOCK-120-add-api-resources-to-learning-page`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-120-add-api-resources-to-learning-page)
+  - PR: [Pull Request #32](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/32)
+
+- **[STOCK-118](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-118) — Add Learning Panel**
+  - Branch: [`STOCK-118-add-learning-panel`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-118-add-learning-panel)
+  - PR: [Pull Request #30](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/30)
+
+- **[STOCK-109](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-109) — Build PriceCardWidget**
+  - Branch: [`STOCK-109-build-pricecardwidget`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-109-build-pricecardwidget)
+  - PR: [Pull Request #19](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/19)
+
+- **[STOCK-119](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-119) — Fixing line chart view**
+  - Branch: [`bugfix/STOCK-119-fixing-line-chart-view`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-119-fixing-line-chart-view)
+  - PR: [Pull Request #29](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/29)
+
+- **[STOCK-107](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-107) — Build Trade History UI**
+  - Branch: [`STOCK-107-build-trade-history-ui`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-107-build-trade-history-ui)
+
+- **[STOCK-111](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-111) — Persist dashboard layout to localStorage**
+  - Branch: [`STOCK-111-persist-dashboard-layout-to-lo`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-111-persist-dashboard-layout-to-lo)
+  - PR: [Pull Request #43](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/43)
+
+## Burn-Up Chart
+
+![Burn-Up Chart Sprint 2](./img/burnup_sprint_2.png)
+
 
 ---
+
+## Next Steps — Sprint 3
+
+- Implement dynamic category/sector mapping for better asset organization
+- Add price alert functionality on watchlist with email notifications
+- Build global leaderboard ranked by portfolio return %
+- Implement XP and leveling system tied to trading activity
+- Add advanced charting features (moving averages, indicators)
+- Build user profile page with stats and achievements
+- Implement social features (follow users, share portfolios)
+- Add more payment methods and deposit/withdrawal simulation
+- Performance optimization and caching improvements
+- Comprehensive unit and integration test coverage
+
+---
+
 
 ## Setup
 
@@ -279,4 +450,4 @@ The client runs on `http://localhost:3000` and the server on `http://localhost:3
 ---
 
 ## Project Status
-**In Progress** — Sprint 1 complete, Sprint 2 underway.
+**Sprint 2 Complete** ✅ — All core trading features implemented. Sprint 3 (Leaderboards & Gamification) underway.
