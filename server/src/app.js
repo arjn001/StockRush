@@ -42,17 +42,86 @@ app.use(errorHandler);
 // Start background jobs
 startSnapshotJob();
 
-// Realtime (Socket.IO) bootstrap is composed here and invoked from server.js
-// once the http.Server has been created. This is the single place where the
-// realtime subsystem's dependencies are wired together — subsequent commits
-// will flesh out the body module by module (registry → providers → stream
-// service → orchestrator → socket server). Keeping the call site stable in
-// server.js means those follow-up commits only touch files under src/realtime.
+// Realtime (Socket.IO) bootstrap — the single composition root for the
+// realtime subsystem. Every dependency is created here in explicit order and
+// injected into the next factory so no module below reaches out for its own
+// collaborators. Lazy requires keep the realtime tree (and socket.io itself)
+// out of the test-time module graph, since tests never call bootstrap.
 function bootstrapRealtime(httpServer) {
-  // Intentionally empty — realtime modules are introduced in subsequent commits.
-  // Accepting httpServer now fixes the signature so server.js does not need to
-  // change again.
-  void httpServer;
+  const { Server } = require('socket.io');
+
+  const cache = require('./services/cacheService');
+  const yahooFinanceAdapter = require('./services/yahooFinanceAdapter');
+  const coinGeckoAdapter = require('./services/coinGeckoAdapter');
+
+  const {
+    createSubscriptionRegistry,
+  } = require('./realtime/subscriptionRegistry');
+  const {
+    createStockProvider,
+  } = require('./realtime/providers/stockProvider');
+  const {
+    createCryptoProvider,
+  } = require('./realtime/providers/cryptoProvider');
+  const { createProviderRegistry } = require('./realtime/providers');
+  const { createBroadcastChannel } = require('./realtime/broadcastChannel');
+  const {
+    createPriceStreamService,
+  } = require('./realtime/priceStreamService');
+  const {
+    createPriceOrchestrator,
+  } = require('./realtime/priceOrchestrator');
+  const { createSocketAuthMiddleware } = require('./realtime/socketAuth');
+  const { createSocketServer } = require('./realtime/socketServer');
+
+  // Pure factories first — no side effects, no network.
+  const registry = createSubscriptionRegistry();
+  const providers = createProviderRegistry({
+    providers: [
+      createStockProvider({
+        fetchBatch: yahooFinanceAdapter.fetchStockPriceBatch,
+      }),
+      createCryptoProvider({
+        fetchBatch: coinGeckoAdapter.fetchCryptoPriceBatch,
+      }),
+    ],
+  });
+
+  // Socket.IO is mounted under /api/socket.io so the existing nginx upgrade
+  // block on /api/ picks up the WebSocket handshake with zero config changes.
+  const io = new Server(httpServer, {
+    path: '/api/socket.io',
+    cors: { origin: process.env.CLIENT_ORIGIN || '*' },
+  });
+  io.use(createSocketAuthMiddleware({ jwtSecret: process.env.JWT_SECRET }));
+
+  // broadcast and streamService both need io, so they're built after the
+  // Socket.IO Server exists. Ordering is strict: broadcast → streamService →
+  // socketServer, because each depends on the previous.
+  const broadcast = createBroadcastChannel({ io });
+  const streamService = createPriceStreamService({
+    providers,
+    registry,
+    cache,
+    broadcast,
+  });
+  createSocketServer({ io, registry, broadcast, streamService });
+
+  const orchestrator = createPriceOrchestrator({
+    streamService,
+    intervals: {
+      stock: 15_000,
+      crypto: 20_000,
+    },
+  });
+
+  // Match snapshotJob's 5s grace period so the Redis connection has time
+  // to finish opening before the first tick's cache.get() fires.
+  setTimeout(() => orchestrator.start(), 5_000);
+
+  console.log('[Realtime] Socket.IO attached at /api/socket.io');
+
+  return { io, orchestrator };
 }
 
 module.exports = app;
