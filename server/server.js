@@ -3,6 +3,7 @@ require('dotenv').config();
 const http = require('http');
 const app = require('./src/app');
 const { startArticleJob } = require('./src/jobs/articleFetchJob');
+const { startMarketSyncJob } = require('./src/jobs/marketSyncJob');
 const { bootstrapRealtime } = app;
 
 const PORT = process.env.PORT || 3001;
@@ -18,3 +19,4 @@ httpServer.listen(PORT, () => {
 
 // Start background jobs
 startArticleJob();
+startMarketSyncJob();
