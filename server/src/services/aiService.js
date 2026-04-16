@@ -1,5 +1,3 @@
-const { ChatOpenAI } = require('langchain/chat_models/openai');
-const { HumanMessage, SystemMessage } = require('langchain/schema');
 const redis = require('../config/redis');
 const { queryRAG } = require('./ragService');
 
@@ -50,7 +48,7 @@ async function getMarketContext(query) {
 /**
  * Generate AI response with streaming
  */
-async function generateChatResponse(message, chatId, userId) {
+async function* generateChatResponse(message, chatId, userId) {
   try {
     // Get chat history
     const history = await getChatHistory(chatId);
@@ -58,17 +56,8 @@ async function generateChatResponse(message, chatId, userId) {
     // Get market context from RAG
     const marketContext = await getMarketContext(message);
 
-    // Initialize LLM
-    const llm = new ChatOpenAI({
-      modelName: MODEL,
-      temperature: 0.7,
-      streaming: true,
-      openAIApiKey: process.env.OPENAI_API_KEY,
-    });
-
-    // Build messages with system prompt
-    const systemPrompt = new SystemMessage(
-      `You are a knowledgeable stock market advisor and financial expert. 
+    // Build OpenAI request
+    const systemPrompt = `You are a knowledgeable stock market advisor and financial expert. 
       You provide accurate, unbiased advice about stocks, ETFs, cryptocurrencies, and market trends.
       
       Market Context: ${marketContext}
@@ -79,35 +68,67 @@ async function generateChatResponse(message, chatId, userId) {
       - Suggest diversification
       - Never guarantee returns
       - Consider user's risk tolerance
-      - Use simple language`
-    );
+      - Use simple language`;
 
     const messages = [
-      systemPrompt,
-      ...history.map((msg) =>
-        msg.role === 'user'
-          ? new HumanMessage(msg.content)
-          : new SystemMessage(msg.content)
-      ),
-      new HumanMessage(message),
+      { role: 'system', content: systemPrompt },
+      ...history,
+      { role: 'user', content: message },
     ];
 
-    // Generate response with streaming
-    let fullResponse = '';
-    const stream = await llm.call(messages);
+    // Call OpenAI API with streaming
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages,
+        temperature: 0.7,
+        stream: true,
+      }),
+    });
 
-    // Collect response
-    for await (const chunk of stream) {
-      fullResponse += chunk.content;
-      yield chunk.content; // Yield for streaming
+    if (!response.ok) {
+      throw new Error(`OpenAI API error: ${response.statusText}`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let fullResponse = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value);
+      const lines = chunk.split('\n');
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6);
+          if (data === '[DONE]') break;
+
+          try {
+            const json = JSON.parse(data);
+            const content = json.choices?.[0]?.delta?.content || '';
+            if (content) {
+              fullResponse += content;
+              yield content;
+            }
+          } catch (e) {
+            // Skip invalid JSON
+          }
+        }
+      }
     }
 
     // Update chat history
     history.push({ role: 'user', content: message });
     history.push({ role: 'assistant', content: fullResponse });
     await saveChatHistory(chatId, history);
-
-    return fullResponse;
   } catch (error) {
     console.error('[AI Service] Error generating response:', error);
     throw error;
