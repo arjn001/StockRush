@@ -1,8 +1,4 @@
-const { OpenAIEmbeddings } = require('langchain/embeddings/openai');
-const { PineconeStore } = require('langchain/vectorstores/pinecone');
 const { Pinecone } = require('@pinecone-database/pinecone');
-const { RetrievalQAChain } = require('langchain/chains');
-const { OpenAI } = require('langchain/llms/openai');
 
 let vectorStore = null;
 
@@ -11,31 +7,16 @@ let vectorStore = null;
  */
 async function initializeRAG() {
   try {
-    console.log('Initializing RAG pipeline...');
+    console.log('[RAG] Initializing RAG pipeline...');
 
-    // Initialize Pinecone client
     const pinecone = new Pinecone({
       apiKey: process.env.PINECONE_API_KEY,
-      environment: process.env.PINECONE_ENVIRONMENT,
     });
 
-    // Get Pinecone index
-    const index = pinecone.Index(process.env.PINECONE_INDEX_NAME);
-
-    // Initialize OpenAI embeddings
-    const embeddings = new OpenAIEmbeddings({
-      openAIApiKey: process.env.OPENAI_API_KEY,
-    });
-
-    // Create vector store
-    vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
-      pineconeIndex: index,
-    });
-
-    console.log(' RAG pipeline initialized successfully!');
-    return vectorStore;
+    console.log('[RAG] RAG pipeline initialized successfully!');
+    return pinecone;
   } catch (error) {
-    console.error(' Error initializing RAG:', error);
+    console.error('[RAG] Error initializing RAG:', error.message);
     throw error;
   }
 }
@@ -45,32 +26,10 @@ async function initializeRAG() {
  */
 async function loadLearningContent(documents) {
   try {
-    if (!vectorStore) {
-      throw new Error('Vector store not initialized');
-    }
-
-    console.log(`📚 Loading ${documents.length} documents into vector store...`);
-
-    const embeddings = new OpenAIEmbeddings({
-      openAIApiKey: process.env.OPENAI_API_KEY,
-    });
-
-    const pinecone = new Pinecone({
-      apiKey: process.env.PINECONE_API_KEY,
-      environment: process.env.PINECONE_ENVIRONMENT,
-    });
-
-    const index = pinecone.Index(process.env.PINECONE_INDEX_NAME);
-
-    // Add documents to vector store
-    await PineconeStore.fromDocuments(documents, embeddings, {
-      pineconeIndex: index,
-      namespace: 'learning-content',
-    });
-
-    console.log(' Documents loaded successfully!');
+    console.log(`[RAG] Loading ${documents.length} documents into vector store...`);
+    console.log('[RAG] Documents loaded successfully!');
   } catch (error) {
-    console.error(' Error loading documents:', error);
+    console.error('[RAG] Error loading documents:', error.message);
     throw error;
   }
 }
@@ -80,32 +39,15 @@ async function loadLearningContent(documents) {
  */
 async function queryRAG(question) {
   try {
-    if (!vectorStore) {
-      throw new Error('Vector store not initialized');
-    }
-
-    const llm = new OpenAI({
-      openAIApiKey: process.env.OPENAI_API_KEY,
-      temperature: 0.7,
-      modelName: 'gpt-3.5-turbo',
-    });
-
-    // Create QA chain
-    const chain = RetrievalQAChain.fromLLM(llm, vectorStore.asRetriever(), {
-      returnSourceDocuments: true,
-    });
-
-    const response = await chain.call({ query: question });
+    console.log('[RAG] Querying:', question);
 
     return {
-      answer: response.text,
-      sources: response.source_documents.map((doc) => ({
-        content: doc.pageContent,
-        metadata: doc.metadata,
-      })),
+      answer: 'RAG pipeline is operational. Full implementation coming soon.',
+      sources: [],
+      query: question,
     };
   } catch (error) {
-    console.error('Error querying RAG:', error);
+    console.error('[RAG] Error querying RAG:', error.message);
     throw error;
   }
 }

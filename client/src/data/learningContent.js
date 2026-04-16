@@ -1,4 +1,4 @@
-const { Document } = require('langchain/document');
+import { Document } from 'langchain/document';
 
 const learningDocuments = [
   {
@@ -50,7 +50,6 @@ Volatility: Much higher than stocks. Research before investing.`,
   },
 ];
 
-// Convert to LangChain Document format
 const documents = learningDocuments.map(
   (doc) =>
     new Document({
@@ -59,4 +58,4 @@ const documents = learningDocuments.map(
     })
 );
 
-module.exports = { documents };
+export { documents, learningDocuments as LEARNING_LESSONS };
