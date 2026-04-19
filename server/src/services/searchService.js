@@ -4,6 +4,7 @@
  * Allows users to search for any stock or cryptocurrency dynamically
  */
 
+const logger = require('../config/logger');
 const yahooFinance = require('./yahooFinanceAdapter');
 const coinGeckoService = require('./coinGeckoService');
 const cache = require('./cacheService');
@@ -25,7 +26,7 @@ const searchAssets = async (query, type = 'all') => {
   // Check cache first
   const cached = await cache.get(cacheKey);
   if (cached) {
-    console.log(`Cache hit: search "${normalizedQuery}"`);
+    logger.debug({ query: normalizedQuery }, 'Cache hit: search query');
     return cached;
   }
 
@@ -51,7 +52,7 @@ const searchAssets = async (query, type = 'all') => {
           });
         }
       } catch (err) {
-        console.log(`Stock search failed for "${normalizedQuery}":`, err.message);
+        logger.error({ query: normalizedQuery, error: err.message }, 'Stock search failed');
       }
     }
 
@@ -90,7 +91,7 @@ const searchAssets = async (query, type = 'all') => {
           }
         }
       } catch (err) {
-        console.log(`Crypto search failed for "${normalizedQuery}":`, err.message);
+        logger.error({ query: normalizedQuery, error: err.message }, 'Crypto search failed');
       }
     }
 
@@ -99,7 +100,7 @@ const searchAssets = async (query, type = 'all') => {
 
     return results;
   } catch (error) {
-    console.error('Search service error:', error.message);
+    logger.error({ error: error.message }, 'Search service error');
     return [];
   }
 };
@@ -127,7 +128,7 @@ const searchCryptoBySymbol = async (symbol) => {
     try {
       return await coinGeckoService.getCryptoPrice(commonId);
     } catch (err) {
-      console.log(`Failed to fetch common crypto ${commonId}:`, err.message);
+      logger.error({ cryptoId: commonId, error: err.message }, 'Failed to fetch common crypto');
       return null;
     }
   }
@@ -157,7 +158,7 @@ const searchCryptoBySymbol = async (symbol) => {
     // Fetch full price data for the matched coin
     return await coinGeckoService.getCryptoPrice(bestMatch.id);
   } catch (err) {
-    console.log(`Dynamic crypto symbol search failed for "${symbol}":`, err.message);
+    logger.error({ symbol, error: err.message }, 'Dynamic crypto symbol search failed');
     return null;
   }
 };
@@ -188,7 +189,7 @@ const searchCryptoByName = async (name) => {
     // Fetch full price data for the matched coin
     return await coinGeckoService.getCryptoPrice(bestMatch.id);
   } catch (err) {
-    console.log(`Crypto name search failed for "${name}":`, err.message);
+    logger.error({ name, error: err.message }, 'Crypto name search failed');
     return null;
   }
 };

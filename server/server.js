@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const http = require('http');
 const app = require('./src/app');
+const logger = require('./src/config/logger');
 const { startArticleJob } = require('./src/jobs/articleFetchJob');
 const { startMarketSyncJob } = require('./src/jobs/marketSyncJob');
 const { bootstrapRealtime } = app;
@@ -14,7 +15,7 @@ const httpServer = http.createServer(app);
 bootstrapRealtime(httpServer);
 
 httpServer.listen(PORT, () => {
-  console.log(`StockRush API running on port ${PORT}`);
+  logger.info({ port: PORT }, 'StockRush API running');
 });
 
 // Start background jobs

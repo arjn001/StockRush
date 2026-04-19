@@ -13,29 +13,30 @@
  */
 
 const cron = require('node-cron');
+const logger = require('../config/logger');
 const { runMarketSync } = require('../services/marketSyncService');
 
 const SYNC_SCHEDULE = '*/5 * * * *'; // every 5 minutes
 
 const startMarketSyncJob = () => {
   cron.schedule(SYNC_SCHEDULE, async () => {
-    console.log('[MarketSyncJob] Triggered by cron');
+    logger.info('Market sync triggered by cron');
     try {
       await runMarketSync();
     } catch (err) {
-      console.error('[MarketSyncJob] Sync failed:', err.message);
+      logger.error({ error: err.message }, 'Market sync failed');
     }
   });
 
-  console.log('[MarketSyncJob] Scheduled — runs every 5 minutes');
+  logger.info('Market sync scheduled to run every 5 minutes');
 
   // Startup sync — 10s delay so DB/Redis are fully ready
   setTimeout(async () => {
-    console.log('[MarketSyncJob] Running startup sync...');
+    logger.info('Running startup market sync');
     try {
       await runMarketSync();
     } catch (err) {
-      console.error('[MarketSyncJob] Startup sync failed:', err.message);
+      logger.error({ error: err.message }, 'Startup market sync failed');
     }
   }, 10_000);
 };

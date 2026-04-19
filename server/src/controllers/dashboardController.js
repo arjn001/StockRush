@@ -4,6 +4,7 @@
  * All routes protected by authMiddleware — req.user.id always available.
  */
 
+const logger = require('../config/logger');
 const dashboardService = require('../services/dashboardService');
 const cache = require('../services/cacheService');
 const CACHE_TTL = 300; // 5 minutes — layouts change rarely
@@ -32,7 +33,7 @@ const getLayout = async (req, res) => {
     await cache.set(cacheKey, layout, CACHE_TTL);
     return res.json({ layout });
   } catch (err) {
-    console.error('Dashboard layout get error:', err.message);
+    logger.error({ error: err.message }, 'Dashboard layout get error');
     return res.status(500).json({ error: 'Failed to fetch dashboard layout' });
   }
 };
@@ -56,7 +57,7 @@ const saveLayout = async (req, res) => {
     await cache.del(`dashboard:layout:${req.user.id}`);
     return res.json({ success: true });
   } catch (err) {
-    console.error('Dashboard layout save error:', err.message);
+    logger.error({ error: err.message }, 'Dashboard layout save error');
     return res.status(500).json({ error: 'Failed to save dashboard layout' });
   }
 };

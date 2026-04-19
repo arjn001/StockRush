@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const axios = require('axios');
 const crypto = require('crypto');
 
@@ -18,7 +19,7 @@ async function retryWithBackoff(fn, retries = MAX_RETRIES) {
       if (attempt === retries) throw error;
       
       const delayMs = RETRY_DELAY_MS * Math.pow(2, attempt);
-      console.warn(`⚠️ Attempt ${attempt + 1} failed, retrying in ${delayMs}ms...`);
+      logger.warn({ attempt: attempt + 1, delayMs }, 'Retry attempt');
       await new Promise(resolve => setTimeout(resolve, delayMs));
     }
   }
@@ -56,7 +57,7 @@ const redisClient = redis.createClient({
   url: process.env.REDIS_URL,
 });
 
-redisClient.connect().catch(console.error);
+redisClient.connect().catch((err) => logger.error({ error: err.message }, 'Redis connection error'));
 
 const ARTICLE_CACHE_KEY = 'articles:processed';
 const ARTICLE_HASH_KEY = 'articles:hashes';
@@ -69,7 +70,7 @@ async function isDuplicate(articleHash) {
     const exists = await redisClient.sIsMember(ARTICLE_HASH_KEY, articleHash);
     return exists;
   } catch (error) {
-    console.error('Error checking duplicate:', error);
+    logger.error({ error: error.message }, 'Error checking duplicate');
     return false;
   }
 }
@@ -117,7 +118,7 @@ async function storeArticle(article) {
 
     return { stored: true, article: processedArticle };
   } catch (error) {
-    console.error('Error storing article:', error);
+    logger.error({ error: error.message }, 'Error storing article');
     return { stored: false, reason: 'storage_error', error: error.message };
   }
 }
@@ -166,7 +167,7 @@ async function fetchAndStoreArticles() {
       const articles = await fetchArticlesFromNewsAPI();
       stats.fetched = articles.length;
   
-      console.log(`📰 Fetched ${articles.length} articles from NewsAPI`);
+      logger.info({ count: articles.length }, 'Fetched articles from NewsAPI');
   
       // Process each article
       for (const article of articles) {
@@ -183,7 +184,7 @@ async function fetchAndStoreArticles() {
   
       return stats;
     } catch (error) {
-      console.error('Fatal error in fetchAndStoreArticles:', error);
+      logger.error({ error: error.message }, 'Fatal error in fetchAndStoreArticles');
       throw error;
     }
   }

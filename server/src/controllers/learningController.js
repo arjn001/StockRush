@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const externalLearningService = require('../services/externalLearningService');
 const db = require('../config/db');
 
@@ -13,7 +14,7 @@ const getExternalResources = async (req, res) => {
     const resources = await externalLearningService.fetchExternalResources(focus);
     return res.json({ resources });
   } catch (error) {
-    console.error('External learning resources error:', error.message);
+    logger.error({ error: error.message }, 'External learning resources error');
     return res.status(500).json({ error: 'Failed to fetch external learning resources' });
   }
 };
@@ -39,7 +40,7 @@ const reviewExternalResource = async (req, res) => {
 
     return res.json({ review });
   } catch (error) {
-    console.error('External learning review error:', error.message);
+    logger.error({ error: error.message }, 'External learning review error');
     return res.status(500).json({ error: 'Failed to review external resource' });
   }
 };

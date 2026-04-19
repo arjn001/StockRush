@@ -2,6 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet'); 
 require('dotenv').config();
+const pinoHttp = require('pino-http');
+const logger = require('./config/logger');
 
 const authRoutes = require('./routes/auth');
 const marketRoutes = require('./routes/markets');
@@ -41,6 +43,7 @@ const corsOptions = {
 // Middleware
 app.use(helmet()); 
 app.use(cors(corsOptions));
+app.use(pinoHttp({ logger }));
 app.use(express.json());
 
 // Routes
@@ -143,7 +146,7 @@ function bootstrapRealtime(httpServer) {
   // to finish opening before the first tick's cache.get() fires.
   setTimeout(() => orchestrator.start(), 5_000);
 
-  console.log('[Realtime] Socket.IO attached at /api/socket.io');
+  logger.info('Socket.IO attached at /api/socket.io');
 
   return { io, orchestrator };
 }

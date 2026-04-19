@@ -5,6 +5,7 @@
  * Author: Arjun
  */
 
+const logger = require('../config/logger');
 const tradeService = require('../services/tradeService');
 const cache = require('../services/cacheService');
 
@@ -41,7 +42,7 @@ const buy = async (req, res) => {
     if (knownErrors.some(e => err.message.includes(e))) {
       return res.status(400).json({ error: err.message });
     }
-    console.error('Buy error:', err.message);
+    logger.error({ error: err.message }, 'Buy error');
     return res.status(500).json({ error: 'Failed to execute buy trade' });
   }
 };
@@ -79,7 +80,7 @@ const sell = async (req, res) => {
       if (knownErrors.some(e => err.message.includes(e))) {
         return res.status(400).json({ error: err.message });
       }
-      console.error('Sell error:', err.message);
+      logger.error({ error: err.message }, 'Sell error');
       return res.status(500).json({ error: 'Failed to execute sell trade' });
     }
   };
@@ -92,7 +93,7 @@ const sell = async (req, res) => {
       const trades = await tradeService.getTradeHistory(req.user.id, req.query.since);
       return res.json({ trades });
     } catch (err) {
-      console.error('Trade history error:', err.message);
+      logger.error({ error: err.message }, 'Trade history error');
       return res.status(500).json({ error: 'Failed to fetch trade history' });
     }
   };

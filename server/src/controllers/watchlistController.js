@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const db = require('../config/db');
 
 /**
@@ -19,7 +20,7 @@ const getWatchlist = async (req, res) => {
       watchlist: result.rows,
     });
   } catch (error) {
-    console.error('Get watchlist error:', error);
+    logger.error({ error: error.message }, 'Get watchlist error');
     res.status(500).json({ error: 'Internal server error' });
   }
 };
@@ -62,7 +63,7 @@ const addToWatchlist = async (req, res) => {
         watchlist: existingResult.rows,
       });
     }
-    console.error('Add to watchlist error:', error);
+    logger.error({ error: error.message }, 'Add to watchlist error');
     res.status(500).json({ error: 'Internal server error' });
   }
 };
@@ -89,7 +90,7 @@ const removeFromWatchlist = async (req, res) => {
       message: 'Asset removed from watchlist',
     });
   } catch (error) {
-    console.error('Remove from watchlist error:', error);
+    logger.error({ error: error.message }, 'Remove from watchlist error');
     res.status(500).json({ error: 'Internal server error' });
   }
 };
