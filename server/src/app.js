@@ -146,7 +146,7 @@ function bootstrapRealtime(httpServer) {
   // to finish opening before the first tick's cache.get() fires.
   setTimeout(() => orchestrator.start(), 5_000);
 
-  console.log('[Realtime] Socket.IO attached at /api/socket.io');
+  logger.info('Socket.IO attached at /api/socket.io');
 
   return { io, orchestrator };
 }
