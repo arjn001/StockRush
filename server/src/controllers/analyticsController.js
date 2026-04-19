@@ -5,6 +5,7 @@
  * STOCK-129
  */
 
+const logger = require('../config/logger');
 const analyticsService = require('../services/analyticsService');
 const cache = require('../services/cacheService');
 
@@ -25,7 +26,7 @@ const pnlOverTime = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json({ pnl: data });
   } catch (err) {
-    console.error('Analytics pnl error:', err.message);
+    logger.error({ error: err.message }, 'Analytics pnl error');
     return res.status(500).json({ error: 'Failed to fetch P&L data' });
   }
 };
@@ -45,7 +46,7 @@ const topAssets = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json({ assets: data });
   } catch (err) {
-    console.error('Analytics top-assets error:', err.message);
+    logger.error({ error: err.message }, 'Analytics top-assets error');
     return res.status(500).json({ error: 'Failed to fetch asset performance data' });
   }
 };
@@ -65,7 +66,7 @@ const sectorExposure = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json({ exposure: data });
   } catch (err) {
-    console.error('Analytics sector error:', err.message);
+    logger.error({ error: err.message }, 'Analytics sector error');
     return res.status(500).json({ error: 'Failed to fetch sector exposure data' });
   }
 };
@@ -85,7 +86,7 @@ const tradeFrequency = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json({ frequency: data });
   } catch (err) {
-    console.error('Analytics trade-frequency error:', err.message);
+    logger.error({ error: err.message }, 'Analytics trade-frequency error');
     return res.status(500).json({ error: 'Failed to fetch trade frequency data' });
   }
 };

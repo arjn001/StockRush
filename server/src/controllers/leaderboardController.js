@@ -12,6 +12,7 @@
  * fresh without blocking reads. Requires migration 005 to be applied.
  */
 
+const logger = require('../config/logger');
 const db = require('../config/db');
 
 const getLeaderboard = async (req, res) => {
@@ -35,7 +36,7 @@ const getLeaderboard = async (req, res) => {
 
     return res.json({ leaderboard: result.rows });
   } catch (err) {
-    console.error('Leaderboard error:', err.message);
+    logger.error({ error: err.message }, 'Leaderboard error');
     return res.status(500).json({ error: 'Failed to fetch leaderboard' });
   }
 };

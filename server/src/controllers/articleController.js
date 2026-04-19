@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const { getRecentArticles, getArticlesBySymbol } = require('../services/articleService');
 
 /**
@@ -8,14 +9,14 @@ const getRecent = async (req, res) => {
   try {
     const limit = Math.min(parseInt(req.query.limit) || 50, 100);
     const articles = await getRecentArticles(limit);
-    
+
     res.json({
       success: true,
       count: articles.length,
       articles,
     });
   } catch (error) {
-    console.error('Error fetching recent articles:', error);
+    logger.error({ error: error.message }, 'Error fetching recent articles');
     res.status(500).json({ error: 'Failed to fetch articles' });
   }
 };
@@ -42,7 +43,7 @@ const getBySymbol = async (req, res) => {
       articles,
     });
   } catch (error) {
-    console.error('Error fetching articles by symbol:', error);
+    logger.error({ error: error.message }, 'Error fetching articles by symbol');
     res.status(500).json({ error: 'Failed to fetch articles' });
   }
 };

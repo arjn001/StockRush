@@ -363,7 +363,13 @@ level: 30  # info level
 
 The following files have been updated to use pino:
 
-- `server/src/app.js` - Socket.IO initialization
+### Core & Configuration
+- `server/server.js` - Server initialization
+- `server/src/app.js` - Express app setup with pino-http middleware
+- `server/src/config/logger.js` - Logger configuration
+- `server/src/middleware/errorHandler.js` - Centralized error logging
+
+### Services
 - `server/src/services/snapshotService.js` - Portfolio snapshots
 - `server/src/services/coinGeckoService.js` - Crypto price fetching
 - `server/src/services/searchService.js` - Asset search
@@ -371,7 +377,28 @@ The following files have been updated to use pino:
 - `server/src/services/articleService.js` - Article fetching
 - `server/src/services/marketSyncService.js` - Market data synchronization
 - `server/src/services/cacheService.js` - Redis caching
+
+### Jobs & Scheduled Tasks
 - `server/src/jobs/articleFetchJob.js` - Article fetch job scheduling
+- `server/src/jobs/marketSyncJob.js` - Market sync cron job
+- `server/src/jobs/snapshotJob.js` - Daily snapshot cron job
+
+### Utilities
+- `server/src/utils/cache.js` - Redis cache utilities
+- `server/src/utils/symbolMapper.js` - Crypto symbol mapping
+
+### Controllers (API Endpoints)
+- `server/src/controllers/authController.js` - User authentication
+- `server/src/controllers/articleController.js` - Article endpoints
+- `server/src/controllers/analyticsController.js` - Portfolio analytics
+- `server/src/controllers/dashboardController.js` - Dashboard management
+- `server/src/controllers/leaderboardController.js` - Leaderboard data
+- `server/src/controllers/learningController.js` - Learning resources
+- `server/src/controllers/marketController.js` - Market data endpoints
+- `server/src/controllers/portfolioController.js` - Portfolio management
+- `server/src/controllers/tradeController.js` - Trade execution
+- `server/src/controllers/watchlistController.js` - Watchlist management
+- `server/src/controllers/healthController.js` - Health check endpoints
 
 ---
 
