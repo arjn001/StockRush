@@ -15,6 +15,7 @@
  *   - Quality checks: warns on stale or missing entries after every sync.
  */
 
+const logger = require('../config/logger');
 const db = require('../config/db');
 const yahooFinanceAdapter = require('./yahooFinanceAdapter');
 const coinGeckoAdapter = require('./coinGeckoAdapter');
@@ -97,12 +98,12 @@ const syncStocks = async (symbols) => {
         });
         success++;
       } catch (err) {
-        console.error(`[MarketSync] Upsert failed for stock ${quote.symbol}:`, err.message);
+        logger.error({ symbol: quote.symbol, error: err.message }, 'Upsert failed for stock');
         failed++;
       }
     }
   } catch (err) {
-    console.error('[MarketSync] Stock batch fetch failed:', err.message);
+    logger.error({ error: err.message }, 'Stock batch fetch failed');
     failed += symbols.length;
   }
 
@@ -140,12 +141,12 @@ const syncCrypto = async (symbols) => {
         });
         success++;
       } catch (err) {
-        console.error(`[MarketSync] Upsert failed for crypto ${coin.symbol}:`, err.message);
+        logger.error({ symbol: coin.symbol, error: err.message }, 'Upsert failed for crypto');
         failed++;
       }
     }
   } catch (err) {
-    console.error('[MarketSync] Crypto batch fetch failed:', err.message);
+    logger.error({ error: err.message }, 'Crypto batch fetch failed');
     failed += symbols.length;
   }
 
@@ -181,17 +182,11 @@ const runQualityCheck = async () => {
   ]);
 
   if (staleResult.rows.length > 0) {
-    console.warn(
-      `[MarketSync] ⚠ ${staleResult.rows.length} stale entries (no update in ${STALE_THRESHOLD_MINUTES}min):`,
-      staleResult.rows.map(r => r.symbol).join(', ')
-    );
+    logger.warn({ lastSync }, 'Market sync already running recently');
   }
 
   if (missingResult.rows.length > 0) {
-    console.warn(
-      `[MarketSync] ⚠ ${missingResult.rows.length} symbols missing from market_data:`,
-      missingResult.rows.map(r => r.symbol).join(', ')
-    );
+    logger.warn({ nextSync: nextSyncTime }, 'Market sync skipped, next scheduled');
   }
 
   return {
@@ -207,17 +202,17 @@ const runQualityCheck = async () => {
  * Each provider runs in parallel. One failure doesn't block the other.
  */
 const runMarketSync = async () => {
-  console.log('[MarketSync] Starting sync...');
+  logger.info('Starting market sync');
   const startTime = Date.now();
 
   const { stocks, cryptos } = await getSymbolsToSync();
 
   if (stocks.length === 0 && cryptos.length === 0) {
-    console.log('[MarketSync] No symbols to sync — portfolios and watchlists are empty.');
+    logger.info('No symbols to sync — portfolios and watchlists are empty');
     return;
   }
 
-  console.log(`[MarketSync] Found ${stocks.length} stock(s), ${cryptos.length} crypto(s).`);
+  logger.info({ stocks: stocks.length, cryptos: cryptos.length }, 'Found symbols to sync');
 
   const [stockResult, cryptoResult] = await Promise.all([
     syncStocks(stocks),
@@ -225,10 +220,7 @@ const runMarketSync = async () => {
   ]);
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(1);
-  console.log(
-    `[MarketSync] Complete — stocks ${stockResult.success}✓ ${stockResult.failed}✗  ` +
-    `crypto ${cryptoResult.success}✓ ${cryptoResult.failed}✗  (${duration}s)`
-  );
+  logger.info({ duration }, 'Market sync complete');
 
   await runQualityCheck();
 
