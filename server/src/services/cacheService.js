@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const redis = require('redis');
 
 // Create Redis client
@@ -5,12 +6,12 @@ const client = redis.createClient({
   url: process.env.REDIS_URL || 'redis://localhost:6379'
 });
 
-client.on('error', (err) => console.error('Redis Client Error', err));
+client.on('error', (err) => logger.error({ error: err.message }, 'Redis client error'));
 
 // Connect to Redis
 (async () => {
   await client.connect();
-  console.log('Redis connected');
+  logger.info('Redis connected');
 })();
 
 /**
@@ -23,7 +24,7 @@ const get = async (key) => {
     const data = await client.get(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Cache get error:', error);
+    logger.error({ error: error.message }, 'Cache get error');
     return null;
   }
 };
@@ -38,7 +39,7 @@ const set = async (key, value, ttl = 60) => {
   try {
     await client.setEx(key, ttl, JSON.stringify(value));
   } catch (error) {
-    console.error('Cache set error:', error);
+    logger.error({ error: error.message }, 'Cache set error');
   }
 };
 
@@ -50,7 +51,7 @@ const del = async (key) => {
   try {
     await client.del(key);
   } catch (error) {
-    console.error('Cache delete error:', error);
+    logger.error({ error: error.message }, 'Cache delete error');
   }
 };
 
