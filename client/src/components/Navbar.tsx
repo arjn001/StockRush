@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 
 function Navbar() {
   const navigate = useNavigate()
+  const [alertsOpen, setAlertsOpen] = useState(false)
 
   const [user, setUser] = useState(() => {
     const raw = localStorage.getItem('user');
@@ -63,6 +64,19 @@ function Navbar() {
         >
           Log Out
         </button>
+        <button
+  type="button"
+  onClick={() => setAlertsOpen(!alertsOpen)}
+  className="relative p-2 rounded-lg hover:bg-surface-alt transition-colors"
+>
+  <span className="text-lg">🔔</span>
+  {alertsOpen && (
+    <div className="absolute right-0 top-10 w-64 rounded-2xl border border-border bg-surface shadow-xl p-4 z-50">
+      <h3 className="text-sm font-semibold text-text mb-3">Price Alerts</h3>
+      <p className="text-xs text-muted">No active alerts. Set alerts from your Watchlist!</p>
+    </div>
+  )}
+</button>
       </div>
     </nav>
   )
