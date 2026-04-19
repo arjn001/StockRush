@@ -8,6 +8,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { buyAsset, sellAsset } from '../services/tradeService';
+import ConfirmOrderModal from './ConfirmOrderModal';
 import type { TradeSide } from '../types/trade';
 
 interface TradePanelProps {
@@ -39,6 +40,7 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
   const parsedDollars = parseFloat(dollars);
   const isValid = !isNaN(parsedDollars) && parsedDollars > 0;
@@ -62,7 +64,12 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
       return;
     }
 
+    setShowModal(true);
+  }
+
+  async function handleConfirm() {
     setLoading(true);
+   
     try {
       const trade = side === 'buy' ? buyAsset : sellAsset;
       const res = await trade({
@@ -88,9 +95,15 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
       setDollars('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Trade failed');
-    } finally {
+     } finally {
+      setShowModal(false);
       setLoading(false);
     }
+  }
+
+  function handleCancel() {
+    setShowModal(false);
+    setLoading(false);
   }
 
   return (
@@ -168,6 +181,17 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
       {/* ── Feedback ─────────────────────────────────────── */}
       {error && <p className="mt-2 text-xs text-red">{error}</p>}
       {success && <p className="mt-2 text-xs text-green">{success}</p>}
+      <ConfirmOrderModal
+        isOpen={showModal}
+        side={side}
+        symbol={symbol}
+        dollars={dollars}
+        quantity={quantity}
+        currentPrice={currentPrice}
+        loading={loading}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />
     </div>
   );
 }
