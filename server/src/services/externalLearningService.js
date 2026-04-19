@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const axios = require('axios');
 const yahooFinance = require('./yahooFinanceAdapter');
 
@@ -341,10 +342,7 @@ async function fetchExternalResources(focus = '') {
             try {
               marketContext = await yahooFinance.fetchStockPrice(resolvedAsset.symbol);
             } catch (marketError) {
-              console.error(
-                `Market context lookup failed for ${resource.id} (${resolvedAsset.symbol}):`,
-                marketError.message
-              );
+              logger.error({ resourceId: resource.id, error: error.message }, 'External learning resource error');
             }
 
             if (!marketContext && resolvedAsset.symbol !== resource.fallbackTicker) {
@@ -362,10 +360,7 @@ async function fetchExternalResources(focus = '') {
                 resolvedAsset.matchedOn = fallbackResolution.matchedOn;
                 resolvedAsset.resolutionSource = fallbackResolution.resolutionSource;
               } catch (fallbackError) {
-                console.error(
-                  `Fallback market context lookup failed for ${resource.id} (${resource.fallbackTicker}):`,
-                  fallbackError.message
-                );
+                logger.error({ resourceId: resource.id, error: error.message }, 'Failed to fetch external learning resource');
               }
             }
 
@@ -387,7 +382,7 @@ async function fetchExternalResources(focus = '') {
           })
         );
       } catch (error) {
-        console.error(`External learning resource error for ${resource.id}:`, error.message);
+        logger.error({ resourceId: resource.id, error: error.message }, 'External learning resource error');
         return [
           {
           id: resource.id,
