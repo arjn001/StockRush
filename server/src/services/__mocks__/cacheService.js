@@ -4,7 +4,7 @@ const cacheService = {
   del: jest.fn(),
   client: {
     zAdd: jest.fn(),
-    zRangeByScoreWithScores: jest.fn().mockResolvedValue([]),
+    zRangeByScore: jest.fn().mockResolvedValue([]),
     zRem: jest.fn(),
     del: jest.fn(),
   },
