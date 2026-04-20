@@ -46,12 +46,19 @@ function createBroadcastChannel({ io }) {
     socket.emit(EVENTS.PRICE_ERROR, errorPayload);
   }
 
+  // Directed send to all sockets belonging to a specific user.
+  // Used for alert notifications that target a user, not a symbol room.
+  function sendAlertToUser(userId, payload) {
+    io.to(`user:${userId}`).emit(EVENTS.ALERT_TRIGGERED, payload);
+  }
+
   return {
     roomName,
     broadcast,
     broadcastError,
     sendSnapshot,
     sendError,
+    sendAlertToUser,
   };
 }
 
