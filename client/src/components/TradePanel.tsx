@@ -8,6 +8,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { buyAsset, sellAsset } from '../services/tradeService';
+import ConfirmOrderModal from './ConfirmOrderModal';
+import { toast } from 'sonner';
 import type { TradeSide } from '../types/trade';
 
 interface TradePanelProps {
@@ -37,8 +39,7 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
   const [side, setSide] = useState<TradeSide>('buy');
   const [dollars, setDollars] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
   const parsedDollars = parseFloat(dollars);
   const isValid = !isNaN(parsedDollars) && parsedDollars > 0;
@@ -48,21 +49,22 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
 
   function handleSideChange(newSide: TradeSide) {
     setSide(newSide);
-    setError(null);
-    setSuccess(null);
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setError(null);
-    setSuccess(null);
 
     if (!isValid) {
-      setError('Enter a dollar amount greater than $0');
+      toast.error('Enter a dollar amount greater than $0');
       return;
     }
 
+    setShowModal(true);
+  }
+
+  async function handleConfirm() {
     setLoading(true);
+   
     try {
       const trade = side === 'buy' ? buyAsset : sellAsset;
       const res = await trade({
@@ -82,15 +84,19 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
 
       window.dispatchEvent(new CustomEvent('stockrush:trade-executed'));
 
-      setSuccess(
-        `${isBuy ? 'Bought' : 'Sold'} ${res.trade.quantity} ${symbol.toUpperCase()} for ${formatUSD(res.trade.total)}`
-      );
+      toast.success(`${isBuy ? 'Bought' : 'Sold'} ${res.trade.quantity} ${symbol.toUpperCase()} for ${formatUSD(res.trade.total)}`);
       setDollars('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Trade failed');
-    } finally {
+      toast.error(err instanceof Error ? err.message : 'Trade failed');
+     } finally {
+      setShowModal(false);
       setLoading(false);
     }
+  }
+
+  function handleCancel() {
+    setShowModal(false);
+    setLoading(false);
   }
 
   return (
@@ -133,8 +139,6 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
             value={dollars}
             onChange={(e) => {
               setDollars(e.target.value);
-              setError(null);
-              setSuccess(null);
             }}
             className="w-28 rounded-lg bg-transparent border border-border pl-6 pr-2 py-1.5 text-xs text-text
                        placeholder:text-muted/40 focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue
@@ -166,8 +170,17 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
       </form>
 
       {/* ── Feedback ─────────────────────────────────────── */}
-      {error && <p className="mt-2 text-xs text-red">{error}</p>}
-      {success && <p className="mt-2 text-xs text-green">{success}</p>}
+      <ConfirmOrderModal
+        isOpen={showModal}
+        side={side}
+        symbol={symbol}
+        dollars={dollars}
+        quantity={quantity}
+        currentPrice={currentPrice}
+        loading={loading}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+      />
     </div>
   );
 }
