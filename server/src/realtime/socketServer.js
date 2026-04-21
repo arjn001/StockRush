@@ -56,6 +56,12 @@ function createSocketServer({
     // is keyed by "marketType:symbol" for O(1) dedup and also stores
     // the structured pair so disconnect cleanup can call registry.remove
     // without re-parsing the key.
+    // Join per-user room for directed notifications (alerts, etc.).
+    // Socket.IO auto-cleans room membership on disconnect.
+    if (socket.data.user && socket.data.user.id) {
+      socket.join(`user:${socket.data.user.id}`);
+    }
+
     socket.data.subscriptions = new Map();
     socket.data.subscribeCount = 0;
     socket.data.subscribeWindowStart = Date.now();

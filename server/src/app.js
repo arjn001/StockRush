@@ -148,7 +148,7 @@ function bootstrapRealtime(httpServer) {
 
   logger.info('Socket.IO attached at /api/socket.io');
 
-  return { io, orchestrator };
+  return { io, orchestrator, broadcast };
 }
 
 module.exports = app;
