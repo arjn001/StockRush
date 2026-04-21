@@ -47,6 +47,17 @@
  */
 
 /**
+ * @typedef {Object} AlertTriggeredPayload
+ * @property {'price_alert'} type
+ * @property {string} symbol
+ * @property {MarketType} marketType
+ * @property {number} alertPrice        - The threshold the user set.
+ * @property {number} currentPrice      - The market price that crossed it.
+ * @property {'above' | 'below'} direction
+ * @property {string} triggeredAt       - ISO 8601 timestamp.
+ */
+
+/**
  * @typedef {Object} PriceErrorPayload
  * @property {MarketType} marketType
  * @property {string} symbol
@@ -89,6 +100,12 @@ const EVENTS = Object.freeze({
   // Server → individual socket (subscribe-time errors) or room (upstream
   // errors affecting every subscriber of a symbol). Payload: PriceErrorPayload.
   PRICE_ERROR: 'price:error',
+
+  // Server → per-user room `user:${userId}`. Payload: AlertTriggeredPayload.
+  // Emitted when a price alert fires. Delivered only to sockets belonging
+  // to the user who owns the alert. If the user is offline the event is
+  // silently dropped — the DB still records triggered_at.
+  ALERT_TRIGGERED: 'alert:triggered',
 });
 
 module.exports = {

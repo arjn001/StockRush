@@ -7,5 +7,6 @@ const authMiddleware = require('../middleware/authMiddleware');
 router.get('/', authMiddleware, watchlistController.getWatchlist);
 router.post('/', authMiddleware, watchlistController.addToWatchlist);
 router.delete('/:symbol', authMiddleware, watchlistController.removeFromWatchlist);
+router.patch('/:symbol/alert', authMiddleware, watchlistController.updateAlert);
 
 module.exports = router;

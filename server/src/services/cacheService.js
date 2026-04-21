@@ -55,4 +55,4 @@ const del = async (key) => {
   }
 };
 
-module.exports = { get, set, del };
+module.exports = { get, set, del, client };
