@@ -11,6 +11,7 @@
  * Author: Aleena
  */
 
+const logger = require('../config/logger');
 const db = require('../config/db');
 const { getStockPrice, getCryptoPrice } = require('./marketService');
 const { symbolToCoinId } = require('../utils/symbolMapper');
@@ -55,7 +56,10 @@ const calculateUserPortfolioValue = async (userId, balance) => {
         }
       }
     } catch (err) {
-      console.error(`[Snapshot] Failed to fetch price for ${holding.symbol}, using cost basis fallback:`, err.message);
+      logger.error(
+        { userId, symbol: holding.symbol, errorMessage: err.message },
+        'Failed to fetch price for holding, using cost basis fallback'
+      );
       // Fallback to cost basis so the snapshot still gets a reasonable value
       const fallback = await db.query(
         'SELECT avg_buy_price FROM portfolios WHERE user_id = $1 AND symbol = $2',
@@ -77,7 +81,7 @@ const calculateUserPortfolioValue = async (userId, balance) => {
  * doesn't block the rest.
  */
 const runDailySnapshot = async () => {
-  console.log('[Snapshot] Starting daily portfolio snapshot...');
+  logger.info('Starting daily portfolio snapshot');
   const startTime = Date.now();
 
   // Get all users
@@ -102,13 +106,19 @@ const runDailySnapshot = async () => {
 
       successCount++;
     } catch (err) {
-      console.error(`[Snapshot] Failed for user ${user.id}:`, err.message);
+      logger.error(
+        { userId: user.id, errorMessage: err.message },
+        'Snapshot failed for user'
+      );
       failCount++;
     }
   }
 
   const duration = ((Date.now() - startTime) / 1000).toFixed(1);
-  console.log(`[Snapshot] Complete — ${successCount} succeeded, ${failCount} failed (${duration}s)`);
+  logger.info(
+    { successCount, failCount, duration },
+    'Snapshot complete'
+  );
 
   return { successCount, failCount, duration };
 };

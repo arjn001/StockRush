@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const axios = require('axios');
 const cache = require('./cacheService');
 
@@ -17,7 +18,7 @@ const getCryptoList = async (page = 1, limit = 20, search = '') => {
   // Check cache first
   const cached = await cache.get(cacheKey);
   if (cached) {
-    console.log(' Cache hit: crypto list');
+    logger.debug({ cacheKey }, 'Cache hit: crypto list');
     return cached;
   }
 
@@ -59,7 +60,7 @@ const getCryptoList = async (page = 1, limit = 20, search = '') => {
 
     return filtered;
   } catch (error) {
-    console.error('CoinGecko API error:', error.message);
+    logger.error({ error: error.message }, 'CoinGecko API error');
     return [];
   }
 };
@@ -75,7 +76,7 @@ const getCryptoPrice = async (symbol) => {
   // Check cache first
   const cached = await cache.get(cacheKey);
   if (cached) {
-    console.log(`Cache hit: ${symbol} price`);
+    logger.debug({ symbol }, 'Cache hit: crypto price');
     return cached;
   }
 
@@ -110,7 +111,7 @@ const getCryptoPrice = async (symbol) => {
 
     return normalized;
   } catch (error) {
-    console.error(`CoinGecko price error for ${symbol}:`, error.message);
+    logger.error({ symbol, error: error.message }, 'CoinGecko price error');
     return null;
   }
 };
@@ -127,7 +128,7 @@ const getCryptoHistory = async (symbol, range = '7d') => {
   // Check cache first
   const cached = await cache.get(cacheKey);
   if (cached) {
-    console.log(`Cache hit: ${symbol} history`);
+    logger.debug({ symbol }, 'Cache hit: crypto history');
     return cached;
   }
 
@@ -161,7 +162,7 @@ const getCryptoHistory = async (symbol, range = '7d') => {
 
     return normalized;
   } catch (error) {
-    console.error(`CoinGecko history error for ${symbol}:`, error.message);
+    logger.error({ symbol, error: error.message }, 'CoinGecko history error');
     return [];
   }
 };

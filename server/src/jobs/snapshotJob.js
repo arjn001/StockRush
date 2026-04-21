@@ -12,6 +12,7 @@
  */
 
 const cron = require('node-cron');
+const logger = require('../config/logger');
 const { runDailySnapshot } = require('../services/snapshotService');
 
 // Run every day at 11:59 PM
@@ -20,23 +21,23 @@ const CRON_SCHEDULE = '59 23 * * *';
 const startSnapshotJob = () => {
   // Schedule the recurring job
   cron.schedule(CRON_SCHEDULE, async () => {
-    console.log('[SnapshotJob] Triggered by cron schedule');
+    logger.info('Snapshot triggered by cron schedule');
     try {
       await runDailySnapshot();
     } catch (err) {
-      console.error('[SnapshotJob] Cron execution failed:', err.message);
+      logger.error({ error: err.message }, 'Snapshot cron execution failed');
     }
   });
 
-  console.log('[SnapshotJob] Scheduled — runs daily at 11:59 PM');
+  logger.info('Snapshot scheduled to run daily at 11:59 PM');
 
   // Run once on startup (catches missed snapshots if server was down at midnight)
   setTimeout(async () => {
-    console.log('[SnapshotJob] Running startup snapshot...');
+    logger.info('Running startup snapshot');
     try {
       await runDailySnapshot();
     } catch (err) {
-      console.error('[SnapshotJob] Startup snapshot failed:', err.message);
+      logger.error({ error: err.message }, 'Startup snapshot failed');
     }
   }, 5000); // 5 second delay to let DB connections initialize
 };

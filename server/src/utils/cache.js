@@ -1,11 +1,12 @@
 const { createClient } = require('redis');
+const logger = require('../config/logger');
 
 const redisClient = createClient({
   url: process.env.REDIS_URL || 'redis://localhost:6379',
 });
 
-redisClient.on('error', (err) => console.error('Redis error:', err));
-redisClient.on('connect', () => console.log('Connected to Redis'));
+redisClient.on('error', (err) => logger.error({ error: err.message }, 'Redis error'));
+redisClient.on('connect', () => logger.info('Connected to Redis'));
 
 const connectRedis = async () => {
   if (!redisClient.isOpen) {
@@ -19,7 +20,7 @@ const get = async (key) => {
     const data = await redisClient.get(key);
     return data ? JSON.parse(data) : null;
   } catch (error) {
-    console.error('Redis get error:', error);
+    logger.error({ key, error: error.message }, 'Redis get error');
     return null;
   }
 };
@@ -29,7 +30,7 @@ const set = async (key, data, ttlSeconds) => {
       await connectRedis();
       await redisClient.set(key, JSON.stringify(data), { EX: ttlSeconds });
     } catch (error) {
-      console.error('Redis set error:', error);
+      logger.error({ key, ttlSeconds, error: error.message }, 'Redis set error');
     }
   };
   
@@ -38,7 +39,7 @@ const set = async (key, data, ttlSeconds) => {
       await connectRedis();
       await redisClient.del(key);
     } catch (error) {
-      console.error('Redis del error:', error);
+      logger.error({ key, error: error.message }, 'Redis del error');
     }
   };
   

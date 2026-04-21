@@ -1,3 +1,4 @@
+const logger = require('../config/logger');
 const yahooFinance = require('../services/yahooFinanceAdapter');
 const coinGeckoService = require('../services/coinGeckoService');
 
@@ -22,7 +23,7 @@ const getCryptoMarkets = async (req, res) => {
       total: markets.length,
     });
   } catch (error) {
-    console.error('Error fetching crypto markets:', error);
+    logger.error({ error: error.message }, 'Error fetching crypto markets');
     res.status(500).json({ error: 'Failed to fetch crypto markets' });
   }
 };
@@ -62,7 +63,7 @@ const getStockMarkets = async (req, res) => {
 
     res.json({ markets: results });
   } catch (error) {
-    console.error('Error fetching stock markets:', error);
+    logger.error({ error: error.message }, 'Error fetching stock markets');
     res.status(500).json({ error: 'Failed to fetch stock markets' });
   }
 };
@@ -98,7 +99,7 @@ const getPrice = async (req, res) => {
 
     res.json(data);
   } catch (error) {
-    console.error('Error fetching price:', error);
+    logger.error({ error: error.message }, 'Error fetching price');
     res.status(500).json({ error: 'Failed to fetch price' });
   }
 };
@@ -133,7 +134,7 @@ const getHistory = async (req, res) => {
       prices,
     });
   } catch (error) {
-    console.error('Error fetching history:', error);
+    logger.error({ error: error.message }, 'Error fetching history');
     res.status(500).json({ error: 'Failed to fetch price history' });
   }
 };
@@ -161,7 +162,7 @@ const search = async (req, res) => {
 
     res.json({ results });
   } catch (error) {
-    console.error('Error searching assets:', error);
+    logger.error({ error: error.message }, 'Error searching assets');
     res.status(500).json({ error: 'Failed to search assets' });
   }
 };

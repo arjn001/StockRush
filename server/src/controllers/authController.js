@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const logger = require('../config/logger');
 const db = require('../config/db');
 
 const register = async (req, res) => {
@@ -77,7 +78,7 @@ const register = async (req, res) => {
     });
 
 } catch (error) {
-    console.error('Registration error:', error);
+    logger.error({ error: error.message }, 'Registration error');
     res.status(500).json({ error: 'Internal server error' });
 }
 };
@@ -161,7 +162,7 @@ res.status(200).json({
 });
 
 } catch (error) {
-console.error('Login error:', error);
+logger.error({ error: error.message }, 'Login error');
 res.status(500).json({ error: 'Internal server error' });
 }
 };       
@@ -200,7 +201,7 @@ const me = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Get me error:', error);
+    logger.error({ error: error.message }, 'Get me error');
     res.status(500).json({ error: 'Internal server error' });
   }
 };

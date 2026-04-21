@@ -5,6 +5,7 @@
  * Author: Arjun
  */
 
+const logger = require('../config/logger');
 const portfolioService = require('../services/portfolioService');
 const cache = require('../services/cacheService');
 const CACHE_TTL = 30;
@@ -25,7 +26,7 @@ const holdings = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json({ holdings: data });
   } catch (err) {
-    console.error('Holdings error:', err.message);
+    logger.error({ error: err.message }, 'Holdings error');
     return res.status(500).json({ error: 'Failed to fetch holdings' });
   }
 };
@@ -43,7 +44,7 @@ const summary = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json(data);
   } catch (err) {
-    console.error('Summary error:', err.message);
+    logger.error({ error: err.message }, 'Summary error');
     return res.status(500).json({ error: 'Failed to fetch portfolio summary' });
   }
 };
@@ -57,7 +58,7 @@ const history = async (req, res) => {
     const data = await portfolioService.getTradeHistory(req.user.id);
     return res.json({ trades: data });
   } catch (err) {
-    console.error('Trade history error:', err.message);
+    logger.error({ error: err.message }, 'Trade history error');
     return res.status(500).json({ error: 'Failed to fetch trade history' });
   }
 };
@@ -71,7 +72,7 @@ const snapshots = async (req, res) => {
     const data = await portfolioService.getSnapshots(req.user.id);
     return res.json({ snapshots: data });
   } catch (err) {
-    console.error('Snapshots error:', err.message);
+    logger.error({ error: err.message }, 'Snapshots error');
     return res.status(500).json({ error: 'Failed to fetch portfolio snapshots' });
   }
 };

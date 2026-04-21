@@ -5,6 +5,7 @@
  */
 
 const axios = require('axios');
+const logger = require('../config/logger');
 const cache = require('./cache');
 
 const BASE_URL = 'https://api.coingecko.com/api/v3';
@@ -18,7 +19,7 @@ const CACHE_TTL = 86400; // 24 hours
  */
 const buildSymbolMap = async () => {
   try {
-    console.log('[SymbolMapper] Fetching crypto list from CoinGecko...');
+    logger.info('Fetching crypto list from CoinGecko');
     
     const response = await axios.get(`${BASE_URL}/coins/markets`, {
       params: {
@@ -37,14 +38,14 @@ const buildSymbolMap = async () => {
       symbolMap[coin.symbol.toUpperCase()] = coin.id;
     });
 
-    console.log(`[SymbolMapper] Built map with ${Object.keys(symbolMap).length} crypto symbols`);
+    logger.info({ symbolCount: Object.keys(symbolMap).length }, 'Built crypto symbol map');
     
     // Cache for 24 hours
     await cache.set(CACHE_KEY, symbolMap, CACHE_TTL);
     
     return symbolMap;
   } catch (error) {
-    console.error('[SymbolMapper] Failed to build symbol map:', error.message);
+    logger.error({ error: error.message }, 'Failed to build symbol map');
     return {}; // Return empty map on error
   }
 };
@@ -58,14 +59,14 @@ const getSymbolMap = async () => {
     // Try to get from cache first
     const cached = await cache.get(CACHE_KEY);
     if (cached && Object.keys(cached).length > 0) {
-      console.log('[SymbolMapper] Using cached symbol map');
+      logger.debug('Using cached symbol map');
       return cached;
     }
 
     // Cache miss or empty → fetch fresh
     return await buildSymbolMap();
   } catch (error) {
-    console.error('[SymbolMapper] Error getting symbol map:', error.message);
+    logger.error({ error: error.message }, 'Error getting symbol map');
     return {};
   }
 };

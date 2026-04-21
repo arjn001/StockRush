@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 
 function Navbar() {
   const navigate = useNavigate()
-  const [alertsOpen, setAlertsOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const [user, setUser] = useState(() => {
     const raw = localStorage.getItem('user');
@@ -28,14 +28,17 @@ function Navbar() {
 
   const link = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors ${isActive ? 'text-blue' : 'text-muted hover:text-text'}`
-
+  const mobileLink = ({ isActive }: { isActive: boolean }) =>
+  `block px-4 py-3 text-sm font-medium rounded-xl transition-colors ${isActive ? 'text-blue bg-blue/10' : 'text-muted hover:text-text hover:bg-surface-alt'}`
+ 
   return (
-    <nav className="bg-surface border-b border-border px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+ <nav className="bg-surface border-b border-border px-6 py-3 sticky top-0 z-50">
+ <div className="flex items-center justify-between">
       <div className="text-lg font-extrabold tracking-tight">
         Stock<span className="text-blue">Rush</span>
       </div>
 
-      <div className="flex items-center gap-6">
+      <div className="hidden md:flex items-center gap-6">
         <NavLink to="/dashboard"   end className={link}>Dashboard</NavLink>
         <NavLink to="/learn"           className={link}>Learn</NavLink>
         <NavLink to="/markets"         className={link}>Markets</NavLink>
@@ -44,7 +47,7 @@ function Navbar() {
         <NavLink to="/leaderboard"     className={link}>Leaderboard</NavLink>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="hidden md:flex items-center gap-4">
         {user && (
           <>
             <div className="px-3 py-1.5 rounded-lg border border-green/20 bg-green/5 text-right">
@@ -64,20 +67,27 @@ function Navbar() {
         >
           Log Out
         </button>
-        <button
-  type="button"
-  onClick={() => setAlertsOpen(!alertsOpen)}
-  className="relative p-2 rounded-lg hover:bg-surface-alt transition-colors"
->
-  <span className="text-lg">🔔</span>
-  {alertsOpen && (
-    <div className="absolute right-0 top-10 w-64 rounded-2xl border border-border bg-surface shadow-xl p-4 z-50">
-      <h3 className="text-sm font-semibold text-text mb-3">Price Alerts</h3>
-      <p className="text-xs text-muted">No active alerts. Set alerts from your Watchlist!</p>
-    </div>
-  )}
-</button>
       </div>
+      <button
+          type="button"
+          onClick={() => setMenuOpen(!menuOpen)}
+          className="md:hidden flex flex-col gap-1.5 p-2 rounded-lg hover:bg-surface-alt transition-colors"
+        >
+          <span className={`block h-0.5 w-5 bg-text transition-transform ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />
+          <span className={`block h-0.5 w-5 bg-text transition-opacity ${menuOpen ? 'opacity-0' : ''}`} />
+          <span className={`block h-0.5 w-5 bg-text transition-transform ${menuOpen ? '-rotate-45 -translate-y-2' : ''}`} />
+        </button>
+      </div>
+      {menuOpen && (
+        <div className="md:hidden mt-3 pb-3 space-y-1 border-t border-border pt-3">
+          <NavLink to="/dashboard" end className={mobileLink} onClick={() => setMenuOpen(false)}>Dashboard</NavLink>
+          <NavLink to="/learn" className={mobileLink} onClick={() => setMenuOpen(false)}>Learn</NavLink>
+          <NavLink to="/markets" className={mobileLink} onClick={() => setMenuOpen(false)}>Markets</NavLink>
+          <NavLink to="/portfolio" className={mobileLink} onClick={() => setMenuOpen(false)}>Portfolio</NavLink>
+          <NavLink to="/watchlist" className={mobileLink} onClick={() => setMenuOpen(false)}>Watchlist</NavLink>
+          <NavLink to="/leaderboard" className={mobileLink} onClick={() => setMenuOpen(false)}>Leaderboard</NavLink>
+        </div>
+      )}
     </nav>
   )
 }

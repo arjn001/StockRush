@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const logger = require('../config/logger');
 const { redisClient } = require('../utils/cache');
 
 /**
@@ -34,7 +35,7 @@ async function ready(req, res) {
         redisStatus = 'connected';
       }
     } catch (err) {
-      console.error('Redis health check failed:', err.message);
+      logger.error({ error: err.message }, 'Redis health check failed');
       redisStatus = 'disconnected';
     }
 
@@ -48,7 +49,7 @@ async function ready(req, res) {
       timestamp: new Date().toISOString()
     });
   } catch (err) {
-    console.error('Health check error:', err);
+    logger.error({ error: err.message, stack: err.stack }, 'Health check error');
     res.status(503).json({
       ready: false,
       database: 'disconnected',
