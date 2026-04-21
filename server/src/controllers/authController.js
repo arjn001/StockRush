@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const logger = require('../config/logger');
 const db = require('../config/db');
+const { getPreferences, updatePreferences } = require('../services/preferenceService');
 
 const register = async (req, res) => {
   try {
@@ -206,4 +207,55 @@ const me = async (req, res) => {
   }
 };
 
-module.exports = { register, login, me };
+/**
+ * GET /api/v1/auth/me/preferences
+ * Returns the authenticated user's preferences merged with defaults.
+ * Angelica uses this to initialise UI settings on app load.
+ */
+const getMyPreferences = async (req, res) => {
+  try {
+    const preferences = await getPreferences(req.user.id);
+
+    if (!preferences) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    return res.status(200).json({ preferences });
+  } catch (error) {
+    logger.error({ error: error.message }, 'Get preferences error');
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+/**
+ * PATCH /api/v1/auth/me/preferences
+ * Merges the request body into the user's stored preferences.
+ * Only the keys sent are updated — other preferences are preserved.
+ * Angelica sends only the key that changed, e.g. { "theme": "light" }.
+ */
+const updateMyPreferences = async (req, res) => {
+  try {
+    const updates = req.body;
+
+    if (!updates || typeof updates !== 'object' || Array.isArray(updates)) {
+      return res.status(400).json({ error: 'Request body must be a JSON object' });
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ error: 'No preferences provided to update' });
+    }
+
+    const preferences = await updatePreferences(req.user.id, updates);
+
+    if (!preferences) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    return res.status(200).json({ preferences });
+  } catch (error) {
+    logger.error({ error: error.message }, 'Update preferences error');
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+};
+
+module.exports = { register, login, me, getMyPreferences, updateMyPreferences };
