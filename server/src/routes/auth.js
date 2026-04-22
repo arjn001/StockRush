@@ -2,9 +2,11 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { validate } = require('../middleware/validate');
+const { registerBody, loginBody } = require('../validation/authSchemas');
 
-router.post('/register', authController.register);
-router.post('/login', authController.login);
+router.post('/register', validate({ body: registerBody }), authController.register);
+router.post('/login', validate({ body: loginBody }), authController.login);
 router.get('/me', authMiddleware, authController.me);
 
 // User preferences — STOCK-159
