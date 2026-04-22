@@ -40,3 +40,71 @@ function SettingsPage() {
             ))}
           </div>
         </div>
+
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Density</h2>
+          <div className="flex gap-3">
+            {['compact', 'comfortable'].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDensity(d)}
+                className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
+                  density === d ? 'bg-blue text-white border-blue' : 'border-border text-muted hover:text-text'
+                }`}
+              >
+                {d.charAt(0).toUpperCase() + d.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Font Size</h2>
+          <div className="flex gap-3">
+            {['small', 'medium', 'large'].map((f) => (
+              <button
+                key={f}
+                type="button"
+                onClick={() => setFontSize(f)}
+                className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
+                  fontSize === f ? 'bg-blue text-white border-blue' : 'border-border text-muted hover:text-text'
+                }`}
+              >
+                {f.charAt(0).toUpperCase() + f.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Default Landing Page</h2>
+          <div className="flex gap-3 flex-wrap">
+            {['dashboard', 'markets', 'portfolio', 'watchlist'].map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setDefaultPage(p)}
+                className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
+                  defaultPage === p ? 'bg-blue text-white border-blue' : 'border-border text-muted hover:text-text'
+                }`}
+              >
+                {p.charAt(0).toUpperCase() + p.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleSave}
+          className="w-full rounded-xl bg-blue px-4 py-3 text-sm font-semibold text-white hover:bg-blue/90 transition-colors"
+        >
+          Save Preferences
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default SettingsPage;
