@@ -20,6 +20,10 @@ const { startSnapshotJob } = require('./jobs/snapshotJob');
 
 const app = express();
 
+// Trust the first proxy hop so req.ip and
+// rate-limit keys reflect the real client address, not the proxy.
+app.set('trust proxy', 1);
+
 // CORS configuration - restrict to allowed origins only
 const corsOptions = {
   origin: (origin, callback) => {
@@ -45,6 +49,10 @@ app.use(helmet());
 app.use(cors(corsOptions));
 app.use(pinoHttp({ logger }));
 app.use(express.json());
+
+// Rate limit every /api/v1/* request before it reaches a route handler.
+const { generalLimiter } = require('./middleware/rateLimiter');
+app.use('/api/v1', generalLimiter);
 
 // Routes
 app.use('/api/v1/auth', authRoutes);
