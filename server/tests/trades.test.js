@@ -144,6 +144,7 @@ describe('POST /api/v1/trades/buy', () => {
       });
 
     expect(response.status).toBe(401);
+    expect(response.body.code).toBe('UNAUTHORIZED');
   });
 });
 
@@ -247,5 +248,6 @@ describe('POST /api/v1/trades/sell', () => {
       });
 
     expect(response.status).toBe(401);
+    expect(response.body.code).toBe('UNAUTHORIZED');
   });
 });
