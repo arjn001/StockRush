@@ -70,7 +70,11 @@ describe('POST /api/v1/trades/buy', () => {
       });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toBe('symbol, market_type, quantity and price are required');
+    expect(response.body.code).toBe('VALIDATION_FAILED');
+    const paths = response.body.details.map((d) => d.path);
+    expect(paths).toEqual(
+      expect.arrayContaining(['market_type', 'quantity', 'price'])
+    );
   });
 
   test('Should return 400 if quantity is 0 or negative', async () => {
@@ -85,7 +89,10 @@ describe('POST /api/v1/trades/buy', () => {
       });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toBe('quantity and price must be greater than 0');
+    expect(response.body.code).toBe('VALIDATION_FAILED');
+    expect(response.body.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path: 'quantity' })])
+    );
   });
 
   test('Should return 400 if market_type is invalid', async () => {
@@ -100,7 +107,10 @@ describe('POST /api/v1/trades/buy', () => {
       });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toBe('market_type must be stock or crypto');
+    expect(response.body.code).toBe('VALIDATION_FAILED');
+    expect(response.body.details).toEqual(
+      expect.arrayContaining([expect.objectContaining({ path: 'market_type' })])
+    );
   });
 
   test('Should return 400 if user has insufficient balance', async () => {
@@ -120,6 +130,7 @@ describe('POST /api/v1/trades/buy', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error).toBe('Insufficient balance');
+    expect(response.body.code).toBe('INSUFFICIENT_BALANCE');
   });
 
   test('Should return 401 if no token is provided', async () => {
@@ -186,6 +197,7 @@ describe('POST /api/v1/trades/sell', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error).toContain("don't own");
+    expect(response.body.code).toBe('INSUFFICIENT_HOLDINGS');
   });
 
   test('Should return 400 if insufficient holdings', async () => {
@@ -205,6 +217,7 @@ describe('POST /api/v1/trades/sell', () => {
 
     expect(response.status).toBe(400);
     expect(response.body.error).toBe('Insufficient holdings');
+    expect(response.body.code).toBe('INSUFFICIENT_HOLDINGS');
   });
 
   test('Should return 400 if required fields are missing', async () => {
@@ -216,7 +229,11 @@ describe('POST /api/v1/trades/sell', () => {
       });
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toBe('symbol, market_type, quantity and price are required');
+    expect(response.body.code).toBe('VALIDATION_FAILED');
+    const paths = response.body.details.map((d) => d.path);
+    expect(paths).toEqual(
+      expect.arrayContaining(['market_type', 'quantity', 'price'])
+    );
   });
 
   test('Should return 401 if no token provided', async () => {
