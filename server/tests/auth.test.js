@@ -67,11 +67,13 @@ describe('POST /api/v1/auth/register', () => {
           email: 'test@example.com'
           // Missing username and password
         });
-  
+
       expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Username, email, and password are required');
+      expect(response.body.code).toBe('VALIDATION_FAILED');
+      const paths = response.body.details.map((d) => d.path);
+      expect(paths).toEqual(expect.arrayContaining(['username', 'password']));
     });
-  
+
     test('Should return 400 if username format is invalid', async () => {
       const response = await request(app)
         .post('/api/v1/auth/register')
@@ -80,11 +82,14 @@ describe('POST /api/v1/auth/register', () => {
           email: 'test@example.com',
           password: 'SecurePass123!'
         });
-  
+
       expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Username must be 3-50 characters, alphanumeric and underscores only');
+      expect(response.body.code).toBe('VALIDATION_FAILED');
+      expect(response.body.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ path: 'username' })])
+      );
     });
-  
+
     test('Should return 400 if email format is invalid', async () => {
       const response = await request(app)
         .post('/api/v1/auth/register')
@@ -93,11 +98,14 @@ describe('POST /api/v1/auth/register', () => {
           email: 'invalid-email', // Invalid format
           password: 'SecurePass123!'
         });
-  
+
       expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Please provide a valid email address');
+      expect(response.body.code).toBe('VALIDATION_FAILED');
+      expect(response.body.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ path: 'email' })])
+      );
     });
-  
+
     test('Should return 400 if password is too weak', async () => {
       const response = await request(app)
         .post('/api/v1/auth/register')
@@ -106,17 +114,20 @@ describe('POST /api/v1/auth/register', () => {
           email: 'test@example.com',
           password: 'weak' // No uppercase, no number, too short
         });
-  
+
       expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Password must be at least 8 characters with uppercase, lowercase, and a number');
+      expect(response.body.code).toBe('VALIDATION_FAILED');
+      expect(response.body.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ path: 'password' })])
+      );
     });
-  
+
     test('Should return 409 if email already exists', async () => {
       // Mock email already exists
       db.query.mockResolvedValueOnce({
         rows: [{ id: 'existing-id' }]
       });
-  
+
       const response = await request(app)
         .post('/api/v1/auth/register')
         .send({
@@ -124,17 +135,18 @@ describe('POST /api/v1/auth/register', () => {
           email: 'existing@example.com',
           password: 'SecurePass123!'
         });
-  
+
       expect(response.status).toBe(409);
       expect(response.body.error).toBe('An account with this email already exists');
+      expect(response.body.code).toBe('CONFLICT');
     });
-  
+
     test('Should return 409 if username already exists', async () => {
       // Mock email check passes, username exists
       db.query
         .mockResolvedValueOnce({ rows: [] }) // Email not found
         .mockResolvedValueOnce({ rows: [{ id: 'existing-id' }] }); // Username found
-  
+
       const response = await request(app)
         .post('/api/v1/auth/register')
         .send({
@@ -142,9 +154,10 @@ describe('POST /api/v1/auth/register', () => {
           email: 'test@example.com',
           password: 'SecurePass123!'
         });
-  
+
       expect(response.status).toBe(409);
       expect(response.body.error).toBe('This username is already taken');
+      expect(response.body.code).toBe('CONFLICT');
     });
   });
 
@@ -194,11 +207,14 @@ describe('POST /api/v1/auth/register', () => {
           email: 'test@example.com'
           // Missing password
         });
-  
+
       expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Email and password are required');
+      expect(response.body.code).toBe('VALIDATION_FAILED');
+      expect(response.body.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ path: 'password' })])
+      );
     });
-  
+
     test('Should return 400 if email format is invalid', async () => {
       const response = await request(app)
         .post('/api/v1/auth/login')
@@ -206,29 +222,33 @@ describe('POST /api/v1/auth/register', () => {
           email: 'invalid-email',
           password: 'SecurePass123!'
         });
-  
+
       expect(response.status).toBe(400);
-      expect(response.body.error).toBe('Please provide a valid email address');
+      expect(response.body.code).toBe('VALIDATION_FAILED');
+      expect(response.body.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ path: 'email' })])
+      );
     });
-  
+
     test('Should return 401 if email does not exist', async () => {
       // Mock no user found
       db.query.mockResolvedValueOnce({ rows: [] });
-  
+
       const response = await request(app)
         .post('/api/v1/auth/login')
         .send({
           email: 'nonexistent@example.com',
           password: 'SecurePass123!'
         });
-  
+
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Invalid email or password');
+      expect(response.body.code).toBe('INVALID_CREDENTIALS');
     });
-  
+
     test('Should return 401 if password is incorrect', async () => {
       const hashedPassword = await bcrypt.hash('CorrectPass123!', 10);
-      
+
       // Mock database returning a user
       db.query.mockResolvedValueOnce({
         rows: [{
@@ -242,16 +262,17 @@ describe('POST /api/v1/auth/register', () => {
           created_at: new Date()
         }]
       });
-  
+
       const response = await request(app)
         .post('/api/v1/auth/login')
         .send({
           email: 'test@example.com',
           password: 'WrongPassword123!' // Wrong password
         });
-  
+
       expect(response.status).toBe(401);
       expect(response.body.error).toBe('Invalid email or password');
+      expect(response.body.code).toBe('INVALID_CREDENTIALS');
     });
   
     test('Should not reveal whether email or password was wrong', async () => {
