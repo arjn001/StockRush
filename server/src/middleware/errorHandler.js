@@ -1,41 +1,37 @@
 /**
- * Error Handler Middleware - Centralizes all error responses
- *
- * Flow:
- * 1. Receives errors passed via next(error) from any route
- * 2. Logs the error for debugging
- * 3. Returns a consistent JSON error response
+ * Central error middleware. Renders the API error envelope
+ * for HttpError instances and a sanitized 500 for anything else.
+ * The `next` parameter is required by Express to recognize the
+ * 4-arity signature as an error handler.
  */
 
 const logger = require('../config/logger');
+const { HttpError, ErrorCodes } = require('../utils/errors');
 
 const errorHandler = (err, req, res, next) => {
-  logger.error({ error: err.message, stack: err.stack }, 'Unhandled error');
+  // pino-http installs req.log as a child logger bound to req.id so error
+  // entries correlate with the request line; fall back to the global logger
+  // when pino-http isn't in the chain (e.g. unit tests).
+  const log = req.log || logger;
 
-  if (err.name === 'ValidationError') {
-    return res.status(400).json({
-      error: 'Validation Error',
-      message: err.message
-    });
+  if (err instanceof HttpError) {
+    if (err.statusCode >= 500) {
+      log.error(
+        { error: err.message, code: err.code, stack: err.stack },
+        'Server error'
+      );
+    } else {
+      log.warn({ error: err.message, code: err.code }, 'Client error');
+    }
+    const body = { error: err.message, code: err.code };
+    if (err.details !== undefined) body.details = err.details;
+    return res.status(err.statusCode).json(body);
   }
 
-  if (err.name === 'UnauthorizedError' || err.status === 401) {
-    return res.status(401).json({
-      error: 'Unauthorized',
-      message: err.message || 'Access denied'
-    });
-  
-}
-if (err.status === 404) {
-    return res.status(404).json({
-      error: 'Not Found',
-      message: err.message || 'Resource not found'
-    });
-  }
-
-  return res.status(err.status || 500).json({
-    error: 'Internal Server Error',
-    message: err.message || 'Something went wrong'
+  log.error({ error: err.message, stack: err.stack }, 'Unhandled error');
+  return res.status(500).json({
+    error: 'Internal server error',
+    code: ErrorCodes.INTERNAL_ERROR,
   });
 };
 

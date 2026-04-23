@@ -2,6 +2,10 @@
 
 **Base URL:** `/api/v1/auth`
 
+All non-2xx responses follow the [error envelope](./error-envelope.md):
+`{ error, code, details? }`. Tables below show only the `code` for each
+condition; the `error` string is human-facing and not stable.
+
 ---
 
 ## POST /api/v1/auth/register
@@ -17,10 +21,14 @@ Creates a new user account with a $10,000 virtual wallet.
 }
 ```
 
-**Validation Rules:**
-- `username`: Required, 3-50 characters, alphanumeric and underscores only, must be unique
-- `email`: Required, valid email format, must be unique
-- `password`: Required, minimum 8 characters, at least one uppercase, one lowercase, one number
+**Validation** (Zod, `server/src/validation/authSchemas.js → registerBody`):
+- `username`: string matching `/^[a-zA-Z0-9_]{3,50}$/`, must be unique
+- `email`: string matching `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`, must be unique
+- `password`: string matching `/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/`
+
+Field-level failures return `400 VALIDATION_FAILED` with a `details` array
+of `{ path, message }`. Uniqueness is checked after schema validation and
+returns `409 CONFLICT`.
 
 **Success Response (201 Created):**
 ```json
@@ -40,14 +48,11 @@ Creates a new user account with a $10,000 virtual wallet.
 ```
 **Error Responses:**
 
-| Status | Condition | Response |
-|--------|-----------|----------|
-| 400 | Missing required fields | `{"error": "Username, email, and password are required"}` |
-| 400 | Password too weak | `{"error": "Password must be at least 8 characters with uppercase, lowercase, and a number"}` |
-| 400 | Invalid email format | `{"error": "Please provide a valid email address"}` |
-| 409 | Email already exists | `{"error": "An account with this email already exists"}` |
-| 409 | Username already exists | `{"error": "This username is already taken"}` |
-| 500 | Server error | `{"error": "Internal server error"}` |
+| Status | `code`               | Condition |
+|--------|----------------------|-----------|
+| 400    | `VALIDATION_FAILED`  | Any field fails the Zod schema (missing, wrong type, regex mismatch). `details` lists each offending path. |
+| 409    | `CONFLICT`           | Email or username already taken. |
+| 500    | `INTERNAL_ERROR`     | Unhandled server error. |
 
 
 
@@ -65,9 +70,11 @@ Authenticates a user and returns a JWT token.
 }
 ```
 
-**Validation Rules:**
-- `email`: Required, valid email format
-- `password`: Required
+**Validation** (Zod, `server/src/validation/authSchemas.js → loginBody`):
+- `email`: string matching `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`
+- `password`: non-empty string
+
+Field-level failures return `400 VALIDATION_FAILED`.
 
 **Success Response (200 OK):**
 ```json
@@ -87,13 +94,14 @@ Authenticates a user and returns a JWT token.
 ```
 **Error Responses:**
 
-| Status | Condition | Response |
-|--------|-----------|----------|
-| 400 | Missing fields | `{"error": "Email and password are required"}` |
-| 401 | Wrong credentials | `{"error": "Invalid email or password"}` |
-| 500 | Server error | `{"error": "Internal server error"}` |
+| Status | `code`                 | Condition |
+|--------|------------------------|-----------|
+| 400    | `VALIDATION_FAILED`    | `email`/`password` missing or malformed. |
+| 401    | `INVALID_CREDENTIALS`  | Email or password incorrect. |
+| 500    | `INTERNAL_ERROR`       | Unhandled server error. |
 
-**Security Note:** Error message does not reveal whether the email or password was incorrect to prevent account enumeration.
+**Security Note:** `INVALID_CREDENTIALS` is returned for both unknown email
+and wrong password to prevent account enumeration.
 
 ---
 
@@ -123,11 +131,10 @@ Authorization: Bearer <JWT_TOKEN>
 
 **Error Responses:**
 
-| Status | Condition | Response |
-|--------|-----------|----------|
-| 401 | No token provided | `{"error": "Access denied. No token provided."}` |
-| 401 | Invalid/expired token | `{"error": "Invalid or expired token"}` |
-| 404 | User not found | `{"error": "User not found"}` |
+| Status | `code`         | Condition |
+|--------|----------------|-----------|
+| 401    | `UNAUTHORIZED` | No token, or token invalid/expired. |
+| 404    | `NOT_FOUND`    | Token decoded successfully but the user no longer exists. |
 
 ---
 

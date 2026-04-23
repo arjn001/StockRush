@@ -1,20 +1,18 @@
 /**
  * Portfolio Controller
  * Handles HTTP requests for portfolio holdings, summary and trade history.
+ * Unexpected failures are forwarded via next(err) to the central
+ * errorHandler, which renders the API error envelope.
  * All routes protected by authMiddleware — req.user.id always available.
  * Author: Arjun
+ * Co-author: Nikola
  */
 
-const logger = require('../config/logger');
 const portfolioService = require('../services/portfolioService');
 const cache = require('../services/cacheService');
 const CACHE_TTL = 30;
 
-/**
- * GET /api/v1/portfolio
- * Returns user's current holdings
- */
-const holdings = async (req, res) => {
+const holdings = async (req, res, next) => {
   const cacheKey = `portfolio:holdings:${req.user.id}`;
   try {
     const cached = await cache.get(cacheKey);
@@ -26,16 +24,11 @@ const holdings = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json({ holdings: data });
   } catch (err) {
-    logger.error({ error: err.message }, 'Holdings error');
-    return res.status(500).json({ error: 'Failed to fetch holdings' });
+    return next(err);
   }
 };
 
-/**
- * GET /api/v1/portfolio/summary
- * Returns overall portfolio stats — balance, total invested, holdings count
- */
-const summary = async (req, res) => {
+const summary = async (req, res, next) => {
   const cacheKey = `portfolio:summary:${req.user.id}`;
   try {
     const cached = await cache.get(cacheKey);
@@ -44,39 +37,27 @@ const summary = async (req, res) => {
     await cache.set(cacheKey, data, CACHE_TTL);
     return res.json(data);
   } catch (err) {
-    logger.error({ error: err.message }, 'Summary error');
-    return res.status(500).json({ error: 'Failed to fetch portfolio summary' });
+    return next(err);
   }
 };
 
-/**
- * GET /api/v1/portfolio/history
- * Returns all past trades for the user — most recent first
- */
-const history = async (req, res) => {
+const history = async (req, res, next) => {
   try {
     const data = await portfolioService.getTradeHistory(req.user.id);
     return res.json({ trades: data });
   } catch (err) {
-    logger.error({ error: err.message }, 'Trade history error');
-    return res.status(500).json({ error: 'Failed to fetch trade history' });
+    return next(err);
   }
 };
 
-/**
- * GET /api/v1/portfolio/snapshots
- * Returns daily portfolio value history for charts
- */
-const snapshots = async (req, res) => {
+const snapshots = async (req, res, next) => {
   try {
     const data = await portfolioService.getSnapshots(req.user.id);
     return res.json({ snapshots: data });
   } catch (err) {
-    logger.error({ error: err.message }, 'Snapshots error');
-    return res.status(500).json({ error: 'Failed to fetch portfolio snapshots' });
+    return next(err);
   }
 };
 
-// Update your exports at the very bottom!
 module.exports = { holdings, summary, history, snapshots };
 
