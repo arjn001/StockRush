@@ -1,7 +1,22 @@
 # Trading & Portfolio API Contracts
 
 ## Overview
-All trading and portfolio endpoints require JWT authentication via `Authorization: Bearer <token>` header.
+All trading and portfolio endpoints require JWT authentication via
+`Authorization: Bearer <token>` header. Non-2xx responses follow the
+[error envelope](./error-envelope.md): `{ error, code, details? }`.
+
+## Request validation (trades)
+
+Both `POST /trades/buy` and `POST /trades/sell` validate their body with
+Zod (`server/src/validation/tradeSchemas.js → tradeBody`):
+
+- `symbol`: non-empty string
+- `market_type`: `"stock"` or `"crypto"`
+- `quantity`: number > 0
+- `price`: number > 0
+
+Field-level failures return `400 VALIDATION_FAILED` with a `details`
+array of `{ path, message }`.
 
 ---
 
@@ -39,10 +54,13 @@ All trading and portfolio endpoints require JWT authentication via `Authorizatio
 }
 ```
 
-**Error Cases:**
-- `400` — Insufficient balance
-- `400` — Invalid market_type (must be 'stock' or 'crypto')
-- `400` — quantity or price must be > 0
+**Error Responses:**
+
+| Status | `code`                  | Condition |
+|--------|-------------------------|-----------|
+| 400    | `VALIDATION_FAILED`     | Body failed `tradeBody` (missing field, bad type, bad enum, non-positive number). |
+| 400    | `INSUFFICIENT_BALANCE`  | `quantity * price` exceeds the user's wallet balance. |
+| 404    | `NOT_FOUND`             | Authenticated user record missing. |
 
 ---
 
@@ -78,10 +96,13 @@ All trading and portfolio endpoints require JWT authentication via `Authorizatio
 }
 ```
 
-**Error Cases:**
-- `400` — You don't own that asset
-- `400` — Insufficient holdings
-- `400` — Invalid market_type
+**Error Responses:**
+
+| Status | `code`                   | Condition |
+|--------|--------------------------|-----------|
+| 400    | `VALIDATION_FAILED`      | Body failed `tradeBody`. |
+| 400    | `INSUFFICIENT_HOLDINGS`  | User doesn't own the asset, or owns less than `quantity`. |
+| 404    | `NOT_FOUND`              | Authenticated user record missing. |
 
 ---
 
@@ -202,9 +223,12 @@ Get your token from `POST /api/v1/auth/login`
 
 ## Error Response Format
 
-All errors follow this format:
+All errors on these endpoints follow the [error envelope](./error-envelope.md):
+
 ```json
 {
-  "error": "Descriptive error message"
+  "error": "Human-facing message",
+  "code": "MACHINE_READABLE_CODE",
+  "details": [ /* optional, only for VALIDATION_FAILED */ ]
 }
 ```
