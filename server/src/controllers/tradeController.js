@@ -28,6 +28,8 @@ const buy = async (req, res, next) => {
       message: `Successfully bought ${quantity} ${symbol.toUpperCase()}`,
       trade: result.trade,
       balance: result.balance,
+      xp: result.xp,
+      level: result.level,
     });
   } catch (err) {
     if (err.message === 'Insufficient balance') {
@@ -59,6 +61,8 @@ const sell = async (req, res, next) => {
       message: `Successfully sold ${quantity} ${symbol.toUpperCase()}`,
       trade: result.trade,
       balance: result.balance,
+      xp: result.xp,
+      level: result.level,
     });
   } catch (err) {
     if (err.message.includes("don't own") || err.message === 'Insufficient holdings') {

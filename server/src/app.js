@@ -15,6 +15,7 @@ const leaderboardRoutes = require('./routes/leaderboard');
 const dashboardRoutes = require('./routes/dashboard');
 const healthRoutes = require('./routes/health');
 const articleRoutes = require('./routes/articles');
+const achievementRoutes = require('./routes/achievements');
 
 const { startSnapshotJob } = require('./jobs/snapshotJob');
 
@@ -64,6 +65,7 @@ app.use('/api/v1/learning', learningRoutes);
 app.use('/api/v1/leaderboard', leaderboardRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/articles', articleRoutes);
+app.use('/api/v1/achievements', achievementRoutes);
 
 // Health check routes (liveness & readiness probes)
 app.use('/api', healthRoutes);
