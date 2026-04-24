@@ -1,0 +1,60 @@
+name: Weekly npm Audit
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'  # Every Monday at 3 AM UTC
+  workflow_dispatch:     # Allow manual trigger
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Run npm audit on server
+        working-directory: ./server
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
+      
+      - name: Run npm audit on client
+        working-directory: ./client
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
+      
+      - name: Create audit report
+        if: always()
+        run: |
+          echo "## npm Audit Report" > audit-report.md
+          echo "" >> audit-report.md
+          echo "### Server Audit" >> audit-report.md
+          cd server && npm audit >> ../audit-report.md 2>&1 || true
+          cd ../client && echo "### Client Audit" >> ../audit-report.md
+          npm audit >> ../audit-report.md 2>&1 || true
+      
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: npm-audit-report
+          path: audit-report.md
+          retention-days: 30
+      
+      - name: Comment on PR if vulnerabilities found
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: '⚠️ npm audit detected vulnerabilities. Please review the audit report in the Actions tab.'
+            })
