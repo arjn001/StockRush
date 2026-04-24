@@ -11,6 +11,7 @@
 import { useState, useEffect } from 'react';
 import { getWatchlist, removeFromWatchlist } from '../services/watchlistService';
 import { getStockMarkets, getCryptoMarkets } from '../services/marketService';
+import { toast } from 'sonner';
 import type { WatchlistItem } from '../types/watchlist';
 import type { StockQuote } from '../services/marketService';
 
@@ -19,6 +20,7 @@ function WatchlistPage() {
   const [pricesMap, setPricesMap] = useState<Record<string, StockQuote>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [alertPrices, setAlertPrices] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchWatchlistAndPrices();
@@ -72,6 +74,15 @@ const handleRemove = async (symbol: string) => {
   } catch (err) {
     setError(err instanceof Error ? err.message : 'Failed to remove item');
   }
+};
+
+const handleSetAlert = async (symbol: string) => {
+  const price = parseFloat(alertPrices[symbol]);
+  if (isNaN(price) || price <= 0) {
+    toast.error('Enter a valid price');
+    return;
+  }
+  toast.success(`Alert set for ${symbol} at $${price.toFixed(2)}`);
 };
 
   if (loading) {
@@ -158,6 +169,22 @@ const handleRemove = async (symbol: string) => {
                   ) : (
                     <p className="text-muted text-sm">Loading price...</p>
                   )}
+                </div>
+                
+                <div className= "ml-4 flex items-center gap-2">
+                  <input
+                    type="number"
+                    placeholder="Alert $"
+                    value={alertPrices[item.symbol] ?? ''}
+                    onChange={(e) => setAlertPrices((prev) => ({ ...prev, [item.symbol]: e.target.value }))}
+                    className="w-20 rounded-lg bg-transparent border border-border px-2 py-1 text-xs text-text placeholder:text-muted focus:outline-none focus:border-blue focus:ring-1 focus:ring-blue"
+                  />
+                  <button
+                    onClick={() => handleSetAlert(item.symbol)}
+                    className="px-2 py-1 text-xs bg-blue/15 text-blue rounded hover:bg-blue/25 transition"
+                  >
+                    Set Alert
+                  </button>
                 </div>
 
                 <button

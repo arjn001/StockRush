@@ -13,6 +13,7 @@ import RegisterPage from './pages/RegisterPage';
 import NotFoundPage from './pages/NotFoundPage';
 import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
+import SettingsPage from './pages/SettingsPage';
 
 const router = createBrowserRouter([
 
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
       { path: 'watchlist', element: <WatchlistPage /> },
       { path: 'leaderboard', element: <LeaderboardPage /> },
       { path: 'profile', element: <ProfilePage /> },
+      { path: 'settings', element: <SettingsPage /> },
     ],
   },
 ],
