@@ -74,17 +74,23 @@ function TradePanel({ symbol, marketType, currentPrice }: TradePanelProps) {
         price: currentPrice,
       });
 
-      // Update balance in localStorage so Navbar reflects new balance immediately
+      // Update balance, xp, and level in localStorage so Navbar reflects changes immediately
       const raw = localStorage.getItem('user');
       if (raw) {
-        const user = JSON.parse(raw);
-        localStorage.setItem('user', JSON.stringify({ ...user, balance: res.balance }));
+        const storedUser = JSON.parse(raw);
+        const updates: Record<string, unknown> = { balance: res.balance };
+        if (res.xp != null)    updates.xp    = res.xp;
+        if (res.level != null) updates.level = res.level;
+        localStorage.setItem('user', JSON.stringify({ ...storedUser, ...updates }));
         window.dispatchEvent(new Event('storage'));
       }
 
       window.dispatchEvent(new CustomEvent('stockrush:trade-executed'));
 
-      toast.success(`${isBuy ? 'Bought' : 'Sold'} ${res.trade.quantity} ${symbol.toUpperCase()} for ${formatUSD(res.trade.total)}`);
+      toast.success(`${isBuy ? 'Bought' : 'Sold'} ${res.trade.quantity} ${symbol.toUpperCase()} for ${formatUSD(res.trade.total)}`, {
+        description: res.xp != null ? `+10 XP earned · Total: ${res.xp.toLocaleString()} XP` : undefined,
+        duration: 4000,
+      });
       setDollars('');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Trade failed');

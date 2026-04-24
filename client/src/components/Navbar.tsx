@@ -56,6 +56,10 @@ function Navbar() {
                 ${parseFloat(user.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </div>
             </div>
+            <div className="px-3 py-1.5 rounded-lg border border-blue/20 bg-blue/5 text-center">
+              <div className="text-xs text-muted">Lv.{user.level ?? 1}</div>
+              <div className="text-sm font-bold text-blue">{(user.xp ?? 0).toLocaleString()} XP</div>
+            </div>
             <NavLink to="/profile" className="text-sm text-muted hover:text-text transition-colors">
               @{user.username}
             </NavLink>
