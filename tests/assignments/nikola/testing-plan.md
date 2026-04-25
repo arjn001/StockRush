@@ -99,21 +99,10 @@ From the repository root:
 
 ```bash
 cd server
-npm test -- --coverage --verbose 2>&1 | tee ../docs/testing/reports/test-output.txt
-npx jest --coverage --json --outputFile=../docs/testing/reports/test-results.json
+npm test -- --coverage
 ```
 
-This runs the entire Jest suite (the three tests above are part of it) and:
-- Captures pass/fail per test into `reports/test-output.txt` (verbose log including pino-http request lines).
-- Writes a structured per-test pass/fail record to `reports/test-results.json` (Jest's `--json` reporter — easy to grep, easy to parse).
-- Generates the Jest coverage HTML at `server/coverage/lcov-report/index.html` (Jest's built-in `lcov` reporter is enabled by default when `--coverage` is passed).
-
-The HTML coverage tree is then copied into `docs/testing/reports/coverage/` so it is checked in alongside this plan and viewable directly from Bitbucket.
-
-```bash
-mkdir -p docs/testing/reports/coverage
-cp -r server/coverage/lcov-report/. docs/testing/reports/coverage/
-```
+The Jest config in `server/package.json` is wired to the `jest-html-reporters` reporter, which writes a self-contained HTML report directly to `tests/reports/server-coverage.html`. No extra capture commands are required — every run regenerates the report at the team-agreed location.
 
 ---
 
@@ -121,12 +110,11 @@ cp -r server/coverage/lcov-report/. docs/testing/reports/coverage/
 
 | Artifact | Path | Purpose |
 |---|---|---|
-| Human-readable rollup | `docs/testing/reports/test-summary.md` | Aggregate counts, the 3 plan-listed tests' status, and a candid note on pre-existing failures |
-| Structured per-test results | `docs/testing/reports/test-results.json` | Jest `--json` output: every test name, status, duration |
-| Full verbose log | `docs/testing/reports/test-output.txt` | Captured stdout/stderr from `npm test --verbose --coverage` |
-| Coverage report (HTML) | `docs/testing/reports/coverage/index.html` | Framework-generated, interactive coverage view per source file |
+| HTML test report | `tests/reports/server-coverage.html` | Framework-generated (jest-html-reporters): per-test pass/fail, durations, failure stack traces, and a coverage summary |
+| Reporter assets | `tests/reports/jest-html-reporters-attach/` | JS/CSS bundle the HTML report needs (commit alongside the HTML) |
+| Per-person results doc | `tests/assignments/nikola/test-results.md` | One-page summary of my run, pointing at the HTML above |
 
-No screenshots are used; all artifacts are produced by the testing framework (Jest 30.2.0).
+No screenshots are used; the HTML report is produced by the Jest reporter (`jest-html-reporters`).
 
 ---
 
@@ -143,5 +131,5 @@ No screenshots are used; all artifacts are produced by the testing framework (Je
 
 - All three tests live in the existing `server/tests/` directory and are already part of the CI run on every PR.
 - This re-run was executed on `2026-04-24` against branch `STOCK-180-adding-comprehensive-unit-test`.
-- The coverage report is self-contained (HTML + CSS + JS); open `docs/testing/reports/coverage/index.html` directly from a clone or from the Bitbucket source view.
-- **Quickest verification:** open `docs/testing/reports/test-summary.md` — it lists the three plan-listed tests with their status (all PASSED) and acknowledges six pre-existing, unrelated failures elsewhere in the suite (3 stale-import suite-load failures from the Alpha Vantage → Yahoo Finance migration; 3 login tests bitten by rate-limiter state pollution). Those failures are not part of the three plan-listed tests and are tracked as separate tech debt outside this assignment.
+- **Quickest verification:** open `tests/reports/server-coverage.html` in a browser — every test appears with a pass/fail icon, expand any row for assertions and timing.
+- Six pre-existing failures elsewhere in the suite are unrelated to the three plan-listed tests: 3 stale-import suite-load failures from the Alpha Vantage → Yahoo Finance migration, and 3 login tests bitten by rate-limiter state pollution. These are tracked as separate tech debt outside this assignment.
