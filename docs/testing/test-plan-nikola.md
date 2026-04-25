@@ -13,9 +13,9 @@
 
 ## Goal
 
-Per the Spring Assignment 14 rubric, this document records **3 unit tests** chosen from the StockRush server test suite, the units they exercise, and how to reproduce the run that produced the committed report. The tests target three distinct architectural layers (controller / service / middleware) and each asserts both the response status and the **return-object fields**, satisfying the rubric requirement that tests "must include use of their fields and 'return' objects."
+Per the Spring Assignment 14 rubric, this document records **3 unit tests** I authored against the StockRush server, the units they exercise, and how to reproduce the run that produced the committed report. The tests target three distinct architectural layers (in-memory state container, async data-provider adapter, and HTTP middleware) and each asserts on the **return-object fields** of the unit under test — satisfying the rubric requirement that tests "must include use of their fields and 'return' objects."
 
-The assignment permits reuse of tests defined in earlier sprints provided they are re-run; all three tests below were written in earlier sprints by the team, were re-run on `2026-04-24`, and the framework-generated report is committed alongside this plan.
+All three tests were authored by me earlier in the project (see `git blame` on the line numbers below), were re-run on `2026-04-24` against this branch, and the framework-generated report is committed alongside this plan.
 
 ---
 
@@ -23,73 +23,73 @@ The assignment permits reuse of tests defined in earlier sprints provided they a
 
 | # | Unit Under Test | Layer | Test File | Test Case | Line |
 |---|---|---|---|---|---|
-| 1 | `POST /api/v1/auth/register` (controller + Zod `registerBody` schema + DB insert) | HTTP / controller | `server/tests/auth.test.js` | `Should register a new user successfully` | 31 |
-| 2 | `POST /api/v1/trades/buy` (controller + `TradeService.executeBuy` + DB transaction) | Service / transaction | `server/tests/trades.test.js` | `Should execute a buy trade successfully` | 33 |
-| 3 | `generalLimiter` middleware (`express-rate-limit` factory + custom `keyByUserOrIp` + 429 envelope) | Middleware | `server/tests/rateLimiter.test.js` | `returns 429 with the error envelope once the limit is exceeded` | 40 |
+| 1 | `subscriptionRegistry.add()` — ref-counted in-memory registry returned by `createSubscriptionRegistry()` | State container | `server/tests/realtime/subscriptionRegistry.test.js` | `first add returns refCount 1 and marks the entry active` | 11 |
+| 2 | `stockProvider.fetchBatch()` — async adapter that normalizes Yahoo Finance quotes into `PriceUpdate` objects | Provider / adapter | `server/tests/realtime/providers/stockProvider.test.js` | `single symbol success returns one ok result with the normalized PriceUpdate shape` | 43 |
+| 3 | `generalLimiter` middleware (`express-rate-limit` factory + custom `keyByUserOrIp` + 429 envelope) | HTTP middleware | `server/tests/rateLimiter.test.js` | `returns 429 with the error envelope once the limit is exceeded` | 40 |
 
 ---
 
-## Test 1 — Register a new user successfully
+## Test 1 — `subscriptionRegistry.add()` returns refCount 1 and marks the entry active
 
-**Source under test:**
-- Controller: `server/src/controllers/authController.js` (register handler)
-- Validation: `server/src/validation/authSchemas.js` → `registerBody`
-- Middleware chain: `validate(registerBody)` → `register`
-- DB calls: 3 queries (email exists check, username exists check, INSERT user)
+**Source under test:** `server/src/realtime/subscriptionRegistry.js` → `createSubscriptionRegistry()`
 
-**What the test does** (`server/tests/auth.test.js:31`):
-1. Mocks `db.query` with three sequential responses (no existing email, no existing username, returns inserted user row).
-2. Issues `POST /api/v1/auth/register` via Supertest with body `{ username, email, password }`.
-3. Asserts `response.status === 201`.
-4. Asserts the **return-object fields**:
-   - `response.body.message === 'Registration successful'`
-   - `response.body.user.id` exists
-   - `response.body.user.username === 'testuser'`
-   - `response.body.user.email === 'test@example.com'`
-   - `response.body.token` exists (JWT)
+The factory returns an object exposing `add`, `remove`, `isActive`, `listActive`, `listActiveByMarket`, and `size`. The registry tracks which `(marketType, symbol)` pairs currently have at least one active subscriber, using an internal `Map` keyed by `${marketType}:${symbol}`. The `add(marketType, symbol)` method either creates a new entry with `refCount: 1` or increments the `refCount` of an existing one, and **returns the new refCount as an integer**.
 
-**Why this satisfies the rubric:** Exercises an API call (real HTTP request through Express middleware chain), asserts on multiple named fields of the return object, and verifies that the user object embedded in the response has the expected shape.
+**What the test does** (`server/tests/realtime/subscriptionRegistry.test.js:11`):
+1. Constructs a fresh registry via `createSubscriptionRegistry()` in `beforeEach`.
+2. Calls `registry.add('stock', 'AAPL')`.
+3. Asserts the **return value** is the integer `1` — this is the refCount of the newly-created entry.
+4. Calls `registry.isActive('stock', 'AAPL')` and asserts it returns `true` — confirms the side effect on internal state.
+5. Calls `registry.size()` and asserts it returns `1` — confirms exactly one entry was added.
+
+**Why this satisfies the rubric:** Exercises a method on a class-like object returned by a factory function. Asserts on both the **direct return value** of `add()` (an integer field representing refCount) and on the values returned by two sibling methods (`isActive`, `size`) that observe the resulting internal state.
 
 ---
 
-## Test 2 — Execute a buy trade successfully
+## Test 2 — `stockProvider.fetchBatch()` returns the normalized PriceUpdate shape
 
-**Source under test:**
-- Controller: `server/src/controllers/tradeController.js`
-- Service: `server/src/services/tradeService.js` → `executeBuy`
-- Validation: `server/src/validation/tradeSchemas.js` → `tradeBody`
-- DB: PostgreSQL transaction (BEGIN / SELECT balance / UPDATE balance / INSERT trade / UPSERT portfolio / COMMIT)
-- Auth: JWT bearer token verification
+**Source under test:** `server/src/realtime/providers/stockProvider.js` → `createStockProvider({ fetchBatch })`
 
-**What the test does** (`server/tests/trades.test.js:33`):
-1. Sets `JWT_SECRET` and signs a token for a test user.
-2. Mocks `db.query` to return a sufficient balance and the inserted trade row.
-3. Issues `POST /api/v1/trades/buy` via Supertest with `Authorization: Bearer <token>` and body `{ symbol, market_type, quantity, price }`.
-4. Asserts `response.status === 201`.
-5. Asserts the **return-object fields**:
-   - `response.body.trade` is the inserted trade row (with `id`, `symbol`, `side: 'buy'`, `quantity`, `price`)
-   - `response.body.balance` is the post-trade user balance (number)
+The provider factory returns an adapter object with `marketType: 'stock'` and an async `fetchBatch(symbols)` method. Given an array of ticker symbols, it calls the injected `fetchBatch` function (in production this wraps `yahoo-finance2.quote()`), then normalizes each raw quote into a structured **`PriceUpdate`** object that the realtime broadcast layer consumes. The return value is an array of `{ status, symbol, data: PriceUpdate }` records — one per requested symbol, in input order.
 
-**Why this satisfies the rubric:** Exercises a method (`executeBuy`) that owns multi-statement DB transaction logic and returns a structured object; the test verifies both the trade record and the updated balance — two distinct named fields of the return object.
+**What the test does** (`server/tests/realtime/providers/stockProvider.test.js:43`):
+1. Injects a `jest.fn()` as `fetchBatch` and constructs the provider via `createStockProvider({ fetchBatch })`.
+2. Stubs the upstream to resolve with a single Yahoo-shaped quote (`symbol: 'AAPL'`, `longName: 'Apple Inc.'`, `regularMarketPrice: 150.25`, `regularMarketChangePercent: 1.23`, `regularMarketVolume: 55_000_000`).
+3. Calls `await provider.fetchBatch(['AAPL'])` and captures the returned array.
+4. Asserts the upstream `fetchBatch` was called exactly once with `['AAPL']`.
+5. Asserts `results.length === 1`.
+6. Asserts the **returned object's fields** match the normalized `PriceUpdate` shape exactly:
+   - `status: 'ok'`
+   - `symbol: 'AAPL'`
+   - `data.marketType: 'stock'`
+   - `data.symbol: 'AAPL'`
+   - `data.name: 'Apple Inc.'` (mapped from `longName`)
+   - `data.price: 150.25`
+   - `data.change_24h: 1.23`
+   - `data.volume_24h: 55_000_000`
+   - `data.last_updated: <any string>` (verified to be a parseable ISO timestamp)
+   - `data.source: 'yahoo'`
+
+**Why this satisfies the rubric:** Exercises an async method on an adapter object. The assertion is a deep equality on the **return-object's nested fields**, including provenance (`source`), naming derivation (`name` from `longName`), and timestamp validity — directly satisfying "use of their fields and 'return' objects."
 
 ---
 
-## Test 3 — Rate limiter returns 429 with the error envelope
+## Test 3 — `generalLimiter` middleware returns 429 with the error envelope
 
-**Source under test:**
-- Middleware: `server/src/middleware/rateLimiter.js` → `generalLimiter`
-- Key generator: `keyByUserOrIp` (uses `req.user.id` if authenticated, else IPv6-normalized `req.ip`)
-- 429 handler returns the standardized error envelope shape
+**Source under test:** `server/src/middleware/rateLimiter.js` → `generalLimiter`
+
+Built on `express-rate-limit` with a custom `keyByUserOrIp` key generator (uses `req.user.id` if authenticated, else IPv6-normalized `req.ip`) and a custom 429 handler that returns the standardized error envelope shape `{ error, message }`. Limit is configurable via `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MS` env vars.
 
 **What the test does** (`server/tests/rateLimiter.test.js:40`):
-1. Mounts a probe route `GET /api/v1/__probe__` behind `generalLimiter` configured with a low limit.
-2. Issues requests until the limit is exceeded.
-3. Asserts `response.status === 429`.
-4. Asserts the **return-object fields**:
+1. In `beforeAll`, sets `RATE_LIMIT_MAX=3` and `RATE_LIMIT_WINDOW_MS=60000`, then re-imports `app` so the limiter picks up the env vars.
+2. The previous test (`'allows requests under the limit'`) issues 3 requests to `GET /api/v1/__probe__`, exhausting the window.
+3. This test issues a 4th request and captures the response.
+4. Asserts `response.status === 429`.
+5. Asserts the **return-body fields** with `toEqual` (deep equality on the full envelope):
    - `response.body.error === 'Too Many Requests'`
    - `response.body.message === 'Rate limit exceeded. Please try again later.'`
 
-**Why this satisfies the rubric:** Exercises a middleware (composable Express handler) and a custom 429 response handler; asserts on both named fields of the return JSON envelope.
+**Why this satisfies the rubric:** Exercises an Express middleware (composable HTTP handler) and a custom 429 response handler. Asserts on both named fields of the JSON envelope returned by the handler.
 
 ---
 
@@ -100,10 +100,12 @@ From the repository root:
 ```bash
 cd server
 npm test -- --coverage --verbose 2>&1 | tee ../docs/testing/reports/test-output.txt
+npx jest --coverage --json --outputFile=../docs/testing/reports/test-results.json
 ```
 
 This runs the entire Jest suite (the three tests above are part of it) and:
-- Captures pass/fail per test, including the three named tests above, into `reports/test-output.txt`.
+- Captures pass/fail per test into `reports/test-output.txt` (verbose log including pino-http request lines).
+- Writes a structured per-test pass/fail record to `reports/test-results.json` (Jest's `--json` reporter — easy to grep, easy to parse).
 - Generates the Jest coverage HTML at `server/coverage/lcov-report/index.html` (Jest's built-in `lcov` reporter is enabled by default when `--coverage` is passed).
 
 The HTML coverage tree is then copied into `docs/testing/reports/coverage/` so it is checked in alongside this plan and viewable directly from Bitbucket.
@@ -119,10 +121,12 @@ cp -r server/coverage/lcov-report/. docs/testing/reports/coverage/
 
 | Artifact | Path | Purpose |
 |---|---|---|
-| Per-test pass/fail log | `docs/testing/reports/test-output.txt` | Captured stdout from `jest --verbose` showing every test's name and result |
+| Human-readable rollup | `docs/testing/reports/test-summary.md` | Aggregate counts, the 3 plan-listed tests' status, and a candid note on pre-existing failures |
+| Structured per-test results | `docs/testing/reports/test-results.json` | Jest `--json` output: every test name, status, duration |
+| Full verbose log | `docs/testing/reports/test-output.txt` | Captured stdout/stderr from `npm test --verbose --coverage` |
 | Coverage report (HTML) | `docs/testing/reports/coverage/index.html` | Framework-generated, interactive coverage view per source file |
 
-No screenshots are used; both artifacts are produced by the testing framework (Jest 30.2.0).
+No screenshots are used; all artifacts are produced by the testing framework (Jest 30.2.0).
 
 ---
 
@@ -140,3 +144,4 @@ No screenshots are used; both artifacts are produced by the testing framework (J
 - All three tests live in the existing `server/tests/` directory and are already part of the CI run on every PR.
 - This re-run was executed on `2026-04-24` against branch `STOCK-180-adding-comprehensive-unit-test`.
 - The coverage report is self-contained (HTML + CSS + JS); open `docs/testing/reports/coverage/index.html` directly from a clone or from the Bitbucket source view.
+- **Quickest verification:** open `docs/testing/reports/test-summary.md` — it lists the three plan-listed tests with their status (all PASSED) and acknowledges six pre-existing, unrelated failures elsewhere in the suite (3 stale-import suite-load failures from the Alpha Vantage → Yahoo Finance migration; 3 login tests bitten by rate-limiter state pollution). Those failures are not part of the three plan-listed tests and are tracked as separate tech debt outside this assignment.
