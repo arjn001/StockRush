@@ -124,7 +124,7 @@ const currentUsername = localStorage.getItem('username') ?? '';
           </thead>
           <tbody>
             {leaderboard.map((entry) => (
-              <tr key={entry.username} className="border-b border-gray-800 hover:bg-gray-800 transition-colors">
+              <tr key={entry.username} className={`border-b border-gray-800 transition-colors ${entry.username.toLowerCase() === currentUsername.toLowerCase() ? 'bg-blue-900/30 border-l-2 border-l-blue-500' : 'hover:bg-gray-800'}`}>
                 <td className="p-4 text-white font-bold">{RANK_LABELS[entry.rank - 1] || entry.rank}</td>
                 <td className="p-4">
                   <div className="flex items-center gap-3">
@@ -134,7 +134,12 @@ const currentUsername = localStorage.getItem('username') ?? '';
                       className="w-10 h-10 rounded-full object-cover"
                     />
                     <div>
-                      <p className="text-white font-semibold">{entry.display_name}</p>
+                      <p className="text-white font-semibold">
+                        {entry.display_name}
+                         {entry.username.toLowerCase() === currentUsername.toLowerCase() && (
+                           <span className="ml-2 text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">You</span>
+                         )}
+                        </p>
                       <p className="text-gray-400 text-xs">@{entry.username.toLowerCase()}</p>
                     </div>
                   </div>
