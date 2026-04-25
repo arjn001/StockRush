@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getPortfolioSummary, getPortfolioHoldings, getPortfolioSnapshots, type PortfolioSummary, type Holding } from '../services/portfolioService';
 import { getStockPrice, getCryptoPrice } from '../services/marketService';
 import { getTradeHistory } from '../services/tradeService';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend, BarChart, Bar, XAxis, YAxis } from 'recharts';
 import type { Trade } from '../types/trade';
 import AssetChart from '../components/AssetChart'; // <-- Import Niko's Chart
 import type { PricePoint } from '../services/marketService';
@@ -201,18 +201,59 @@ function PortfolioPage() {
                 innerRadius={60}
                 outerRadius={100}
                 dataKey="value"
-                label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
+                label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''} ${((percent ?? 0) * 100).toFixed(0)}%`}
               >
                 {holdings.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'][index % 6]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Value']} />
+              <Tooltip formatter={(value: number) => [`$${value.toFixed(2)}`, 'Value']} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
       )}
+      {/* Sector Exposure Bar Chart */}
+      {!loading && holdings.length > 0 && (
+        <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
+          <h2 className="text-white font-semibold text-lg mb-4">Sector Exposure</h2>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart
+              data={holdings.map(h => ({
+                name: h.symbol,
+                value: h.currentPrice
+                  ? parseFloat(h.quantity.toString()) * h.currentPrice
+                  : parseFloat(h.avg_buy_price.toString()) * parseFloat(h.quantity.toString()),
+                type: h.market_type
+              }))}
+              margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
+            >
+              <XAxis dataKey="name" stroke="#94a3b8" tick={{ fontSize: 12 }} />
+              <Tooltip formatter={(value: number) => [`$${value.toFixed(2)}`, 'Value']} /> /{'>'}
+              tickFormatter={(v: number) => `$${v.toFixed(0)}`}
+              <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                {holdings.map((h, index) => (
+                  <Cell
+                    key={`bar-${index}`}
+                    fill={h.market_type === 'crypto' ? '#f59e0b' : '#3b82f6'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          <div className="flex gap-4 mt-3">
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <div className="w-3 h-3 rounded-sm bg-blue-500" />
+              Stocks
+            </div>
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <div className="w-3 h-3 rounded-sm bg-amber-500" />
+              Crypto
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Tab Toggle */}
       <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
         <button
