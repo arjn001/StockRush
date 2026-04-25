@@ -207,7 +207,7 @@ function PortfolioPage() {
                   <Cell key={`cell-${index}`} fill={['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'][index % 6]} />
                 ))}
               </Pie>
-              <Tooltip formatter={(value: number) => [`$${value.toFixed(2)}`, 'Value']} />
+              <Tooltip formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Value']} />
               <Legend />
             </PieChart>
           </ResponsiveContainer>
@@ -229,8 +229,8 @@ function PortfolioPage() {
               margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
             >
               <XAxis dataKey="name" stroke="#94a3b8" tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(value: number) => [`$${value.toFixed(2)}`, 'Value']} /> /{'>'}
-              tickFormatter={(v: number) => `$${v.toFixed(0)}`}
+              <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} tickFormatter={(v) => `$${Number(v).toFixed(0)}`} />
+              <Tooltip formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Value']} />
               <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                 {holdings.map((h, index) => (
                   <Cell
