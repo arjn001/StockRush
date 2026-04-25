@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getPortfolioSummary, getPortfolioHoldings, getPortfolioSnapshots, type PortfolioSummary, type Holding } from '../services/portfolioService';
 import { getStockPrice, getCryptoPrice } from '../services/marketService';
 import { getTradeHistory } from '../services/tradeService';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend, BarChart, Bar, XAxis, YAxis } from 'recharts';
 import type { Trade } from '../types/trade';
 import AssetChart from '../components/AssetChart'; // <-- Import Niko's Chart
 import type { PricePoint } from '../services/marketService';
@@ -184,6 +185,106 @@ function PortfolioPage() {
                 />
               )}
             </div>
+            {/* Asset Allocation Chart */}
+      {!loading && holdings.length > 0 && (
+        <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
+          <h2 className="text-white font-semibold text-lg mb-4">Asset Allocation</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={holdings.map(h => ({
+                  name: h.symbol,
+                  value: h.currentPrice ? parseFloat(h.quantity.toString()) * h.currentPrice : parseFloat(h.avg_buy_price.toString()) * parseFloat(h.quantity.toString())
+                }))}
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={100}
+                dataKey="value"
+                label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''} ${((percent ?? 0) * 100).toFixed(0)}%`}
+              >
+                {holdings.map((_, index) => (
+                  <Cell key={`cell-${index}`} fill={['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'][index % 6]} />
+                ))}
+              </Pie>
+              <Tooltip formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Value']} />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      {/* Sector Exposure Bar Chart */}
+      {!loading && holdings.length > 0 && (
+        <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
+          <h2 className="text-white font-semibold text-lg mb-4">Sector Exposure</h2>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart
+              data={holdings.map(h => ({
+                name: h.symbol,
+                value: h.currentPrice
+                  ? parseFloat(h.quantity.toString()) * h.currentPrice
+                  : parseFloat(h.avg_buy_price.toString()) * parseFloat(h.quantity.toString()),
+                type: h.market_type
+              }))}
+              margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
+            >
+              <XAxis dataKey="name" stroke="#94a3b8" tick={{ fontSize: 12 }} />
+              <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} tickFormatter={(v) => `$${Number(v).toFixed(0)}`} />
+              <Tooltip formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Value']} />
+              <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                {holdings.map((h, index) => (
+                  <Cell
+                    key={`bar-${index}`}
+                    fill={h.market_type === 'crypto' ? '#f59e0b' : '#3b82f6'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+          <div className="flex gap-4 mt-3">
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <div className="w-3 h-3 rounded-sm bg-blue-500" />
+              Stocks
+            </div>
+            <div className="flex items-center gap-2 text-xs text-slate-400">
+              <div className="w-3 h-3 rounded-sm bg-amber-500" />
+              Crypto
+            </div>
+          </div>
+        </div>
+      )}
+
+{/* CSV Export Button */}
+      {!loading && holdings.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            onClick={() => {
+              const headers = ['Symbol', 'Market Type', 'Quantity', 'Avg Buy Price', 'Current Price', 'P&L ($)', 'P&L (%)'];
+              const rows = holdings.map(h => [
+                h.symbol,
+                h.market_type,
+                h.quantity,
+                parseFloat(h.avg_buy_price.toString()).toFixed(2),
+                h.currentPrice?.toFixed(2) ?? 'N/A',
+                h.pnlDollar?.toFixed(2) ?? 'N/A',
+                h.pnlPercent?.toFixed(2) ?? 'N/A'
+              ]);
+              const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+              const blob = new Blob([csv], { type: 'text/csv' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'portfolio.csv';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-sm font-medium rounded-lg border border-slate-700 transition-colors"
+          >
+            ⬇ Export CSV
+          </button>
+        </div>
+      )}
+      
       {/* Tab Toggle */}
       <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
         <button
