@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { getPortfolioSummary, getPortfolioHoldings, getPortfolioSnapshots, type PortfolioSummary, type Holding } from '../services/portfolioService';
 import { getStockPrice, getCryptoPrice } from '../services/marketService';
 import { getTradeHistory } from '../services/tradeService';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import type { Trade } from '../types/trade';
 import AssetChart from '../components/AssetChart'; // <-- Import Niko's Chart
 import type { PricePoint } from '../services/marketService';
@@ -184,6 +185,34 @@ function PortfolioPage() {
                 />
               )}
             </div>
+            {/* Asset Allocation Chart */}
+      {!loading && holdings.length > 0 && (
+        <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
+          <h2 className="text-white font-semibold text-lg mb-4">Asset Allocation</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={holdings.map(h => ({
+                  name: h.symbol,
+                  value: h.currentPrice ? parseFloat(h.quantity.toString()) * h.currentPrice : parseFloat(h.avg_buy_price.toString()) * parseFloat(h.quantity.toString())
+                }))}
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={100}
+                dataKey="value"
+                label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
+              >
+                {holdings.map((_, index) => (
+                  <Cell key={`cell-${index}`} fill={['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'][index % 6]} />
+                ))}
+              </Pie>
+              <Tooltip formatter={(value) => [`$${Number(value).toFixed(2)}`, 'Value']} />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      )}
       {/* Tab Toggle */}
       <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
         <button
