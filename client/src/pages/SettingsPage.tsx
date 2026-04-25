@@ -1,16 +1,19 @@
 import { useState } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import { toast } from 'sonner';
 
 function SettingsPage() {
-  const [theme, setTheme] = useState('dark');
+  const { theme, setTheme } = useTheme();
   const [density, setDensity] = useState('comfortable');
   const [fontSize, setFontSize] = useState('medium');
   const [defaultPage, setDefaultPage] = useState('dashboard');
 
-  function handleSave() {
-    localStorage.setItem('settings', JSON.stringify({ theme, density, fontSize, defaultPage }));
-    toast.success('Settings saved!');
-  }
+function handleSave() {
+  localStorage.setItem('settings', JSON.stringify({ theme, density, fontSize, defaultPage }));
+  setTheme(theme as 'dark' | 'light');
+  toast.success('Settings saved!');
+}
+
 
     return (
     <div className="p-8 max-w-2xl mx-auto space-y-6">
@@ -30,7 +33,7 @@ function SettingsPage() {
               <button
                 key={t}
                 type="button"
-                onClick={() => setTheme(t)}
+                onClick={() => setTheme(t as 'dark' | 'light')}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
                   theme === t ? 'bg-blue text-white border-blue' : 'border-border text-muted hover:text-text'
                 }`}
