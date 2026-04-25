@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useCurrentUser } from '../../client/src/hooks/useCurrentUser';
+import { useCurrentUser } from '../../../client/src/hooks/useCurrentUser';
 
 // Mock type for User
 interface User {

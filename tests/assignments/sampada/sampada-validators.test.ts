@@ -4,7 +4,7 @@ import {
   validatePassword,
   validateUsername,
   validateConfirmPassword,
-} from '../../client/src/utils/validators';
+} from '../../../client/src/utils/validators';
 
 describe('Validators Utility Functions', () => {
   describe('validateEmail', () => {

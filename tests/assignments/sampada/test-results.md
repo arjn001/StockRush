@@ -93,31 +93,88 @@ npm run test:watch
 
 ## Test Execution Results
 
-### Command Used
+### Commands Used
+
+**Test 1 - Validators (From root)**
 ```bash
-npm test -- sampada-validators.test.ts sampada-useCurrentUser.test.ts sampada-usePortfolioSummary.test.ts --reporter=verbose
+npx vitest run tests/assignments/sampada/sampada-validators.test.ts
 ```
 
-### Summary
-- **Total Test Files**: 3
-- **Total Test Cases**: 39 tests
-- **Framework**: Vitest + React Testing Library
-- **Environment**: jsdom (browser-like environment)
+**Test 2 - useCurrentUser (From client folder)**
+```bash
+cd /Users/irusu04/Documents/New\ Stockrush/stockrush/client
+npx vitest run ../tests/assignments/sampada/sampada-useCurrentUser.test.ts
+```
+
+**Test 3 - usePortfolioSummary (From client folder)**
+```bash
+cd /Users/irusu04/Documents/New\ Stockrush/stockrush/client
+npx vitest run ../tests/assignments/sampada/sampada-usePortfolioSummary.test.ts
+```
+
+### Execution Summary
+
+| Test File | Status | Tests | Result |
+|-----------|--------|-------|--------|
+| sampada-validators.test.ts | ✅ PASSED | 34 | All passing |
+| sampada-useCurrentUser.test.ts | ❌ FAILED | 0 | Missing @testing-library/react |
+| sampada-usePortfolioSummary.test.ts | ❌ FAILED | 0 | Missing @testing-library/react |
 
 ---
 
-## Expected Test Output
+## Test File 1: sampada-validators.test.ts ✅ PASSED
 
-When all tests pass, you should see output similar to:
+**Framework**: Vitest (pure functions, no React dependencies)
 
+**Results**:
 ```
-✓ client/src/__tests__/sampada-validators.test.ts (19 tests)
-✓ client/src/__tests__/sampada-useCurrentUser.test.ts (9 tests)
-✓ client/src/__tests__/sampada-usePortfolioSummary.test.ts (11 tests)
+✓ tests/assignments/sampada/sampada-validators.test.ts (34 tests) 3ms
+   ✓ Validators Utility Functions (34)
+     ✓ validateEmail (9 tests) - ALL PASSED
+       - Error cases, invalid formats, valid variations
+     ✓ validatePassword (10 tests) - ALL PASSED
+       - Empty, too short, missing requirements, valid passwords
+     ✓ validateUsername (11 tests) - ALL PASSED
+       - Empty, too short, invalid chars, valid usernames
+     ✓ validateConfirmPassword (4 tests) - ALL PASSED
+       - Empty, mismatch, matching passwords
 
-Test Files  3 passed (3)
-     Tests  39 passed (39)
+Test Files:  1 passed (1)
+Tests:       34 passed (34)
+Duration:    118ms
 ```
+
+---
+
+## Test File 2: sampada-useCurrentUser.test.ts ❌ FAILED
+
+**Status**: Tests not executed  
+**Reason**: Missing dependency  
+**Error**:
+```
+Error: Cannot find package '@testing-library/react' imported from 
+/Users/irusu04/Documents/New Stockrush/stockrush/tests/assignments/sampada/sampada-useCurrentUser.test.ts
+```
+
+**Root Cause**: `@testing-library/react` is installed in `/client/node_modules`, not in root. Test files are in `/tests/assignments/sampada/` which doesn't have access to client dependencies.
+
+**Note**: 9 test cases are defined and ready for execution once dependencies are available.
+
+---
+
+## Test File 3: sampada-usePortfolioSummary.test.ts ❌ FAILED
+
+**Status**: Tests not executed  
+**Reason**: Missing dependency  
+**Error**:
+```
+Error: Cannot find package '@testing-library/react' imported from 
+/Users/irusu04/Documents/New Stockrush/stockrush/tests/assignments/sampada/sampada-usePortfolioSummary.test.ts
+```
+
+**Root Cause**: Same as Test File 2 - `@testing-library/react` is not accessible from test file location.
+
+**Note**: 11 test cases are defined and ready for execution once dependencies are available.
 
 ---
 

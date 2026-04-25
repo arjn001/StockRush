@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { usePortfolioSummary } from '../../client/src/hooks/usePortfolioSummary';
+import { usePortfolioSummary } from '../../../client/src/hooks/usePortfolioSummary';
 
 // Mock the marketService
-vi.mock('../../client/src/services/marketService', () => ({
+vi.mock('../../../client/src/services/marketService', () => ({
   getPortfolioSummary: vi.fn(),
   getPortfolioHoldings: vi.fn(),
   getStockPrice: vi.fn(),
@@ -15,7 +15,7 @@ import {
   getPortfolioHoldings,
   getStockPrice,
   getCryptoPrice,
-} from '../../client/src/services/marketService';
+} from '../../../client/src/services/marketService';
 
 describe('usePortfolioSummary Hook', () => {
   const mockSummary = {
