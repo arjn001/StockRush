@@ -72,6 +72,18 @@ function ProfilePage() {
     day: 'numeric',
   });
 
+  const LEVEL_THRESHOLDS = [0, 100, 300, 600, 1000, 1750, 3000, 5000, 8000, 12000];
+  const LEVEL_LABELS = ['Rookie', 'Beginner', 'Trader', 'Analyst', 'Pro', 'Expert', 'Elite', 'Veteran', 'Master', 'Legend'];
+
+  const levelIndex = Math.min(user.level - 1, LEVEL_THRESHOLDS.length - 1);
+  const currentLevelXP = LEVEL_THRESHOLDS[levelIndex];
+  const nextLevelXP = LEVEL_THRESHOLDS[levelIndex + 1] ?? null;
+  const levelLabel = LEVEL_LABELS[levelIndex] ?? 'Legend';
+  const xpIntoLevel = user.xp - currentLevelXP;
+  const xpRange = nextLevelXP != null ? nextLevelXP - currentLevelXP : 1;
+  const progressPct = nextLevelXP != null ? Math.min(100, Math.round((xpIntoLevel / xpRange) * 100)) : 100;
+  const xpToNext = nextLevelXP != null ? nextLevelXP - user.xp : 0;
+
   return (
     <div className="p-8">
       {/* Header */}
@@ -139,7 +151,7 @@ function ProfilePage() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 gap-6 mb-6">
           {/* Balance */}
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
@@ -150,28 +162,37 @@ function ProfilePage() {
             </p>
           </div>
 
-          {/* Level */}
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
-              Level
-            </p>
-            <p className="text-2xl font-bold text-blue">{user.level}</p>
-          </div>
-
-          {/* XP */}
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
-              Total XP
-            </p>
-            <p className="text-2xl font-bold text-text">{user.xp.toLocaleString()}</p>
-          </div>
-
           {/* Member Since */}
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-muted mb-2">
               Member Since
             </p>
             <p className="text-text">{memberSinceDate}</p>
+          </div>
+        </div>
+
+        {/* XP & Level Progress */}
+        <div className="rounded-lg border border-blue/20 bg-blue/5 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <span className="text-sm font-semibold uppercase tracking-wide text-muted">Level {user.level}</span>
+              <span className="ml-2 text-sm font-bold text-blue">{levelLabel}</span>
+            </div>
+            <span className="text-sm text-muted">{user.xp.toLocaleString()} XP</span>
+          </div>
+          <div className="w-full h-2 rounded-full bg-surface-alt overflow-hidden">
+            <div
+              className="h-full rounded-full bg-blue transition-all duration-500"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+          <div className="flex justify-between mt-1.5">
+            <span className="text-xs text-muted">{xpIntoLevel.toLocaleString()} / {xpRange.toLocaleString()} XP</span>
+            {nextLevelXP != null ? (
+              <span className="text-xs text-muted">{xpToNext.toLocaleString()} XP to Level {user.level + 1}</span>
+            ) : (
+              <span className="text-xs text-blue font-semibold">Max Level!</span>
+            )}
           </div>
         </div>
       </div>

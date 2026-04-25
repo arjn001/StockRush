@@ -25,6 +25,8 @@ export interface TradeResponse {
   message: string;
   trade: Trade;
   balance: number;
+  xp?: number | null;
+  level?: number | null;
 }
 
 export interface TradeErrorResponse {

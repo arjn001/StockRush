@@ -6,6 +6,7 @@
  */
 
 const db = require('../config/db');
+const xpService = require('./xpService');
 
 /**
  * Execute a BUY trade
@@ -61,9 +62,16 @@ const executeBuy = async (userId, { symbol, market_type, quantity, price }) => {
     );
 
     await client.query('COMMIT');
+
+    const trade = tradeResult.rows[0];
+    let xpUpdate = null;
+    try { xpUpdate = await xpService.awardTradeXP(userId, trade.id, total); } catch (_) {}
+
     return {
-      trade: tradeResult.rows[0],
+      trade,
       balance: parseFloat(updatedUser.rows[0].balance),
+      xp: xpUpdate?.xp ?? null,
+      level: xpUpdate?.level ?? null,
     };
   } catch (err) {
     await client.query('ROLLBACK');
@@ -130,9 +138,16 @@ const executeSell = async (userId, { symbol, market_type, quantity, price }) => 
       }
   
       await client.query('COMMIT');
+
+      const trade = tradeResult.rows[0];
+      let xpUpdate = null;
+      try { xpUpdate = await xpService.awardTradeXP(userId, trade.id, total); } catch (_) {}
+
       return {
-        trade: tradeResult.rows[0],
+        trade,
         balance: parseFloat(updatedUser.rows[0].balance),
+        xp: xpUpdate?.xp ?? null,
+        level: xpUpdate?.level ?? null,
       };
     } catch (err) {
       await client.query('ROLLBACK');

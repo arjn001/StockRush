@@ -23,7 +23,7 @@ export function LearningPathTab({
         pathNodesById={pathNodesById}
         pathTree={pathTree}
       />
-      <LearningLessonDetail lesson={activeLesson} />
+      <LearningLessonDetail key={activeLesson.id} lesson={activeLesson} />
     </div>
   );
 }
