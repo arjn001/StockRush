@@ -9,8 +9,8 @@
  */
 
 const request = require('supertest');
-const app = require('../../server/src/app');
-const db = require('../../server/src/config/db');
+const app = require('../../../src/app');
+const db = require('../../../src/config/db');
 
 describe('Authentication APIs', () => {
   
