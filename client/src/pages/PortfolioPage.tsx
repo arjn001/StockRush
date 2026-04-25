@@ -254,6 +254,37 @@ function PortfolioPage() {
         </div>
       )}
 
+{/* CSV Export Button */}
+      {!loading && holdings.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            onClick={() => {
+              const headers = ['Symbol', 'Market Type', 'Quantity', 'Avg Buy Price', 'Current Price', 'P&L ($)', 'P&L (%)'];
+              const rows = holdings.map(h => [
+                h.symbol,
+                h.market_type,
+                h.quantity,
+                parseFloat(h.avg_buy_price.toString()).toFixed(2),
+                h.currentPrice?.toFixed(2) ?? 'N/A',
+                h.pnlDollar?.toFixed(2) ?? 'N/A',
+                h.pnlPercent?.toFixed(2) ?? 'N/A'
+              ]);
+              const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+              const blob = new Blob([csv], { type: 'text/csv' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'portfolio.csv';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-sm font-medium rounded-lg border border-slate-700 transition-colors"
+          >
+            ⬇ Export CSV
+          </button>
+        </div>
+      )}
+      
       {/* Tab Toggle */}
       <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
         <button
