@@ -73,7 +73,9 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
       // Store the JWT so protected routes can use it later
       localStorage.setItem('token', res.token)
       localStorage.setItem('user', JSON.stringify(res.user))
-      navigate('/dashboard', { replace: true })
+      const saved = localStorage.getItem('settings');
+      const defaultPage = saved ? JSON.parse(saved).defaultPage ?? 'dashboard' : 'dashboard';
+      navigate(`/${defaultPage}`, { replace: true });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Something went wrong'
       setServerError(message)

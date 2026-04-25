@@ -79,3 +79,20 @@ body {
   --color-text:        #831843;
   --color-muted:       #9d174d;
 }
+
+.light {
+  --color-navy:        #f8fafc;
+  --color-surface:     #ffffff;
+  --color-surface-alt: #f1f5f9;
+  --color-border:      #e2e8f0;
+  --color-blue:        #3B82F6;
+  --color-blue-dim:    #1D4ED8;
+  --color-text:        #0f172a;
+  --color-muted:       #64748b;
+}
+
+.density-compact { --spacing-scale: 0.75; }
+.density-comfortable { --spacing-scale: 1; }
+.font-small { font-size: 14px; }
+.font-medium { font-size: 16px; }
+.font-large { font-size: 18px; }

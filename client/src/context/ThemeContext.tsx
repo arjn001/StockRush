@@ -25,6 +25,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.remove('light', 'dark', 'pink');
     document.documentElement.classList.add(theme);
+    const settings = JSON.parse(localStorage.getItem('settings') ?? '{}');
+    document.documentElement.classList.remove('density-compact', 'density-comfortable');
+    document.documentElement.classList.add(`density-${settings.density ?? 'comfortable'}`);
+    document.documentElement.classList.remove('font-small', 'font-medium', 'font-large');
+    document.documentElement.classList.add(`font-${settings.fontSize ?? 'medium'}`);
   }, [theme]);
 
   return (
