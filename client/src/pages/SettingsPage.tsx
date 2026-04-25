@@ -29,7 +29,7 @@ function handleSave() {
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Theme</h2>
           <div className="flex gap-3">
-            {['dark', 'light'].map((t) => (
+            {['dark', 'light','pink'].map((t) => (
               <button
                 key={t}
                 type="button"

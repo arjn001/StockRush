@@ -68,3 +68,14 @@ body {
   border: 2px dashed color-mix(in srgb, var(--color-blue) 35%, transparent) !important;
   border-radius: 12px;
 }
+
+.pink {
+  --color-navy:        #fdf2f8;
+  --color-surface:     #fce7f3;
+  --color-surface-alt: #fbcfe8;
+  --color-border:      #f9a8d4;
+  --color-blue:        #ec4899;
+  --color-blue-dim:    #db2777;
+  --color-text:        #831843;
+  --color-muted:       #9d174d;
+}
