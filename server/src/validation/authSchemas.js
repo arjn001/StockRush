@@ -8,7 +8,6 @@
 const { z } = require('zod');
 
 const usernameRegex = /^[a-zA-Z0-9_]{3,50}$/;
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 const registerBody = z.object({
@@ -18,7 +17,10 @@ const registerBody = z.object({
       usernameRegex,
       'Username must be 3-50 characters, alphanumeric and underscores only'
     ),
-  email: z.string().regex(emailRegex, 'Please provide a valid email address'),
+  email: z
+    .string()
+    .email('Please provide a valid email address')
+    .max(254, 'Email must be at most 254 characters'),
   password: z
     .string()
     .regex(
@@ -28,7 +30,10 @@ const registerBody = z.object({
 });
 
 const loginBody = z.object({
-  email: z.string().regex(emailRegex, 'Please provide a valid email address'),
+  email: z
+    .string()
+    .email('Please provide a valid email address')
+    .max(254, 'Email must be at most 254 characters'),
   password: z.string().min(1, 'Password is required'),
 });
 
