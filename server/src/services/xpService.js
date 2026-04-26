@@ -4,6 +4,16 @@ const XP_PER_TRADE = 10;
 const XP_PER_LESSON = 25;
 const XP_PER_ARTICLE_READ = 10;
 
+// Weekly leaderboard rank → XP tier. Top three are headline-worthy;
+// the long tail still gets a small participation bump.
+const _xpForLeaderboardRank = (rank) => {
+  if (rank === 1) return 100;
+  if (rank === 2) return 60;
+  if (rank === 3) return 40;
+  if (rank >= 4 && rank <= 10) return 20;
+  return 10;
+};
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
 
@@ -258,6 +268,47 @@ const awardArticleReadXP = async (userId, articleUrl, _articleTitle = null) => {
   }
 };
 
+// Award weekly leaderboard rank XP for one (user, scope, week) tuple.
+// scope is 'global' or '<groupId>'; isoWeek is the ISO week token (e.g.
+// '2026-W17'). The (scope:isoWeek) sourceKey makes the cron safely re-runnable.
+const awardLeaderboardRankXP = async (userId, scope, rank, isoWeek) => {
+  if (!scope || !isoWeek) {
+    throw new Error('awardLeaderboardRankXP requires scope and isoWeek');
+  }
+  if (!Number.isInteger(rank) || rank < 1) {
+    throw new Error('awardLeaderboardRankXP requires a positive integer rank');
+  }
+
+  const amount = _xpForLeaderboardRank(rank);
+  const sourceKey = `${scope}:${isoWeek}`;
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const recorded = await _recordXPEvent(
+      client,
+      userId,
+      'leaderboard_rank_weekly',
+      amount,
+      { sourceKey }
+    );
+
+    const finalResult = await client.query(
+      'SELECT xp, level FROM users WHERE id = $1',
+      [userId]
+    );
+
+    await client.query('COMMIT');
+    return { ...finalResult.rows[0], awarded: recorded.awarded, amount };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
 // Returns current XP, level, label, progress to next level, and recent events.
 const getUserXPSummary = async (userId) => {
   const [userResult, nextLevelResult, recentResult] = await Promise.all([
@@ -324,6 +375,7 @@ module.exports = {
   awardTradeXP,
   awardLessonXP,
   awardArticleReadXP,
+  awardLeaderboardRankXP,
   getUserXPSummary,
   getUserAchievements,
 };
