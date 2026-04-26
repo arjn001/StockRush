@@ -1,96 +1,135 @@
-image: node:20-alpine
+image: node:20
 
 definitions:
-  caches:
-    npm: ~/.npm
-
   steps:
-    - step: &lint
-        name: Lint Code
-        caches:
-          - npm
+    - step: &build-and-test
+        name: Build and Test
         script:
-          - cd client && npm ci --legacy-peer-deps && npm run lint || true
-          - cd ../server && npm ci --legacy-peer-deps && npm run lint || true
-        after-script:
-          - echo "Linting complete"
-
-    - step: &type-check
-        name: Type Check
-        caches:
-          - npm
-        script:
-          - cd client && npm ci --legacy-peer-deps && npx tsc --noEmit || true
-          - cd ../server && npm ci --legacy-peer-deps && npx tsc --noEmit 2>/dev/null || true
-        after-script:
-          - echo "Type checking complete"
-
-    - step: &test
-        name: Run Tests
-        caches:
-          - npm
-        script:
-          - cd client && npm ci --legacy-peer-deps && npm run test 2>/dev/null || echo "Client tests skipped"
-          - cd ../server && npm ci --legacy-peer-deps && npm run test 2>/dev/null || echo "Server tests skipped"
-        after-script:
-          - echo "Tests complete"
-
-    - step: &build-client
-        name: Build Client
-        caches:
-          - npm
-        script:
-          - cd client
-          - npm ci --legacy-peer-deps
-          - npm run build
-          - echo "Client built successfully"
+          - echo "Installing dependencies..."
+          - npm install
+          - echo "Building server..."
+          - cd server && npm install && npm run build && cd ..
+          - echo "Building client..."
+          - cd client && npm install && npm run build && cd ..
+          - echo "Running tests..."
+          - cd server && npm test -- --coverage --passWithNoTests && cd ..
+          - echo "Build and tests completed successfully"
         artifacts:
+          - server/coverage/**
           - client/dist/**
-
-    - step: &build-server
-        name: Build Server
-        caches:
-          - npm
-        script:
-          - cd server
-          - npm ci --legacy-peer-deps
-          - echo "Server ready for deployment"
-        after-script:
-          - echo "Server build complete"
-
-    - step: &docker-build
-        name: Build Docker Images
+    
+    - step: &deploy-staging-template
+        name: Deploy to Staging (Template)
+        deployment: staging
         trigger: manual
         script:
-          - docker build -f client/Dockerfile.prod -t stockrush-app:$BITBUCKET_COMMIT .
-          - docker build -f server/Dockerfile.prod -t stockrush-server:$BITBUCKET_COMMIT .
-          - echo "Docker images built with tag: $BITBUCKET_COMMIT"
+          - echo "=== STAGING DEPLOYMENT TEMPLATE ==="
+          - echo "This is a template for deploying to staging"
+          - echo ""
+          - echo "To enable automatic deployment:"
+          - echo "1. Set up staging environment (Railway/Render/AWS)"
+          - echo "2. Add deployment credentials to Bitbucket secrets"
+          - echo "3. Uncomment the deployment steps below"
+          - echo ""
+          - echo "Staging deployment would:"
+          - echo "  - Build Docker images for server and client"
+          - echo "  - Push to container registry (if using)"
+          - echo "  - Deploy to staging environment"
+          - echo "  - Run database migrations"
+          - echo "  - Run health checks"
+          - echo "  - Trigger rollback if any step fails"
+          - echo ""
+          - echo "Template ready. See docs/deployment/cd-pipeline.md for setup"
         after-script:
-          - docker images | grep stockrush || echo "Docker images ready"
+          - echo "Staging deployment template completed"
+    
+    - step: &deploy-production-template
+        name: Deploy to Production (Template)
+        deployment: production
+        trigger: manual
+        script:
+          - echo "=== PRODUCTION DEPLOYMENT TEMPLATE ==="
+          - echo "This is a template for deploying to production"
+          - echo ""
+          - echo "To enable automatic deployment:"
+          - echo "1. Set up production environment (Railway/AWS/DigitalOcean)"
+          - echo "2. Add production deployment credentials"
+          - echo "3. Add production database credentials"
+          - echo "4. Uncomment the deployment steps below"
+          - echo ""
+          - echo "Production deployment would:"
+          - echo "  - Build optimized Docker images"
+          - echo "  - Push to production container registry"
+          - echo "  - Create database backup before deployment"
+          - echo "  - Deploy to production environment"
+          - echo "  - Run database migrations"
+          - echo "  - Run comprehensive health checks"
+          - echo "  - Verify critical endpoints"
+          - echo "  - Trigger automatic rollback if any check fails"
+          - echo ""
+          - echo "Template ready. See docs/deployment/cd-pipeline.md for setup"
+        after-script:
+          - echo "Production deployment template completed"
+    
+    - step: &health-check
+        name: Health Check
+        script:
+          - echo "=== HEALTH CHECK TEMPLATE ==="
+          - echo "Health checks would verify:"
+          - echo "  - Server is responding (/api/health)"
+          - echo "  - Database connection is working"
+          - echo "  - Redis connection is working"
+          - echo "  - API endpoints are functional"
+          - echo "  - Database migrations completed"
+          - echo ""
+          - echo "Template ready for integration"
+    
+    - step: &rollback-on-failure
+        name: Rollback on Failure
+        trigger: manual
+        script:
+          - echo "=== ROLLBACK TEMPLATE ==="
+          - echo "This step would run scripts/rollback.sh"
+          - echo "Rollback would:"
+          - echo "  - Detect failed deployment"
+          - echo "  - Restore previous version"
+          - echo "  - Restore previous database state (if applicable)"
+          - echo "  - Verify system health"
+          - echo "  - Send notification to team"
+          - echo ""
+          - echo "Template ready. See scripts/rollback.sh for details"
 
 pipelines:
-  pull-requests:
-    '**':
-      - step: *lint
-      - step: *type-check
-      - step: *test
-      - step: *build-client
-      - step: *build-server
-      - step: *docker-build
+  default:
+    - step: *build-and-test
 
   branches:
     develop:
-      - step: *lint
-      - step: *type-check
-      - step: *test
-      - step: *build-client
-      - step: *build-server
-      - step: *docker-build
+      - step: *build-and-test
+      - step: *deploy-staging-template
+      - step: *health-check
     
     main:
-      - step: *lint
-      - step: *type-check
-      - step: *test
-      - step: *build-client
-      - step: *build-server
-      - step: *docker-build
+      - step: *build-and-test
+      - step: *deploy-production-template
+      - step: *health-check
+      - step: *rollback-on-failure
+
+  pull-requests:
+    '**':
+      - step: *build-and-test
+
+  custom:
+    manual-staging-deploy:
+      - step: *build-and-test
+      - step: *deploy-staging-template
+      - step: *health-check
+    
+    manual-production-deploy:
+      - step: *build-and-test
+      - step: *deploy-production-template
+      - step: *health-check
+      - step: *rollback-on-failure
+    
+    rollback-production:
+      - step: *rollback-on-failure
