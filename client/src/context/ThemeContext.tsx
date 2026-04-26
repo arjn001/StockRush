@@ -5,11 +5,13 @@ type Theme = 'dark' | 'light' | 'pink';
 interface ThemeContextType {
   theme: Theme;
   setTheme: (theme: Theme) => void;
+  applySettings: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType>({
   theme: 'dark',
   setTheme: () => {},
+  applySettings: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -21,7 +23,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
     return 'dark';
   });
-
+  const [settingsVersion, setSettingsVersion] = useState(0);
+  
   useEffect(() => {
     document.documentElement.classList.remove('light', 'dark', 'pink');
     document.documentElement.classList.add(theme);
@@ -30,10 +33,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.add(`density-${settings.density ?? 'comfortable'}`);
     document.documentElement.classList.remove('font-small', 'font-medium', 'font-large');
     document.documentElement.classList.add(`font-${settings.fontSize ?? 'medium'}`);
-  }, [theme]);
+  }, [theme, settingsVersion]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, applySettings: () => setSettingsVersion(v => v + 1) }}>
       {children}
     </ThemeContext.Provider>
   );

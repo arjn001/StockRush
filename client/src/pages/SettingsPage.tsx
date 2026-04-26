@@ -3,14 +3,28 @@ import { useTheme } from '../context/ThemeContext';
 import { toast } from 'sonner';
 
 function SettingsPage() {
-  const { theme, setTheme } = useTheme();
-  const [density, setDensity] = useState('comfortable');
-  const [fontSize, setFontSize] = useState('medium');
-  const [defaultPage, setDefaultPage] = useState('dashboard');
+  const { theme: appliedTheme, setTheme, applySettings } = useTheme();
+const [theme, setLocalTheme] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).theme ?? 'dark' : 'dark';
+});
+  const [density, setDensity] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).density ?? 'comfortable' : 'comfortable';
+});
+const [fontSize, setFontSize] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).fontSize ?? 'medium' : 'medium';
+});
+const [defaultPage, setDefaultPage] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).defaultPage ?? 'dashboard' : 'dashboard';
+});
 
 function handleSave() {
   localStorage.setItem('settings', JSON.stringify({ theme, density, fontSize, defaultPage }));
-  setTheme(theme as 'dark' | 'light');
+  setTheme(theme as 'dark' | 'light' | 'pink');
+  applySettings();
   toast.success('Settings saved!');
 }
 
@@ -33,7 +47,7 @@ function handleSave() {
               <button
                 key={t}
                 type="button"
-                onClick={() => setTheme(t as 'dark' | 'light')}
+                onClick={() => setLocalTheme(t)}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
                   theme === t ? 'bg-blue text-white border-blue' : 'border-border text-muted hover:text-text'
                 }`}
