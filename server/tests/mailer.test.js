@@ -5,6 +5,7 @@ const mailer = require('../src/services/mailer');
 const devLogAdapter = require('../src/services/mailer/devLogAdapter');
 const resendAdapter = require('../src/services/mailer/resendAdapter');
 const verificationEmail = require('../src/services/mailer/templates/verificationEmail');
+const groupInviteEmail = require('../src/services/mailer/templates/groupInviteEmail');
 
 describe('mailer dispatcher', () => {
   const ORIGINAL_PROVIDER = process.env.MAILER_PROVIDER;
@@ -247,5 +248,81 @@ describe('verificationEmail template', () => {
     );
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+  });
+});
+
+describe('groupInviteEmail template', () => {
+  const baseInviter = { display_name: 'Alice', username: 'alice' };
+  const baseGroup = { name: 'CS3398 Spring', description: 'Class trading group' };
+  const url = 'https://app.example.com/groups/invite/abc123';
+
+  test('returns { subject, html, text }', () => {
+    const out = groupInviteEmail(baseInviter, baseGroup, url);
+    expect(out).toEqual(
+      expect.objectContaining({
+        subject: expect.any(String),
+        html: expect.any(String),
+        text: expect.any(String),
+      })
+    );
+  });
+
+  test('subject includes inviter and group name', () => {
+    const { subject } = groupInviteEmail(baseInviter, baseGroup, url);
+    expect(subject).toContain('Alice');
+    expect(subject).toContain('CS3398 Spring');
+  });
+
+  test('html and text both contain the accept URL', () => {
+    const { html, text } = groupInviteEmail(baseInviter, baseGroup, url);
+    expect(html).toContain(url);
+    expect(text).toContain(url);
+  });
+
+  test('uses inviter display_name when present', () => {
+    const { html } = groupInviteEmail(
+      { display_name: 'Alice Wonder', username: 'alice' },
+      baseGroup,
+      url
+    );
+    expect(html).toContain('Alice Wonder');
+  });
+
+  test('falls back to inviter username when display_name missing', () => {
+    const { html } = groupInviteEmail({ username: 'alice' }, baseGroup, url);
+    expect(html).toContain('alice');
+  });
+
+  test('falls back to "A StockRush user" when no inviter name', () => {
+    const { html } = groupInviteEmail({}, baseGroup, url);
+    expect(html).toContain('A StockRush user');
+  });
+
+  test('includes group description when present', () => {
+    const { html, text } = groupInviteEmail(
+      baseInviter,
+      { name: 'G', description: 'Friendly competition' },
+      url
+    );
+    expect(html).toContain('Friendly competition');
+    expect(text).toContain('Friendly competition');
+  });
+
+  test('omits description block gracefully when description is missing', () => {
+    const { html } = groupInviteEmail(baseInviter, { name: 'G' }, url);
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('null');
+  });
+
+  test('escapes HTML in inviter and group fields', () => {
+    const { html } = groupInviteEmail(
+      { display_name: '<script>x</script>' },
+      { name: '<b>Hax</b>', description: 'safe' },
+      url
+    );
+    expect(html).not.toContain('<script>x</script>');
+    expect(html).not.toContain('<b>Hax</b>');
+    expect(html).toContain('&lt;script&gt;x&lt;/script&gt;');
+    expect(html).toContain('&lt;b&gt;Hax&lt;/b&gt;');
   });
 });
