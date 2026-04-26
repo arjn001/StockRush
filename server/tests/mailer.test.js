@@ -4,6 +4,7 @@ const axios = require('axios');
 const mailer = require('../src/services/mailer');
 const devLogAdapter = require('../src/services/mailer/devLogAdapter');
 const resendAdapter = require('../src/services/mailer/resendAdapter');
+const verificationEmail = require('../src/services/mailer/templates/verificationEmail');
 
 describe('mailer dispatcher', () => {
   const ORIGINAL_PROVIDER = process.env.MAILER_PROVIDER;
@@ -188,5 +189,63 @@ describe('resendAdapter.send', () => {
     await expect(
       resendAdapter.send({ to: 'a@b.com', subject: 's', html: '<p>h</p>', text: 't' })
     ).rejects.toMatchObject({ statusCode: 500, code: 'MAILER_FAILED' });
+  });
+});
+
+describe('verificationEmail template', () => {
+  test('returns { subject, html, text }', () => {
+    const out = verificationEmail(
+      { display_name: 'Alice', username: 'alice' },
+      'https://app/verify-email?token=abc'
+    );
+    expect(out).toEqual(
+      expect.objectContaining({
+        subject: expect.any(String),
+        html: expect.any(String),
+        text: expect.any(String),
+      })
+    );
+  });
+
+  test('subject mentions verification', () => {
+    const { subject } = verificationEmail({ username: 'alice' }, 'https://x/v');
+    expect(subject.toLowerCase()).toMatch(/verify/);
+  });
+
+  test('html and text both contain the verify URL', () => {
+    const url = 'https://app.example.com/verify-email?token=abc123';
+    const { html, text } = verificationEmail({ username: 'alice' }, url);
+    expect(html).toContain(url);
+    expect(text).toContain(url);
+  });
+
+  test('uses display_name when present', () => {
+    const { html, text } = verificationEmail(
+      { display_name: 'Alice Wonder', username: 'alice' },
+      'https://x/v'
+    );
+    expect(html).toContain('Alice Wonder');
+    expect(text).toContain('Alice Wonder');
+  });
+
+  test('falls back to username when display_name is missing', () => {
+    const { html, text } = verificationEmail({ username: 'alice' }, 'https://x/v');
+    expect(html).toContain('alice');
+    expect(text).toContain('alice');
+  });
+
+  test('falls back to "there" when neither name is present', () => {
+    const { html, text } = verificationEmail({}, 'https://x/v');
+    expect(html).toContain('there');
+    expect(text).toContain('there');
+  });
+
+  test('escapes HTML in user-provided fields to prevent injection', () => {
+    const { html } = verificationEmail(
+      { display_name: '<script>alert(1)</script>' },
+      'https://x/v'
+    );
+    expect(html).not.toContain('<script>alert(1)</script>');
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
   });
 });
