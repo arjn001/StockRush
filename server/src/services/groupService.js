@@ -8,8 +8,15 @@
  * Author: Nikola Markovic
  */
 
+const crypto = require('crypto');
+
 const db = require('../config/db');
+const logger = require('../config/logger');
+const mailerService = require('./mailer');
+const groupInviteEmail = require('./mailer/templates/groupInviteEmail');
 const { HttpError, ErrorCodes } = require('../utils/errors');
+
+const APP_URL = process.env.APP_URL || 'http://localhost:5173';
 
 const listMyGroups = async (userId) => {
   const { rows } = await db.query(
@@ -163,10 +170,95 @@ const leaveGroup = async (groupId, userId) => {
   );
 };
 
+const inviteToGroup = async (groupId, inviterUserId, email) => {
+  // getGroup enforces the membership boundary (404 / 403) and returns the
+  // group payload the email template needs.
+  const group = await getGroup(groupId, inviterUserId);
+
+  const inviterRes = await db.query(
+    `SELECT id, username, display_name FROM users WHERE id = $1`,
+    [inviterUserId]
+  );
+  const inviter = inviterRes.rows[0];
+
+  const token = crypto.randomBytes(32).toString('hex');
+  const inviteRes = await db.query(
+    `INSERT INTO group_invitations (group_id, invited_by, email, token)
+     VALUES ($1, $2, $3, $4)
+     RETURNING id`,
+    [groupId, inviterUserId, email, token]
+  );
+  const invitationId = inviteRes.rows[0].id;
+  const acceptUrl = `${APP_URL}/groups/invite/${token}`;
+
+  // Mailer failures must never break the invite — copy-link is the canonical
+  // delivery path and the API always returns acceptUrl. Real delivery is a
+  // best-effort overlay on top.
+  let mailed = false;
+  try {
+    await mailerService.send({
+      to: email,
+      ...groupInviteEmail(inviter, group, acceptUrl),
+    });
+    mailed = true;
+  } catch (err) {
+    logger.warn(
+      { err: err.message, invitationId, groupId },
+      'group invite mailer failed; copy-link fallback active'
+    );
+  }
+
+  return { invitationId, acceptUrl, mailed };
+};
+
+const acceptInvitation = async (token, userId) => {
+  const inviteRes = await db.query(
+    `SELECT id, group_id, accepted_at, expires_at
+       FROM group_invitations
+      WHERE token = $1`,
+    [token]
+  );
+  if (inviteRes.rows.length === 0) {
+    throw new HttpError(404, ErrorCodes.NOT_FOUND, 'Invitation not found');
+  }
+  const invite = inviteRes.rows[0];
+  if (invite.accepted_at != null) {
+    throw new HttpError(410, ErrorCodes.GONE, 'Invitation has already been accepted');
+  }
+  if (new Date(invite.expires_at).getTime() < Date.now()) {
+    throw new HttpError(410, ErrorCodes.GONE, 'Invitation has expired');
+  }
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO group_members (group_id, user_id, role)
+       VALUES ($1, $2, 'member')
+       ON CONFLICT (group_id, user_id) DO NOTHING`,
+      [invite.group_id, userId]
+    );
+    await client.query(
+      `UPDATE group_invitations SET accepted_at = NOW() WHERE id = $1`,
+      [invite.id]
+    );
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+
+  return { groupId: invite.group_id };
+};
+
 module.exports = {
   listMyGroups,
   getGroup,
   getGroupLeaderboard,
   createGroup,
   leaveGroup,
+  inviteToGroup,
+  acceptInvitation,
 };
