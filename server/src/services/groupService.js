@@ -1,8 +1,9 @@
 /**
- * Group leaderboard service. Read surface only in this module —
- * write/invite operations land in subsequent commits. Membership is
- * the authorization boundary: callers that aren't members of a group
- * receive 403 from getGroup; missing groups return 404.
+ * Group service. Read + write surface for groups and membership.
+ * The invitation flow (token, mailer) lives in this module and lands
+ * in a follow-up commit. Membership is the authorization boundary:
+ * getGroup returns 403 to non-members; leaveGroup returns 400 to
+ * owners (must transfer or delete first).
  *
  * Author: Nikola Markovic
  */
@@ -111,8 +112,61 @@ const getGroupLeaderboard = async (groupId) => {
   return rows;
 };
 
+const createGroup = async (ownerId, { name, description, startingBalance }) => {
+  const cols = ['name', 'description', 'owner_id'];
+  const vals = [name, description ?? null, ownerId];
+  if (startingBalance != null) {
+    cols.push('starting_balance');
+    vals.push(startingBalance);
+  }
+  const placeholders = vals.map((_, i) => `$${i + 1}`).join(', ');
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+    const groupRes = await client.query(
+      `INSERT INTO groups (${cols.join(', ')})
+       VALUES (${placeholders})
+       RETURNING id, name, description, owner_id, starting_balance, created_at`,
+      vals
+    );
+    const group = groupRes.rows[0];
+    await client.query(
+      `INSERT INTO group_members (group_id, user_id, role)
+       VALUES ($1, $2, 'owner')`,
+      [group.id, ownerId]
+    );
+    await client.query('COMMIT');
+    return group;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
+const leaveGroup = async (groupId, userId) => {
+  const { rows } = await db.query(
+    `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2`,
+    [groupId, userId]
+  );
+  if (rows.length === 0) {
+    throw new HttpError(404, ErrorCodes.NOT_FOUND, 'Not a member of this group');
+  }
+  if (rows[0].role === 'owner') {
+    throw new HttpError(400, ErrorCodes.FORBIDDEN, 'Owner cannot leave group');
+  }
+  await db.query(
+    `DELETE FROM group_members WHERE group_id = $1 AND user_id = $2`,
+    [groupId, userId]
+  );
+};
+
 module.exports = {
   listMyGroups,
   getGroup,
   getGroupLeaderboard,
+  createGroup,
+  leaveGroup,
 };
