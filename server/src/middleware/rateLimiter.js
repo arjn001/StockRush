@@ -1,9 +1,10 @@
 /**
  * Rate limiter middleware — caps request rate per IP on /api/v1/*.
  *
- * Exports two limiters:
+ * Exports three limiters:
  *  - generalLimiter: loose cap applied to every /api/v1 route
  *  - authLimiter:    strict cap on login/register to blunt brute-force
+ *  - aiLimiter:      tight cap on AI endpoints to control OpenAI API costs
  */
 
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
@@ -42,4 +43,20 @@ const authLimiter = rateLimit({
   },
 });
 
-module.exports = { generalLimiter, authLimiter };
+const ONE_MINUTE = 60 * 1000;
+
+const aiLimiter = rateLimit({
+  windowMs: ONE_MINUTE,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: keyByUserOrIp,
+  handler: (req, res) => {
+    res.status(429).json({
+      error: 'Too Many Requests',
+      message: 'AI rate limit exceeded. You can send up to 10 messages per minute.',
+    });
+  },
+});
+
+module.exports = { generalLimiter, authLimiter, aiLimiter };
