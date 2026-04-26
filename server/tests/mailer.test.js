@@ -1,5 +1,9 @@
+jest.mock('axios');
+
+const axios = require('axios');
 const mailer = require('../src/services/mailer');
 const devLogAdapter = require('../src/services/mailer/devLogAdapter');
+const resendAdapter = require('../src/services/mailer/resendAdapter');
 
 describe('mailer dispatcher', () => {
   const ORIGINAL_PROVIDER = process.env.MAILER_PROVIDER;
@@ -81,5 +85,87 @@ describe('devLogAdapter.send', () => {
       to: 't@x', subject: 's', html: '<p>x</p>', text: '',
     });
     expect(a.messageId).not.toBe(b.messageId);
+  });
+});
+
+describe('resendAdapter.send', () => {
+  const ORIGINAL_KEY = process.env.RESEND_API_KEY;
+  const ORIGINAL_FROM = process.env.MAILER_FROM;
+
+  beforeEach(() => {
+    process.env.RESEND_API_KEY = 'test-key';
+    process.env.MAILER_FROM = 'StockRush <test@example.com>';
+    axios.post.mockReset();
+  });
+
+  afterEach(() => {
+    if (ORIGINAL_KEY === undefined) delete process.env.RESEND_API_KEY;
+    else process.env.RESEND_API_KEY = ORIGINAL_KEY;
+    if (ORIGINAL_FROM === undefined) delete process.env.MAILER_FROM;
+    else process.env.MAILER_FROM = ORIGINAL_FROM;
+  });
+
+  test('throws MAILER_FAILED when RESEND_API_KEY is not set', async () => {
+    delete process.env.RESEND_API_KEY;
+    await expect(
+      resendAdapter.send({ to: 'a@b.com', subject: 's', html: '<p>h</p>', text: 't' })
+    ).rejects.toMatchObject({ statusCode: 500, code: 'MAILER_FAILED' });
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
+  test('throws MAILER_FAILED when MAILER_FROM is not set', async () => {
+    delete process.env.MAILER_FROM;
+    await expect(
+      resendAdapter.send({ to: 'a@b.com', subject: 's', html: '<p>h</p>', text: 't' })
+    ).rejects.toMatchObject({ statusCode: 500, code: 'MAILER_FAILED' });
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
+  test('POSTs the correct body and bearer token to the Resend endpoint', async () => {
+    axios.post.mockResolvedValueOnce({ data: { id: 'resend-msg-123' } });
+
+    const result = await resendAdapter.send({
+      to: 'user@example.com',
+      subject: 'Hello',
+      html: '<p>Hi</p>',
+      text: 'Hi',
+    });
+
+    expect(axios.post).toHaveBeenCalledTimes(1);
+    expect(axios.post).toHaveBeenCalledWith(
+      'https://api.resend.com/emails',
+      {
+        from: 'StockRush <test@example.com>',
+        to: 'user@example.com',
+        subject: 'Hello',
+        html: '<p>Hi</p>',
+        text: 'Hi',
+      },
+      {
+        headers: {
+          Authorization: 'Bearer test-key',
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    expect(result).toEqual({ messageId: 'resend-msg-123' });
+  });
+
+  test('translates HTTP error response to HttpError(MAILER_FAILED) preserving status', async () => {
+    const err = new Error('Bad request');
+    err.response = { status: 422, data: { message: 'Invalid recipient' } };
+    axios.post.mockRejectedValueOnce(err);
+
+    await expect(
+      resendAdapter.send({ to: 'bad', subject: 's', html: '<p>h</p>', text: 't' })
+    ).rejects.toMatchObject({ statusCode: 422, code: 'MAILER_FAILED' });
+  });
+
+  test('translates network error (no response) to 500 MAILER_FAILED', async () => {
+    axios.post.mockRejectedValueOnce(new Error('ECONNRESET'));
+
+    await expect(
+      resendAdapter.send({ to: 'a@b.com', subject: 's', html: '<p>h</p>', text: 't' })
+    ).rejects.toMatchObject({ statusCode: 500, code: 'MAILER_FAILED' });
   });
 });
