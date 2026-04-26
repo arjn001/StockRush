@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { LearningApiResourcesTab } from '../components/learning/LearningApiResourcesTab';
 import { LearningArticlesTab } from '../components/learning/LearningArticlesTab';
 import { LearningPathTab } from '../components/learning/LearningPathTab';
+import { AIChatPanel } from '../components/learning/AIChatPanel';
 import { useExternalLearningResources } from '../hooks/useExternalLearningResources';
 import { useLearningLessonSelection } from '../hooks/useLearningLessonSelection';
 
-type LearningTab = 'path' | 'articles' | 'api';
+type LearningTab = 'path' | 'articles' | 'api' | 'chat';
 
 const LEARNING_TABS: { id: LearningTab; label: string }[] = [
   { id: 'path', label: 'Learning Path' },
   { id: 'articles', label: 'Key Articles' },
   { id: 'api', label: 'API Resources' },
+  { id: 'chat', label: '✦ Ask AI' },
 ];
 
 function LearnPage() {
@@ -54,6 +56,8 @@ function LearnPage() {
         />
       ) : activeTab === 'articles' ? (
         <LearningArticlesTab />
+      ) : activeTab === 'chat' ? (
+        <AIChatPanel />
       ) : (
         <LearningApiResourcesTab {...externalResources} />
       )}
