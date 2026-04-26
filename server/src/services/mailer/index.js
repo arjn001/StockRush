@@ -8,6 +8,7 @@
  */
 
 const devLogAdapter = require('./devLogAdapter');
+const resendAdapter = require('./resendAdapter');
 
 const send = async ({ to, subject, html, text } = {}) => {
   if (!to || !subject || !html) {
@@ -15,10 +16,10 @@ const send = async ({ to, subject, html, text } = {}) => {
   }
 
   const provider = process.env.MAILER_PROVIDER || 'devlog';
+  const payload = { to, subject, html, text: text ?? '' };
 
-  if (provider === 'devlog') {
-    return devLogAdapter.send({ to, subject, html, text: text ?? '' });
-  }
+  if (provider === 'devlog') return devLogAdapter.send(payload);
+  if (provider === 'resend') return resendAdapter.send(payload);
 
   throw new Error(`Mailer provider "${provider}" is not implemented`);
 };

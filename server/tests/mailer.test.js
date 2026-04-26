@@ -58,6 +58,27 @@ describe('mailer dispatcher', () => {
     });
   });
 
+  test('routes to Resend adapter when MAILER_PROVIDER=resend', async () => {
+    process.env.MAILER_PROVIDER = 'resend';
+    const spy = jest
+      .spyOn(resendAdapter, 'send')
+      .mockResolvedValue({ messageId: 'resend-routed' });
+
+    const result = await mailer.send({
+      to: 'user@example.com',
+      subject: 'Hi',
+      html: '<p>Hi</p>',
+    });
+
+    expect(spy).toHaveBeenCalledWith({
+      to: 'user@example.com',
+      subject: 'Hi',
+      html: '<p>Hi</p>',
+      text: '',
+    });
+    expect(result).toEqual({ messageId: 'resend-routed' });
+  });
+
   test('throws on unknown provider', async () => {
     process.env.MAILER_PROVIDER = 'bogus';
     await expect(
