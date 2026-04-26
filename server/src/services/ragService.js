@@ -1,46 +1,43 @@
-const { MemoryVectorStore } = require('langchain/vectorstores/memory');
 const { OpenAIEmbeddings, ChatOpenAI } = require('@langchain/openai');
-const { Document } = require('@langchain/core/documents');
 
 const logger = require('../config/logger');
 const { LEARNING_LESSONS, KEY_ARTICLES } = require('../data/learningData');
 
-// Singleton — built once on first question, reused for all subsequent requests.
-let vectorStore = null;
+// Singleton — embeddings are computed once on first question, reused after.
+let embeddedDocs = null;
+
+function cosineSimilarity(a, b) {
+  const dot = a.reduce((sum, val, i) => sum + val * b[i], 0);
+  const magA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
+  const magB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
+  return dot / (magA * magB);
+}
 
 function buildDocuments() {
-  const lessonDocs = LEARNING_LESSONS.map((lesson) => {
-    const content = [
+  const lessonDocs = LEARNING_LESSONS.map((lesson) => ({
+    content: [
       `Title: ${lesson.title}`,
       `Topic: ${lesson.topic}`,
       `Description: ${lesson.description}`,
       ...lesson.sections.map((s) => `${s.label}: ${s.body}`),
-    ].join('\n');
+    ].join('\n'),
+    metadata: { id: lesson.id, title: lesson.title, topic: lesson.topic, type: 'lesson' },
+  }));
 
-    return new Document({
-      pageContent: content,
-      metadata: { id: lesson.id, title: lesson.title, topic: lesson.topic, type: 'lesson' },
-    });
-  });
-
-  const articleDocs = KEY_ARTICLES.map((article) => {
-    const content = [
+  const articleDocs = KEY_ARTICLES.map((article) => ({
+    content: [
       `Title: ${article.title}`,
       `Topic: ${article.topic}`,
       `Summary: ${article.summary}`,
-    ].join('\n');
-
-    return new Document({
-      pageContent: content,
-      metadata: { id: article.id, title: article.title, topic: article.topic, type: 'article' },
-    });
-  });
+    ].join('\n'),
+    metadata: { id: article.id, title: article.title, topic: article.topic, type: 'article' },
+  }));
 
   return [...lessonDocs, ...articleDocs];
 }
 
-async function initVectorStore() {
-  if (vectorStore) return vectorStore;
+async function initEmbeddings() {
+  if (embeddedDocs) return embeddedDocs;
 
   const embeddings = new OpenAIEmbeddings({
     openAIApiKey: process.env.OPENAI_API_KEY,
@@ -48,10 +45,19 @@ async function initVectorStore() {
   });
 
   const docs = buildDocuments();
-  vectorStore = await MemoryVectorStore.fromDocuments(docs, embeddings);
-  logger.info(`RAG vector store ready — ${docs.length} documents embedded`);
+  const vectors = await embeddings.embedDocuments(docs.map((d) => d.content));
 
-  return vectorStore;
+  embeddedDocs = docs.map((doc, i) => ({ ...doc, embedding: vectors[i] }));
+  logger.info(`RAG vector store ready — ${embeddedDocs.length} documents embedded`);
+
+  return embeddedDocs;
+}
+
+function findSimilar(queryEmbedding, docs, topK = 3) {
+  return docs
+    .map((doc) => ({ ...doc, score: cosineSimilarity(queryEmbedding, doc.embedding) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK);
 }
 
 async function askQuestion(query) {
@@ -59,14 +65,16 @@ async function askQuestion(query) {
     throw new Error('OPENAI_API_KEY is not configured');
   }
 
-  const store = await initVectorStore();
+  const embeddings = new OpenAIEmbeddings({
+    openAIApiKey: process.env.OPENAI_API_KEY,
+    modelName: 'text-embedding-3-small',
+  });
 
-  // Find the 3 most relevant lessons/articles for this query
-  const relevantDocs = await store.similaritySearch(query, 3);
+  const docs = await initEmbeddings();
+  const queryEmbedding = await embeddings.embedQuery(query);
+  const relevantDocs = findSimilar(queryEmbedding, docs, 3);
 
-  const context = relevantDocs
-    .map((doc) => doc.pageContent)
-    .join('\n\n---\n\n');
+  const context = relevantDocs.map((doc) => doc.content).join('\n\n---\n\n');
 
   const llm = new ChatOpenAI({
     openAIApiKey: process.env.OPENAI_API_KEY,
