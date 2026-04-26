@@ -2,6 +2,7 @@ const db = require('../config/db');
 
 const XP_PER_TRADE = 10;
 const XP_PER_LESSON = 25;
+const XP_PER_ARTICLE_READ = 10;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
@@ -222,6 +223,41 @@ const awardLessonXP = async (userId, lessonId = null) => {
   }
 };
 
+// Award XP the first time a user opens an approved article. Idempotent on
+// (user, articleUrl) — repeat clicks return { awarded: false }. articleTitle
+// is accepted for caller convenience but not persisted by xp_events.
+const awardArticleReadXP = async (userId, articleUrl, _articleTitle = null) => {
+  if (!articleUrl) {
+    throw new Error('awardArticleReadXP requires articleUrl');
+  }
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const recorded = await _recordXPEvent(
+      client,
+      userId,
+      'article_read',
+      XP_PER_ARTICLE_READ,
+      { sourceKey: String(articleUrl) }
+    );
+
+    const finalResult = await client.query(
+      'SELECT xp, level FROM users WHERE id = $1',
+      [userId]
+    );
+
+    await client.query('COMMIT');
+    return { ...finalResult.rows[0], awarded: recorded.awarded };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
 // Returns current XP, level, label, progress to next level, and recent events.
 const getUserXPSummary = async (userId) => {
   const [userResult, nextLevelResult, recentResult] = await Promise.all([
@@ -284,4 +320,10 @@ const getUserAchievements = async (userId) => {
   return rows;
 };
 
-module.exports = { awardTradeXP, awardLessonXP, getUserXPSummary, getUserAchievements };
+module.exports = {
+  awardTradeXP,
+  awardLessonXP,
+  awardArticleReadXP,
+  getUserXPSummary,
+  getUserAchievements,
+};
