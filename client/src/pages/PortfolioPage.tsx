@@ -126,8 +126,8 @@ function PortfolioPage() {
     <div className="p-8 max-w-7xl mx-auto space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold text-white tracking-tight">Portfolio</h1>
-        <p className="text-slate-400 text-sm">Real-time overview of your capital and investments.</p>
+        <h1 className="text-3xl font-bold text-text tracking-tight">Portfolio</h1>
+        <p className="text-muted text-sm">Real-time overview of your capital and investments.</p>
       </div>
 
       {error && <div className="bg-red-500/10 border border-red-500/20 p-4 text-red-400 text-sm rounded-xl">{error}</div>}
@@ -138,13 +138,13 @@ function PortfolioPage() {
           [...Array(4)].map((_, i) => <div key={i} className="h-32 bg-slate-900/50 rounded-xl animate-pulse" />)
         ) : (
           <>
-            <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-sm">
-              <p className="text-slate-500 text-xs uppercase tracking-widest font-semibold mb-2">Available Cash</p>
+            <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
+              <p className="text-muted text-xs uppercase tracking-widest font-semibold mb-2">Available Cash</p>
               <p className="text-3xl font-bold text-green-400">${summary?.balance?.toLocaleString(undefined, { minimumFractionDigits: 2 }) ?? '0.00'}</p>
             </div>
-            <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-sm">
-              <p className="text-slate-500 text-xs uppercase tracking-widest font-semibold mb-2">Total Invested</p>
-              <p className="text-3xl font-bold text-white">${summary?.total_invested?.toLocaleString(undefined, { minimumFractionDigits: 2 }) ?? '0.00'}</p>
+            <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
+              <p className="text-muted text-xs uppercase tracking-widest font-semibold mb-2">Total Invested</p>
+              <p className="text-3xl font-bold text-text">${summary?.total_invested?.toLocaleString(undefined, { minimumFractionDigits: 2 }) ?? '0.00'}</p>
             </div>
             {/* Net P&L Card */}
             {(() => {
@@ -157,15 +157,15 @@ function PortfolioPage() {
               const pnlColor = isPositive ? 'text-green-400' : isNegative ? 'text-red-400' : 'text-slate-400';
               const sign = isPositive ? '+' : '';
               return (
-                <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-sm">
-                  <p className="text-slate-500 text-xs uppercase tracking-widest font-semibold mb-2">Net Return (P&amp;L)</p>
+                <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
+                  <p className="text-muted text-xs uppercase tracking-widest font-semibold mb-2">Net Return (P&amp;L)</p>
                   <p className={`text-3xl font-bold ${pnlColor}`}>{sign}${Math.abs(netPnlDollar).toFixed(2)}</p>
                   <p className={`text-sm font-medium mt-1 ${pnlColor}`}>{sign}{netPnlPercent.toFixed(2)}%</p>
                 </div>
               );
             })()}
-            <div className="bg-slate-900 p-6 rounded-xl border border-slate-800 shadow-sm">
-              <p className="text-slate-500 text-xs uppercase tracking-widest font-semibold mb-2">Active Assets</p>
+            <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
+              <p className="text-muted text-xs uppercase tracking-widest font-semibold mb-2">Active Assets</p>
               <p className="text-3xl font-bold text-blue-400">{summary?.holdings_count ?? 0}</p>
             </div>
           </>
@@ -173,7 +173,7 @@ function PortfolioPage() {
       </div>
 
       {/* Portfolio Performance Chart (STOCK-94) */}
-            <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
+            <div className="bg-surface rounded-xl border border-border p-6 shadow-sm">
               {loading ? (
                 <div className="h-[300px] w-full flex items-center justify-center text-slate-500 animate-pulse bg-slate-800/20 rounded-lg">
                   Loading performance data...
@@ -187,8 +187,9 @@ function PortfolioPage() {
             </div>
             {/* Asset Allocation Chart */}
       {!loading && holdings.length > 0 && (
-        <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
-          <h2 className="text-white font-semibold text-lg mb-4">Asset Allocation</h2>
+        <div className="bg-surface rounded-xl border border-border p-6 shadow-sm">
+          <h2 className="text-text font-semibold text-lg mb-4">
+            Asset Allocation</h2>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
@@ -215,8 +216,8 @@ function PortfolioPage() {
       )}
       {/* Sector Exposure Bar Chart */}
       {!loading && holdings.length > 0 && (
-        <div className="bg-slate-900 rounded-xl border border-slate-800 p-6 shadow-sm">
-          <h2 className="text-white font-semibold text-lg mb-4">Sector Exposure</h2>
+        <div className="bg-surface rounded-xl border border-border p-6 shadow-sm">
+          <h2 className="text-text font-semibold text-lg mb-4">Sector Exposure</h2>
           <ResponsiveContainer width="100%" height={250}>
             <BarChart
               data={holdings.map(h => ({
@@ -242,11 +243,11 @@ function PortfolioPage() {
             </BarChart>
           </ResponsiveContainer>
           <div className="flex gap-4 mt-3">
-            <div className="flex items-center gap-2 text-xs text-slate-400">
+            <div className="flex items-center gap-2 text-xs text-muted">
               <div className="w-3 h-3 rounded-sm bg-blue-500" />
               Stocks
             </div>
-            <div className="flex items-center gap-2 text-xs text-slate-400">
+           <div className="flex items-center gap-2 text-xs text-muted">
               <div className="w-3 h-3 rounded-sm bg-amber-500" />
               Crypto
             </div>
@@ -278,7 +279,7 @@ function PortfolioPage() {
               a.click();
               URL.revokeObjectURL(url);
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-sm font-medium rounded-lg border border-slate-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-surface-alt hover:bg-border text-muted hover:text-text text-sm font-medium rounded-lg border border-border transition-colors"
           >
             ⬇ Export CSV
           </button>
@@ -286,13 +287,13 @@ function PortfolioPage() {
       )}
       
       {/* Tab Toggle */}
-      <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
+      <div className="flex gap-1 bg-surface rounded-xl border border-border p-1 w-fit">
         <button
           onClick={() => setActiveTab('holdings')}
           className={`px-5 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'holdings'
-              ? 'bg-slate-800 text-white'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-surface-alt text-text'
+              : 'text-muted hover:text-text'
           }`}
         >
           Holdings
@@ -301,8 +302,8 @@ function PortfolioPage() {
           onClick={() => setActiveTab('history')}
           className={`px-5 py-2 text-sm font-medium rounded-lg transition-colors ${
             activeTab === 'history'
-              ? 'bg-slate-800 text-white'
-              : 'text-slate-400 hover:text-white'
+              ? 'bg-surface-alt text-text'
+              : 'text-muted hover:text-text'
           }`}
         >
           Trade History
@@ -311,9 +312,9 @@ function PortfolioPage() {
 
       {/* Holdings Table */}
       {activeTab === 'holdings' && (
-        <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden">
           <table className="w-full text-left">
-            <thead className="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+            <thead className="bg-surface-alt text-muted text-xs uppercase tracking-wider">
               <tr>
                 <th className="px-6 py-4 font-medium">Asset</th>
                 <th className="px-6 py-4 font-medium text-right">Quantity</th>
@@ -322,7 +323,7 @@ function PortfolioPage() {
                 <th className="px-6 py-4 font-medium text-right">Total Return (P&L)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 <tr><td colSpan={5} className="px-6 py-10 text-center text-slate-500">Loading assets...</td></tr>
               ) : holdings.length > 0 ? (
@@ -343,11 +344,11 @@ function PortfolioPage() {
                   }
 
                   return (
-                    <tr key={h.symbol} className="hover:bg-slate-800/30 transition-colors">
+                    <tr key={h.symbol} className="hover:bg-surface-alt/30 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex flex-col">
-                          <span className="font-bold text-white">{h.symbol}</span>
-                          <span className="text-[10px] text-slate-500 uppercase">{h.market_type}</span>
+                          <span className="font-bold text-text">{h.symbol}</span>
+                          <span className="text-[10px] text-muted-500 uppercase">{h.market_type}</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 text-right text-slate-300 font-mono">{h.quantity}</td>
@@ -380,24 +381,24 @@ function PortfolioPage() {
       {activeTab === 'history' && (
         <>
         {/* Time Frame Selector */}
-        <div className="flex gap-1 bg-slate-900 rounded-xl border border-slate-800 p-1 w-fit">
+        <div className="flex gap-1 bg-surface rounded-xl border border-border p-1 w-fit">
           {TIME_FRAMES.map((tf) => (
             <button
               key={tf.key}
               onClick={() => setTimeFrame(tf.key)}
               className={`px-4 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 timeFrame === tf.key
-                  ? 'bg-slate-800 text-white'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-surface-alt text-text'
+                  : 'text-muted hover:text-text'
               }`}
             >
               {tf.label}
             </button>
           ))}
         </div>
-        <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden">
           <table className="w-full text-left">
-            <thead className="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+            <thead className="bg-surface-alt text-muted text-xs uppercase tracking-wider">
               <tr>
                 <th className="px-6 py-4 font-medium">Date/Time</th>
                 <th className="px-6 py-4 font-medium">Symbol</th>
@@ -408,7 +409,7 @@ function PortfolioPage() {
                 <th className="px-6 py-4 font-medium text-right">Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-border">
               {tradesLoading ? (
                 <tr><td colSpan={7} className="px-6 py-10 text-center text-slate-500">Loading trades...</td></tr>
               ) : trades.length > 0 ? (
