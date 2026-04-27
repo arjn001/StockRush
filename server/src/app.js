@@ -3,7 +3,9 @@ const cors = require('cors');
 const helmet = require('helmet'); 
 require('dotenv').config();
 const pinoHttp = require('pino-http');
+const swaggerUi = require('swagger-ui-express');
 const logger = require('./config/logger');
+const { buildOpenApiDocument } = require('./docs/openapi');
 
 const authRoutes = require('./routes/auth');
 const marketRoutes = require('./routes/markets');
@@ -70,6 +72,12 @@ app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/articles', articleRoutes);
 app.use('/api/v1/achievements', achievementRoutes);
 app.use('/api/v1/ai', aiRoutes);
+
+// Interactive API docs generated from Zod schemas. Mounted under /api
+// so it lives outside the /api/v1 rate limiter.
+const openApiDocument = buildOpenApiDocument();
+app.get('/api/docs/openapi.json', (req, res) => res.json(openApiDocument));
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
 // Health check routes (liveness & readiness probes)
 app.use('/api', healthRoutes);
