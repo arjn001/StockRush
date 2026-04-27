@@ -14,6 +14,9 @@ import NotFoundPage from './pages/NotFoundPage';
 import AppLayout from './components/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import SettingsPage from './pages/SettingsPage';
+import GroupsPage from './pages/GroupsPage';
+import GroupDetailPage from './pages/GroupDetailPage';
+import AcceptInvitePage from './pages/AcceptInvitePage';
 
 const router = createBrowserRouter([
 
@@ -41,6 +44,9 @@ const router = createBrowserRouter([
       { path: 'leaderboard', element: <LeaderboardPage /> },
       { path: 'profile', element: <ProfilePage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'groups', element: <GroupsPage /> },
+      { path: 'groups/:id', element: <GroupDetailPage /> },
+      { path: 'groups/invite/:token', element: <AcceptInvitePage /> },
     ],
   },
 ],
