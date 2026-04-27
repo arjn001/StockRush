@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { listMyGroups, type Group } from '../services/groupService';
 
 // structure for each leaderboard user
 interface LeaderboardEntry {
@@ -38,11 +39,16 @@ function LeaderboardPage() {
 
 const [filter, setFilter] = useState<TimeFilter>('all-time');
 const currentUsername = localStorage.getItem('username') ?? '';
+const [groups, setGroups] = useState<Group[]>([]);
+const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
 
+  useEffect(() => {
+    listMyGroups().then(setGroups).catch(() => {});
+  }, []);
   useEffect(() => {
     // get auth token from local storage
     const token = localStorage.getItem('token');
-    fetch(`/api/v1/leaderboard?filter=${filter}`, {
+    fetch(selectedGroup ? `/api/v1/leaderboard?group=${selectedGroup.id}` : `/api/v1/leaderboard?filter=${filter}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then((r) => r.json())
@@ -55,7 +61,7 @@ const currentUsername = localStorage.getItem('username') ?? '';
         setError('Failed to load leaderboard');
         setLoading(false);
       });
-  }, [filter]);
+  },  [filter, selectedGroup]);
 
   if (loading) return <div className="p-6 text-text">Loading leaderboard...</div>;
   if (error) return <div className="p-6 text-red-400">{error}</div>;
@@ -66,7 +72,34 @@ const currentUsername = localStorage.getItem('username') ?? '';
     <div className="p-6 max-w-4xl mx-auto">
       <h1 className="text-3xl font-bold text-text mb-1">Leaderboard</h1>
       <p className="text-muted mb-8">Team StockRush — Sprint Rankings</p>
+  
+  {/* Scope Switcher */}
+  {groups.length > 0 && (
+  <div className="flex gap-1 bg-surface rounded-xl border border-border p-1 w-fit mb-4 flex-wrap">
+    <button
+      onClick={() => setSelectedGroup(null)}
+      className={`px-5 py-2 text-sm font-medium rounded-lg transition-colors ${
+        !selectedGroup ? 'bg-surface-alt text-text' : 'text-muted hover:text-text'
+      }`}
+    >
+      Global
+    </button>
+    {groups.map((g) => (
+      <button
+        key={g.id}
+        onClick={() => setSelectedGroup(g)}
+        className={`px-5 py-2 text-sm font-medium rounded-lg transition-colors ${
+          selectedGroup?.id === g.id ? 'bg-surface-alt text-text' : 'text-muted hover:text-text'
+        }`}
+      >
+        {g.name}
+      </button>
+    ))}
+  </div>
+)}
 
+{/* Hide time filter when group is selected */}
+  {!selectedGroup && (
       <div className="flex gap-1 bg-surface rounded-xl border border-border p-1 w-fit mb-8">
   {TIME_FILTERS.map((tf) => (
     <button
@@ -82,7 +115,7 @@ const currentUsername = localStorage.getItem('username') ?? '';
     </button>
   ))}
 </div>
-
+   )}
       {/* top 3 podium */}
       <div className="flex justify-center items-end gap-6 mb-10">
         {[top3[1], top3[0], top3[2]].map((entry, i) => {
@@ -119,7 +152,7 @@ const currentUsername = localStorage.getItem('username') ?? '';
               <th className="p-4 text-left">Rank</th>
               <th className="p-4 text-left">Trader</th>
               <th className="p-4 text-right">Portfolio Value</th>
-              <th className="p-4 text-right">Return</th>
+              <th className="p-4 text-right">{selectedGroup ? '% Return' : 'Return'}</th>
             </tr>
           </thead>
           <tbody>
