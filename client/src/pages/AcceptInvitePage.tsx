@@ -6,7 +6,7 @@ function AcceptInvitePage() {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
   const [status, setStatus] = useState<'loading' | 'success' | 'invalid' | 'expired'>('loading');
-  const [groupId, setGroupId] = useState('');
+  const [, setGroupId] = useState('');
 
   const isLoggedIn = !!localStorage.getItem('token');
 
