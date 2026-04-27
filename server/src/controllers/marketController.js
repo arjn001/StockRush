@@ -1,6 +1,7 @@
 const logger = require('../config/logger');
 const yahooFinance = require('../services/yahooFinanceAdapter');
 const coinGeckoService = require('../services/coinGeckoService');
+const { getIndicators } = require('../services/technicalAnalysisService');
 
 /**
  * GET /markets/crypto
@@ -167,4 +168,25 @@ const search = async (req, res) => {
   }
 };
 
-module.exports = { getCryptoMarkets, getStockMarkets, search, getPrice, getHistory };
+/**
+ * GET /markets/:symbol/indicators
+ * Returns RSI, SMA, MACD, and Bollinger Bands for a stock symbol.
+ * Results are cached for 60 seconds. Stocks only — crypto not supported.
+ */
+const getTechnicalIndicators = async (req, res) => {
+  try {
+    const { symbol } = req.params;
+
+    if (!symbol || symbol.length > 10) {
+      return res.status(400).json({ error: 'Invalid symbol' });
+    }
+
+    const indicators = await getIndicators(symbol.toUpperCase());
+    res.json(indicators);
+  } catch (error) {
+    logger.error({ error: error.message }, 'Error fetching technical indicators');
+    res.status(500).json({ error: error.message || 'Failed to fetch technical indicators' });
+  }
+};
+
+module.exports = { getCryptoMarkets, getStockMarkets, search, getPrice, getHistory, getTechnicalIndicators };
