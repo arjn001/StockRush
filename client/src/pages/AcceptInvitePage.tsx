@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { acceptInvitation } from '../services/groupService';
 
+type Status = 'loading' | 'success' | 'invalid' | 'expired' | 'wrong-account';
+
 function AcceptInvitePage() {
   const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
-  const [status, setStatus] = useState<'loading' | 'success' | 'invalid' | 'expired'>('loading');
+  const [status, setStatus] = useState<Status>('loading');
   const [, setGroupId] = useState('');
+  const [expectedEmail, setExpectedEmail] = useState('');
 
   const isLoggedIn = !!localStorage.getItem('token');
+  const currentEmail: string =
+    JSON.parse(localStorage.getItem('user') ?? '{}').email ?? '';
 
   useEffect(() => {
     if (!token) return;
@@ -21,10 +26,28 @@ function AcceptInvitePage() {
         setTimeout(() => navigate(`/groups/${res.groupId}`), 1500);
       })
       .catch((err) => {
+        // Stored JWT may be expired / signed with a rotated secret. Send the
+        // user back through login with the same redirect path the
+        // logged-out branch uses, so they land here again after auth.
+        if (err.status === 401) {
+          navigate(`/login?redirect=/groups/invite/${token}`);
+          return;
+        }
+        if (err.status === 403 && err.code === 'EMAIL_MISMATCH') {
+          setExpectedEmail(err.details?.expectedEmail ?? '');
+          setStatus('wrong-account');
+          return;
+        }
         if (err.status === 410) setStatus('expired');
         else setStatus('invalid');
       });
   }, [token, isLoggedIn]);
+
+  function switchAccount() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    navigate(`/login?redirect=/groups/invite/${token}`);
+  }
 
   if (!isLoggedIn) {
     return (
@@ -66,6 +89,25 @@ function AcceptInvitePage() {
             <div className="text-4xl">⏰</div>
             <h1 className="text-text font-bold text-2xl">Link Expired</h1>
             <p className="text-muted text-sm">This invite has expired or already been used. Request a new one from the group owner.</p>
+          </>
+        )}
+        {status === 'wrong-account' && (
+          <>
+            <div className="text-4xl">🔁</div>
+            <h1 className="text-text font-bold text-2xl">Wrong Account</h1>
+            <p className="text-muted text-sm">
+              This invitation was sent to{' '}
+              <span className="text-text font-semibold">{expectedEmail || 'a different email'}</span>
+              {currentEmail && (
+                <>, but you're signed in as <span className="text-text font-semibold">{currentEmail}</span></>
+              )}.
+            </p>
+            <button
+              onClick={switchAccount}
+              className="w-full px-4 py-2 bg-blue text-white rounded-xl font-semibold hover:bg-blue-dim transition-colors"
+            >
+              Switch Account
+            </button>
           </>
         )}
       </div>
