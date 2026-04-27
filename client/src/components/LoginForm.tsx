@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useState, type FormEvent } from 'react'
 import { login, register } from '../services/authService'
 import {
@@ -11,6 +11,11 @@ import {
 function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup' }) {
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode)
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  // Only honor same-origin paths so a `?redirect=https://evil.com` link
+  // can't bounce a freshly authenticated user off-site.
+  const redirectRaw = searchParams.get('redirect')
+  const redirectTo = redirectRaw && redirectRaw.startsWith('/') ? redirectRaw : null
   
   // ── form field state ──────────────────────────────────
   const [username, setUsername] = useState('')
@@ -73,9 +78,13 @@ function LoginForm({ initialMode = 'login' }: { initialMode?: 'login' | 'signup'
       // Store the JWT so protected routes can use it later
       localStorage.setItem('token', res.token)
       localStorage.setItem('user', JSON.stringify(res.user))
-      const saved = localStorage.getItem('settings');
-      const defaultPage = saved ? JSON.parse(saved).defaultPage ?? 'dashboard' : 'dashboard';
-      navigate(`/${defaultPage}`, { replace: true });
+      if (redirectTo) {
+        navigate(redirectTo, { replace: true });
+      } else {
+        const saved = localStorage.getItem('settings');
+        const defaultPage = saved ? JSON.parse(saved).defaultPage ?? 'dashboard' : 'dashboard';
+        navigate(`/${defaultPage}`, { replace: true });
+      }
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Something went wrong'
       setServerError(message)
