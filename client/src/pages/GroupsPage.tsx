@@ -29,6 +29,7 @@ function GroupsPage() {
         description: description || undefined,
         startingBalance: parseFloat(startingBalance) || 10000,
       });
+      console.log('Created group response:', group);
       navigate(`/groups/${group.id}`);
     } catch {
       setError('Failed to create group');
