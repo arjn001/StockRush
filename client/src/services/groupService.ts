@@ -72,7 +72,7 @@ export async function createGroup(input: {
 }): Promise<Group> {
   const res = await fetch('/api/v1/groups', {
     method: 'POST',
-    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(input),
   });
   const data = await res.json();
@@ -85,7 +85,7 @@ export async function inviteToGroup(
 ): Promise<{ invitationId: string; acceptUrl: string; mailed: boolean }> {
   const res = await fetch(`/api/v1/groups/${id}/invitations`, {
     method: 'POST',
-    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({ email }),
   });
   return res.json();
@@ -96,7 +96,13 @@ export async function acceptInvitation(token: string): Promise<{ groupId: string
     method: 'POST',
     headers: getAuthHeaders(),
   });
-  if (!res.ok) throw { status: res.status };
+  if (!res.ok) {
+    // Surface the API envelope so the page can render structured errors
+    // (e.g. EMAIL_MISMATCH carries the expected recipient address).
+    let body: { code?: string; details?: { expectedEmail?: string } } = {};
+    try { body = await res.json(); } catch { /* non-JSON body */ }
+    throw { status: res.status, code: body.code, details: body.details };
+  }
   return res.json();
 }
 
