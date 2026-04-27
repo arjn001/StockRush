@@ -2,6 +2,20 @@ const db = require('../config/db');
 
 const XP_PER_TRADE = 10;
 const XP_PER_LESSON = 25;
+const XP_PER_ARTICLE_READ = 10;
+
+// Weekly leaderboard rank → XP tier. Top three are headline-worthy;
+// the long tail still gets a small participation bump.
+const _xpForLeaderboardRank = (rank) => {
+  if (rank === 1) return 100;
+  if (rank === 2) return 60;
+  if (rank === 3) return 40;
+  if (rank >= 4 && rank <= 10) return 20;
+  return 10;
+};
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (v) => typeof v === 'string' && UUID_RE.test(v);
 
 // ─── Internal helpers ─────────────────────────────────────────────────────────
 
@@ -61,6 +75,55 @@ const _syncLevel = async (client, userId) => {
   }
 };
 
+// Insert one xp_events row, bump users.xp, sync level — all in the caller's
+// transaction. When sourceKey is set, the partial unique index on
+// (user_id, event_type, source_key) collapses repeat / concurrent awards
+// into a single row: duplicates return { awarded: false } and do NOT
+// increment XP. NULL sourceKey preserves the legacy non-idempotent path.
+const _recordXPEvent = async (client, userId, eventType, amount, opts = {}) => {
+  const { referenceId = null, sourceKey = null } = opts;
+
+  const insertResult = await client.query(
+    `INSERT INTO xp_events (user_id, event_type, xp_awarded, reference_id, source_key)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (user_id, event_type, source_key) WHERE source_key IS NOT NULL
+     DO NOTHING
+     RETURNING id`,
+    [userId, eventType, amount, referenceId, sourceKey]
+  );
+
+  if (insertResult.rows.length === 0) {
+    const { rows } = await client.query(
+      'SELECT xp, level FROM users WHERE id = $1',
+      [userId]
+    );
+    return { awarded: false, newXp: rows[0].xp, newLevel: rows[0].level, leveledUp: false };
+  }
+
+  const { rows: before } = await client.query(
+    'SELECT level FROM users WHERE id = $1',
+    [userId]
+  );
+
+  await client.query(
+    'UPDATE users SET xp = xp + $1 WHERE id = $2',
+    [amount, userId]
+  );
+  await _syncLevel(client, userId);
+
+  const { rows: after } = await client.query(
+    'SELECT xp, level FROM users WHERE id = $1',
+    [userId]
+  );
+
+  return {
+    awarded: true,
+    newXp: after[0].xp,
+    newLevel: after[0].level,
+    leveledUp: after[0].level > before[0].level,
+  };
+};
+
 // Check and grant all trade-related achievements for a user.
 const _checkTradeAchievements = async (client, userId, tradeTotal) => {
   const [countResult, holdingsResult] = await Promise.all([
@@ -87,24 +150,25 @@ const _checkTradeAchievements = async (client, userId, tradeTotal) => {
 
 // Award XP for a completed trade and check related achievements.
 // Called after the trade transaction commits — runs in its own transaction
-// so XP failures never roll back a successful trade.
+// so XP failures never roll back a successful trade. Idempotent on tradeId
+// via the (user_id, event_type, source_key) partial unique index.
 const awardTradeXP = async (userId, tradeId, tradeTotal) => {
   const client = await db.pool.connect();
   try {
     await client.query('BEGIN');
 
-    await client.query(
-      `INSERT INTO xp_events (user_id, event_type, xp_awarded, reference_id)
-       VALUES ($1, 'trade_completed', $2, $3)`,
-      [userId, XP_PER_TRADE, tradeId]
-    );
-    await client.query(
-      'UPDATE users SET xp = xp + $1 WHERE id = $2',
-      [XP_PER_TRADE, userId]
+    const recorded = await _recordXPEvent(
+      client,
+      userId,
+      'trade_completed',
+      XP_PER_TRADE,
+      { referenceId: tradeId, sourceKey: tradeId == null ? null : String(tradeId) }
     );
 
-    await _checkTradeAchievements(client, userId, tradeTotal);
-    await _syncLevel(client, userId);
+    if (recorded.awarded) {
+      await _checkTradeAchievements(client, userId, tradeTotal);
+      await _syncLevel(client, userId);
+    }
 
     const finalResult = await client.query(
       'SELECT xp, level FROM users WHERE id = $1',
@@ -122,34 +186,37 @@ const awardTradeXP = async (userId, tradeId, tradeTotal) => {
 };
 
 // Award XP for completing a learning lesson and check related achievements.
-// lessonId is optional — pass the external resource ID or URL hash if available.
+// lessonId may be a UUID (stored as reference_id) or a slug (source_key only).
+// When lessonId is non-null the call is idempotent on (user, lesson).
 const awardLessonXP = async (userId, lessonId = null) => {
   const client = await db.pool.connect();
   try {
     await client.query('BEGIN');
 
-    await client.query(
-      `INSERT INTO xp_events (user_id, event_type, xp_awarded, reference_id)
-       VALUES ($1, 'lesson_completed', $2, $3)`,
-      [userId, XP_PER_LESSON, lessonId]
-    );
-    await client.query(
-      'UPDATE users SET xp = xp + $1 WHERE id = $2',
-      [XP_PER_LESSON, userId]
+    const recorded = await _recordXPEvent(
+      client,
+      userId,
+      'lesson_completed',
+      XP_PER_LESSON,
+      {
+        referenceId: isUuid(lessonId) ? lessonId : null,
+        sourceKey: lessonId == null ? null : String(lessonId),
+      }
     );
 
-    // Count total lessons completed by this user
-    const { rows } = await client.query(
-      `SELECT COUNT(*) FROM xp_events
-       WHERE user_id = $1 AND event_type = 'lesson_completed'`,
-      [userId]
-    );
-    const lessonCount = parseInt(rows[0].count, 10);
+    if (recorded.awarded) {
+      const { rows } = await client.query(
+        `SELECT COUNT(*) FROM xp_events
+         WHERE user_id = $1 AND event_type = 'lesson_completed'`,
+        [userId]
+      );
+      const lessonCount = parseInt(rows[0].count, 10);
 
-    if (lessonCount === 1)  await _grantAchievement(client, userId, 'first_lesson');
-    if (lessonCount === 5)  await _grantAchievement(client, userId, 'five_lessons');
+      if (lessonCount === 1) await _grantAchievement(client, userId, 'first_lesson');
+      if (lessonCount === 5) await _grantAchievement(client, userId, 'five_lessons');
 
-    await _syncLevel(client, userId);
+      await _syncLevel(client, userId);
+    }
 
     const finalResult = await client.query(
       'SELECT xp, level FROM users WHERE id = $1',
@@ -158,6 +225,82 @@ const awardLessonXP = async (userId, lessonId = null) => {
 
     await client.query('COMMIT');
     return finalResult.rows[0];
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
+// Award XP the first time a user opens an approved article. Idempotent on
+// (user, articleUrl) — repeat clicks return { awarded: false }. articleTitle
+// is accepted for caller convenience but not persisted by xp_events.
+const awardArticleReadXP = async (userId, articleUrl, _articleTitle = null) => {
+  if (!articleUrl) {
+    throw new Error('awardArticleReadXP requires articleUrl');
+  }
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const recorded = await _recordXPEvent(
+      client,
+      userId,
+      'article_read',
+      XP_PER_ARTICLE_READ,
+      { sourceKey: String(articleUrl) }
+    );
+
+    const finalResult = await client.query(
+      'SELECT xp, level FROM users WHERE id = $1',
+      [userId]
+    );
+
+    await client.query('COMMIT');
+    return { ...finalResult.rows[0], awarded: recorded.awarded };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
+// Award weekly leaderboard rank XP for one (user, scope, week) tuple.
+// scope is 'global' or '<groupId>'; isoWeek is the ISO week token (e.g.
+// '2026-W17'). The (scope:isoWeek) sourceKey makes the cron safely re-runnable.
+const awardLeaderboardRankXP = async (userId, scope, rank, isoWeek) => {
+  if (!scope || !isoWeek) {
+    throw new Error('awardLeaderboardRankXP requires scope and isoWeek');
+  }
+  if (!Number.isInteger(rank) || rank < 1) {
+    throw new Error('awardLeaderboardRankXP requires a positive integer rank');
+  }
+
+  const amount = _xpForLeaderboardRank(rank);
+  const sourceKey = `${scope}:${isoWeek}`;
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const recorded = await _recordXPEvent(
+      client,
+      userId,
+      'leaderboard_rank_weekly',
+      amount,
+      { sourceKey }
+    );
+
+    const finalResult = await client.query(
+      'SELECT xp, level FROM users WHERE id = $1',
+      [userId]
+    );
+
+    await client.query('COMMIT');
+    return { ...finalResult.rows[0], awarded: recorded.awarded, amount };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -228,4 +371,11 @@ const getUserAchievements = async (userId) => {
   return rows;
 };
 
-module.exports = { awardTradeXP, awardLessonXP, getUserXPSummary, getUserAchievements };
+module.exports = {
+  awardTradeXP,
+  awardLessonXP,
+  awardArticleReadXP,
+  awardLeaderboardRankXP,
+  getUserXPSummary,
+  getUserAchievements,
+};
