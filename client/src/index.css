@@ -80,6 +80,40 @@ body {
   --color-muted:       #9d174d;
 }
 
+.blue {
+  --color-navy:        #eff6ff;
+  --color-surface:     #dbeafe;
+  --color-surface-alt: #bfdbfe;
+  --color-border:      #93c5fd;
+  --color-blue:        #2563eb;
+  --color-blue-dim:    #1d4ed8;
+  --color-text:        #1e3a8a;
+  --color-muted:       #3b82f6;
+}
+
+.purple {
+  --color-navy:        #faf5ff;
+  --color-surface:     #f3e8ff;
+  --color-surface-alt: #e9d5ff;
+  --color-border:      #d8b4fe;
+  --color-blue:        #9333ea;
+  --color-blue-dim:    #7e22ce;
+  --color-text:        #3b0764;
+  --color-muted:       #6b21a8;
+}
+
+.red {
+  --color-navy:        #fff1f2;
+  --color-surface:     #ffe4e6;
+  --color-surface-alt: #fecdd3;
+  --color-border:      #fda4af;
+  --color-blue:        #e11d48;
+  --color-blue-dim:    #be123c;
+  --color-text:        #4c0519;
+  --color-muted:       #9f1239;
+}
+
+
 .light {
   --color-navy:        #f8fafc;
   --color-surface:     #ffffff;

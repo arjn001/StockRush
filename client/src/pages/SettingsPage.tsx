@@ -23,7 +23,7 @@ const [defaultPage, setDefaultPage] = useState(() => {
 
 function handleSave() {
   localStorage.setItem('settings', JSON.stringify({ theme, density, fontSize, defaultPage }));
-  setTheme(theme as 'dark' | 'light' | 'pink');
+  setTheme(theme as 'dark' | 'light' | 'pink' | 'blue' | 'purple' | 'red' );
   applySettings();
   toast.success('Settings saved!');
 }
@@ -43,7 +43,7 @@ function handleSave() {
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Theme</h2>
           <div className="flex gap-3">
-            {['dark', 'light','pink'].map((t) => (
+            {['dark', 'light','pink', 'blue', 'purple', 'red', ].map((t) => (
               <button
                 key={t}
                 type="button"

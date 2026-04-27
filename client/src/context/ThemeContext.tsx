@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-type Theme = 'dark' | 'light' | 'pink';
+type Theme = 'dark' | 'light' | 'pink'| 'blue' | 'purple' | 'red' ;
 
 interface ThemeContextType {
   theme: Theme;
@@ -26,7 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [settingsVersion, setSettingsVersion] = useState(0);
   
   useEffect(() => {
-    document.documentElement.classList.remove('light', 'dark', 'pink');
+    document.documentElement.classList.remove('light', 'dark', 'pink', 'blue', 'purple', 'red');
     document.documentElement.classList.add(theme);
     const settings = JSON.parse(localStorage.getItem('settings') ?? '{}');
     document.documentElement.classList.remove('density-compact', 'density-comfortable');
