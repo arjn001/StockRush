@@ -31,7 +31,7 @@ const reviewExternalResource = async (req, res) => {
       return res.status(400).json({ error: 'resourceId, articleUrl, and valid status are required' });
     }
 
-    const review = externalLearningService.setModerationState(
+    const review = await externalLearningService.setModerationState(
       resourceId,
       articleUrl,
       status,

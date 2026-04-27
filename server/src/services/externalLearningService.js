@@ -1,5 +1,6 @@
 const logger = require('../config/logger');
 const axios = require('axios');
+const db = require('../config/db');
 const yahooFinance = require('./yahooFinanceAdapter');
 
 const NEWS_API_BASE_URL = 'https://newsapi.org/v2/everything';
@@ -13,7 +14,6 @@ const TRUSTED_SOURCE_IDS = [
 ];
 const MAX_ARTICLES_PER_CATEGORY = 3;
 const MAX_CATEGORIES_SHOWN = 5;
-const approvalStore = new Map();
 const EXCLUDED_TICKER_TOKENS = new Set([
   'A',
   'AI',
@@ -227,31 +227,51 @@ function formatMarketContext(marketContext, resolution) {
   };
 }
 
-function getModerationKey(_resourceId, articleUrl) {
-  return articleUrl;
-}
+const PENDING_MODERATION = Object.freeze({
+  status: 'pending',
+  reviewedBy: null,
+  reviewedAt: null,
+});
 
-function getModerationState(resourceId, articleUrl) {
+async function getModerationState(_resourceId, articleUrl) {
   if (!articleUrl) {
     return null;
   }
 
-  return approvalStore.get(getModerationKey(resourceId, articleUrl)) || {
-    status: 'pending',
-    reviewedBy: null,
-    reviewedAt: null,
+  const result = await db.query(
+    'SELECT status, reviewed_by, reviewed_at FROM external_resource_moderation WHERE article_url = $1',
+    [articleUrl]
+  );
+  const row = result.rows[0];
+  if (!row) {
+    return { ...PENDING_MODERATION };
+  }
+
+  return {
+    status: row.status,
+    reviewedBy: row.reviewed_by,
+    reviewedAt: row.reviewed_at instanceof Date ? row.reviewed_at.toISOString() : row.reviewed_at,
   };
 }
 
-function setModerationState(resourceId, articleUrl, status, reviewedBy) {
-  const nextState = {
-    status,
-    reviewedBy,
-    reviewedAt: new Date().toISOString(),
-  };
+async function setModerationState(_resourceId, articleUrl, status, reviewedBy) {
+  const result = await db.query(
+    `INSERT INTO external_resource_moderation (article_url, status, reviewed_by)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (article_url)
+     DO UPDATE SET status = EXCLUDED.status,
+                   reviewed_by = EXCLUDED.reviewed_by,
+                   reviewed_at = NOW()
+     RETURNING status, reviewed_by, reviewed_at`,
+    [articleUrl, status, reviewedBy]
+  );
+  const row = result.rows[0];
 
-  approvalStore.set(getModerationKey(resourceId, articleUrl), nextState);
-  return nextState;
+  return {
+    status: row.status,
+    reviewedBy: row.reviewed_by,
+    reviewedAt: row.reviewed_at instanceof Date ? row.reviewed_at.toISOString() : row.reviewed_at,
+  };
 }
 
 function buildFocusQuery(focus) {
@@ -329,7 +349,7 @@ async function fetchExternalResources(focus = '') {
             source: null,
             publishedAt: null,
             relatedMarket: null,
-            moderation: getModerationState(resource.id, null),
+            moderation: await getModerationState(resource.id, null),
             },
           ];
         }
@@ -377,7 +397,7 @@ async function fetchExternalResources(focus = '') {
               source: article.source?.name || 'NewsAPI',
               publishedAt: article.publishedAt || null,
               relatedMarket: formatMarketContext(marketContext, resolvedAsset),
-              moderation: getModerationState(resource.id, article.url),
+              moderation: await getModerationState(resource.id, article.url),
             };
           })
         );
@@ -397,7 +417,7 @@ async function fetchExternalResources(focus = '') {
           source: null,
           publishedAt: null,
           relatedMarket: null,
-          moderation: getModerationState(resource.id, null),
+          moderation: await getModerationState(resource.id, null),
           },
         ];
       }
