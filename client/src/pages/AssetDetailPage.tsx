@@ -16,6 +16,8 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AssetChart from '../components/AssetChart';
 import TradePanel from '../components/TradePanel';
+import { TechnicalIndicatorsPanel } from '../components/TechnicalIndicatorsPanel';
+import { TradingBotPanel } from '../components/TradingBotPanel';
 import {
   getStockPrice,
   getStockHistory,
@@ -262,6 +264,14 @@ function AssetDetailPage() {
           }
         />
       </div>
+
+      {/* ── Technical Indicators + Trading Bot (stocks only) ─── */}
+      {assetType === 'stock' && (
+        <div className="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <TechnicalIndicatorsPanel symbol={assetSymbol} />
+          <TradingBotPanel />
+        </div>
+      )}
     </div>
   );
 }
