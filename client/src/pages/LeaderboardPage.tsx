@@ -37,7 +37,7 @@ function LeaderboardPage() {
   const [error, setError] = useState('');
 
 const [filter, setFilter] = useState<TimeFilter>('all-time');
-const currentUsername = localStorage.getItem('username') ?? '';
+const currentUsername = JSON.parse(localStorage.getItem('user') ?? '{}').username ?? '';
 
   useEffect(() => {
     // get auth token from local storage
@@ -65,7 +65,7 @@ const currentUsername = localStorage.getItem('username') ?? '';
   return (
     <div className="p-6 max-w-4xl mx-auto">
       <h1 className="text-3xl font-bold text-text mb-1">Leaderboard</h1>
-      <p className="text-muted mb-8">Team StockRush — Sprint Rankings</p>
+      <p className="text-muted mb-8">Top traders ranked by portfolio performance.</p>
 
       <div className="flex gap-1 bg-surface rounded-xl border border-border p-1 w-fit mb-8">
   {TIME_FILTERS.map((tf) => (
@@ -93,7 +93,7 @@ const currentUsername = localStorage.getItem('username') ?? '';
           return (
             <div key={entry.username} className="flex flex-col items-center">
               <img
-                src={TEAM_PHOTOS[entry.username] || '/vite.svg'}
+                src={TEAM_PHOTOS[entry.username] || `https://ui-avatars.com/api/?name=${encodeURIComponent(entry.display_name || entry.username)}&background=random&color=fff&size=128`}
                 alt={entry.display_name}
                 className="w-16 h-16 rounded-full object-cover border-4 mb-2"
                 style={{ borderColor: RANK_COLORS[actualRank] }}
@@ -129,7 +129,7 @@ const currentUsername = localStorage.getItem('username') ?? '';
                 <td className="p-4">
                   <div className="flex items-center gap-3">
                     <img
-                      src={TEAM_PHOTOS[entry.username] || '/vite.svg'}
+                      src={TEAM_PHOTOS[entry.username] || `https://ui-avatars.com/api/?name=${encodeURIComponent(entry.display_name || entry.username)}&background=random&color=fff&size=128`}
                       alt={entry.display_name}
                       className="w-10 h-10 rounded-full object-cover"
                     />
