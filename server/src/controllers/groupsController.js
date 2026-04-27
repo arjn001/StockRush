@@ -53,7 +53,8 @@ const accept = async (req, res, next) => {
   try {
     const result = await groupService.acceptInvitation(
       req.params.token,
-      req.user.id
+      req.user.id,
+      req.user.email
     );
     return res.json(result);
   } catch (err) {
