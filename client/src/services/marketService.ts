@@ -201,6 +201,87 @@ export async function getCryptoHistory(
   return res.json();
 }
 
+// ── Technical Indicators ────────────────────────────────────────────
+
+export interface IndicatorResult {
+  value: number;
+  period: number;
+  signal: 'bullish' | 'bearish' | 'overbought' | 'oversold' | 'neutral';
+}
+
+export interface MACDResult {
+  macd: number;
+  signal: number;
+  histogram: number;
+  trend: 'bullish' | 'bearish';
+}
+
+export interface BollingerBandsResult {
+  upper: number;
+  middle: number;
+  lower: number;
+  bandwidth: number;
+  signal: 'neutral' | 'overbought' | 'oversold';
+}
+
+export interface TechnicalIndicators {
+  symbol: string;
+  currentPrice: number;
+  sma20: IndicatorResult;
+  rsi14: IndicatorResult;
+  macd: MACDResult;
+  bollingerBands: BollingerBandsResult;
+  calculatedAt: string;
+}
+
+/**
+ * Fetches technical indicators for a stock symbol.
+ * GET /api/v1/markets/:symbol/indicators
+ */
+export async function getIndicators(symbol: string): Promise<TechnicalIndicators> {
+  const res = await fetch(`${BASE_URL}/${symbol}/indicators`);
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch indicators for ${symbol}`);
+  }
+
+  return res.json();
+}
+
+// ── Trading Bot ─────────────────────────────────────────────────────
+
+export interface TradeSuggestion {
+  action: 'BUY' | 'SELL' | 'HOLD';
+  symbol: string;
+  confidence: 'high' | 'medium' | 'low';
+  reasoning: string;
+  suggestedQuantity: number;
+}
+
+export interface TradingBotResponse {
+  success: boolean;
+  suggestions: TradeSuggestion[];
+  analysedSymbols: string[];
+  message?: string;
+}
+
+/**
+ * Calls the trading bot to get AI-generated trade suggestions.
+ * POST /api/v1/trading-bot/suggest
+ */
+export async function getTradingBotSuggestions(): Promise<TradingBotResponse> {
+  const res = await fetch('/api/v1/trading-bot/suggest', {
+    method: 'POST',
+    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+  });
+
+  if (!res.ok) {
+    throw new Error('Failed to get trading bot suggestions');
+  }
+
+  return res.json();
+}
+
 // ── Portfolio API Functions ─────────────────────────────────────────
 
 /**
