@@ -1,5 +1,10 @@
 import { getAuthHeaders } from './authService';
 
+// Postgres NUMERIC columns serialize to JSON as strings via node-pg to preserve
+// precision; coerce them here so the rest of the app can rely on the typed
+// `number` fields below.
+const toNum = (v: unknown): number => (typeof v === 'number' ? v : Number(v));
+
 export interface Group {
   id: string;
   name: string;
@@ -32,21 +37,32 @@ export interface GroupLeaderboardRow {
   rank: number;
 }
 
+const normalizeGroup = <T extends { starting_balance: unknown }>(g: T): T =>
+  ({ ...g, starting_balance: toNum(g.starting_balance) });
+
+const normalizeRow = (r: GroupLeaderboardRow): GroupLeaderboardRow => ({
+  ...r,
+  total_value: toNum(r.total_value),
+  starting_balance: toNum(r.starting_balance),
+  return_pct: toNum(r.return_pct),
+});
+
 export async function listMyGroups(): Promise<Group[]> {
   const res = await fetch('/api/v1/groups', { headers: getAuthHeaders() });
   const data = await res.json();
-  return data.groups ?? [];
+  return (data.groups ?? []).map(normalizeGroup);
 }
 
 export async function getGroup(id: string): Promise<GroupDetail> {
   const res = await fetch(`/api/v1/groups/${id}`, { headers: getAuthHeaders() });
-  return res.json();
+  const data = await res.json();
+  return normalizeGroup(data.group);
 }
 
 export async function getGroupLeaderboard(id: string): Promise<GroupLeaderboardRow[]> {
   const res = await fetch(`/api/v1/leaderboard?group=${id}`, { headers: getAuthHeaders() });
   const data = await res.json();
-  return data.leaderboard ?? [];
+  return (data.leaderboard ?? []).map(normalizeRow);
 }
 
 export async function createGroup(input: {
@@ -59,7 +75,8 @@ export async function createGroup(input: {
     headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });
-  return res.json();
+  const data = await res.json();
+  return normalizeGroup(data.group);
 }
 
 export async function inviteToGroup(
