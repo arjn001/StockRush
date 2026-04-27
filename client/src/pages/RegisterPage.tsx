@@ -1,7 +1,12 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import LoginForm from '../components/LoginForm'
 
 function RegisterPage() {
+  const [searchParams] = useSearchParams()
+  const redirect = searchParams.get('redirect') ?? ''
+  const loginHref = redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'
+  const isInvite = redirect.startsWith('/groups/invite/')
+
   return (
     <div className="min-h-screen bg-navy text-text flex flex-col">
 
@@ -11,7 +16,7 @@ function RegisterPage() {
         </Link>
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted">Already have an account?</span>
-          <Link to="/login" className="px-4 py-2 text-sm font-semibold rounded-lg border border-border hover:bg-surface-alt text-text transition-colors">
+          <Link to={loginHref} className="px-4 py-2 text-sm font-semibold rounded-lg border border-border hover:bg-surface-alt text-text transition-colors">
             Log In
           </Link>
         </div>
@@ -23,6 +28,11 @@ function RegisterPage() {
             <h1 className="text-2xl font-bold text-text">Create your account</h1>
             <p className="text-sm text-muted mt-1">Get $10,000 in virtual cash instantly</p>
           </div>
+          {isInvite && (
+            <div className="rounded-lg border border-blue/30 bg-blue/10 px-4 py-3 text-sm text-blue">
+              You're joining a friend on StockRush — sign up to accept your group invitation.
+            </div>
+          )}
           {/* $10K callout banner */}
           <div className="rounded-lg border border-green/20 bg-green/5 px-4 py-3 flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-green/10 border border-green/20 flex items-center justify-center text-green font-bold text-sm">$</div>
