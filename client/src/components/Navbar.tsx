@@ -45,8 +45,8 @@ function Navbar() {
         <NavLink to="/portfolio"       className={link}>Portfolio</NavLink>
         <NavLink to="/watchlist"       className={link}>Watchlist</NavLink>
         <NavLink to="/leaderboard"     className={link}>Leaderboard</NavLink>
-        <NavLink to="/settings"        className={link}>Settings</NavLink>
         <NavLink to="/groups"          className={link}>Groups</NavLink>
+        <NavLink to="/settings"        className={link}>Settings</NavLink>
       </div>
 
       <div className="hidden md:flex items-center gap-4">
@@ -94,6 +94,7 @@ function Navbar() {
           <NavLink to="/leaderboard" className={mobileLink} onClick={() => setMenuOpen(false)}>Leaderboard</NavLink>
           <NavLink to="/watchlist" className={mobileLink} onClick={() => setMenuOpen(false)}>Watchlist</NavLink>
           <NavLink to="/groups" className={mobileLink} onClick={() => setMenuOpen(false)}>Groups</NavLink>
+          <NavLink to="/settings" className={mobileLink} onClick={() => setMenuOpen(false)}>Settings</NavLink>
         </div>
       )}
     </nav>
