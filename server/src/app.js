@@ -20,6 +20,7 @@ const healthRoutes = require('./routes/health');
 const articleRoutes = require('./routes/articles');
 const achievementRoutes = require('./routes/achievements');
 const aiRoutes = require('./routes/ai');
+const tradingBotRoutes = require('./routes/tradingBot');
 
 const { startSnapshotJob } = require('./jobs/snapshotJob');
 
@@ -72,6 +73,7 @@ app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/articles', articleRoutes);
 app.use('/api/v1/achievements', achievementRoutes);
 app.use('/api/v1/ai', aiRoutes);
+app.use('/api/v1/trading-bot', tradingBotRoutes);
 
 // Interactive API docs generated from Zod schemas. Mounted under /api
 // so it lives outside the /api/v1 rate limiter.
