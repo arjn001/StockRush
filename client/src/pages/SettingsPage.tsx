@@ -1,16 +1,33 @@
 import { useState } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import { toast } from 'sonner';
 
 function SettingsPage() {
-  const [theme, setTheme] = useState('dark');
-  const [density, setDensity] = useState('comfortable');
-  const [fontSize, setFontSize] = useState('medium');
-  const [defaultPage, setDefaultPage] = useState('dashboard');
+  const { theme: appliedTheme, setTheme, applySettings } = useTheme();
+const [theme, setLocalTheme] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).theme ?? 'dark' : 'dark';
+});
+  const [density, setDensity] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).density ?? 'comfortable' : 'comfortable';
+});
+const [fontSize, setFontSize] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).fontSize ?? 'medium' : 'medium';
+});
+const [defaultPage, setDefaultPage] = useState(() => {
+  const saved = localStorage.getItem('settings');
+  return saved ? JSON.parse(saved).defaultPage ?? 'dashboard' : 'dashboard';
+});
 
-  function handleSave() {
-    localStorage.setItem('settings', JSON.stringify({ theme, density, fontSize, defaultPage }));
-    toast.success('Settings saved!');
-  }
+function handleSave() {
+  localStorage.setItem('settings', JSON.stringify({ theme, density, fontSize, defaultPage }));
+  setTheme(theme as 'dark' | 'light' | 'pink' | 'blue' | 'purple' | 'red' );
+  applySettings();
+  toast.success('Settings saved!');
+}
+
 
     return (
     <div className="p-8 max-w-2xl mx-auto space-y-6">
@@ -26,11 +43,11 @@ function SettingsPage() {
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Theme</h2>
           <div className="flex gap-3">
-            {['dark', 'light'].map((t) => (
+            {['dark', 'light','pink', 'blue', 'purple', 'red', ].map((t) => (
               <button
                 key={t}
                 type="button"
-                onClick={() => setTheme(t)}
+                onClick={() => setLocalTheme(t)}
                 className={`px-4 py-2 rounded-xl text-sm font-semibold border transition-colors ${
                   theme === t ? 'bg-blue text-white border-blue' : 'border-border text-muted hover:text-text'
                 }`}

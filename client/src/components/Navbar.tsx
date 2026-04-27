@@ -45,6 +45,7 @@ function Navbar() {
         <NavLink to="/portfolio"       className={link}>Portfolio</NavLink>
         <NavLink to="/watchlist"       className={link}>Watchlist</NavLink>
         <NavLink to="/leaderboard"     className={link}>Leaderboard</NavLink>
+        <NavLink to="/settings"        className={link}>Settings</NavLink>
       </div>
 
       <div className="hidden md:flex items-center gap-4">
