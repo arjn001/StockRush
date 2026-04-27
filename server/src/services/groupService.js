@@ -176,10 +176,21 @@ const inviteToGroup = async (groupId, inviterUserId, email) => {
   const group = await getGroup(groupId, inviterUserId);
 
   const inviterRes = await db.query(
-    `SELECT id, username, display_name FROM users WHERE id = $1`,
+    `SELECT id, username, display_name, email FROM users WHERE id = $1`,
     [inviterUserId]
   );
   const inviter = inviterRes.rows[0];
+
+  // Block self-invites at the source so the inviter never receives an email
+  // pointing at their own account, which they could then consume by accident
+  // and burn the invitation slot.
+  if (inviter.email && inviter.email.toLowerCase() === email.toLowerCase()) {
+    throw new HttpError(
+      400,
+      ErrorCodes.VALIDATION_FAILED,
+      'You cannot invite your own email address'
+    );
+  }
 
   const token = crypto.randomBytes(32).toString('hex');
   const inviteRes = await db.query(
@@ -211,9 +222,9 @@ const inviteToGroup = async (groupId, inviterUserId, email) => {
   return { invitationId, acceptUrl, mailed };
 };
 
-const acceptInvitation = async (token, userId) => {
+const acceptInvitation = async (token, userId, userEmail) => {
   const inviteRes = await db.query(
-    `SELECT id, group_id, accepted_at, expires_at
+    `SELECT id, group_id, email, accepted_at, expires_at
        FROM group_invitations
       WHERE token = $1`,
     [token]
@@ -227,6 +238,22 @@ const acceptInvitation = async (token, userId) => {
   }
   if (new Date(invite.expires_at).getTime() < Date.now()) {
     throw new HttpError(410, ErrorCodes.GONE, 'Invitation has expired');
+  }
+
+  // Email-targeted invites are bound to the recipient. Reject before any
+  // state mutation so the wrong account can't burn someone else's invite.
+  // Comparison is case-insensitive because invite emails are persisted
+  // lowercased; the user's email is whatever they registered with.
+  if (
+    !userEmail ||
+    invite.email.toLowerCase() !== userEmail.toLowerCase()
+  ) {
+    throw new HttpError(
+      403,
+      ErrorCodes.EMAIL_MISMATCH,
+      `This invitation was sent to ${invite.email}. Log in with that account to accept it.`,
+      { expectedEmail: invite.email }
+    );
   }
 
   const client = await db.pool.connect();
