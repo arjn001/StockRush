@@ -569,36 +569,265 @@ stockrush/
 
 ## Setup
 
-### Prerequisites
-- Node.js v18+
-- PostgreSQL 14+
-- Redis 7+
-- Docker (optional)
+### Quick Start with Docker 🐳 (Recommended)
 
-### Installation
+**Prerequisites:**
+- Docker 20+
+- Docker Compose 2+
 
 ```bash
 # Clone the repository
 git clone https://bitbucket.org/cs3398-jawa-s26/stockrush.git
 cd stockrush
 
-# Install all dependencies (client + server)
-npm install
+# Build and start all services (PostgreSQL, Redis, Frontend, Backend)
+docker-compose -f docker-compose.prod.yml up -d
 
-# Set up environment variables
+# Run database migrations inside the container
+docker exec stockrush-server npm run migrate
+
+# Visit the app
+# Client: http://localhost:3000
+# API Docs: http://localhost:3001/api/docs
+# Health Check: http://localhost:3001/api/health
+```
+
+**Stop everything:**
+```bash
+docker-compose -f docker-compose.prod.yml down
+```
+
+---
+
+### Manual Setup (Local Development) 🖥️
+
+**Prerequisites:**
+- Node.js v18+
+- PostgreSQL 14+ (running locally)
+- Redis 7+ (running locally)
+
+**Step 1: Clone & Install**
+```bash
+git clone https://bitbucket.org/cs3398-jawa-s26/stockrush.git
+cd stockrush
+
+# Install client dependencies
+cd client && npm install && cd ..
+
+# Install server dependencies
+cd server && npm install && cd ..
+```
+
+**Step 2: Set Up Environment Variables**
+```bash
+# Copy the example env file
 cp server/.env.example server/.env
-# Fill in your PostgreSQL, Redis, JWT secret, and API keys in server/.env
 
-# Run database migrations
-psql -U postgres -d stockrush -f database/migrations/001_create_users_table.sql
+# Edit server/.env with your local credentials:
+# DATABASE_URL=postgresql://postgres:password@localhost:5432/stockrush
+# REDIS_URL=redis://localhost:6379
+# JWT_SECRET=your-secret-key-here-min-32-chars
+# COINGECKO_API_KEY=free  # (or get from coingecko.com)
+# NEWS_API_KEY=your-key   # (get from newsapi.org)
+```
 
-# Start development servers (both client and server)
+**Step 3: Create Database & Run Migrations**
+```bash
+# Create the database
+createdb stockrush
+
+# Run all migrations (in order)
+cd database/migrations
+psql -U postgres -d stockrush -f 001_create_users_table.sql
+psql -U postgres -d stockrush -f 002_verify_indexes.sql
+psql -U postgres -d stockrush -f 003_create_dashboard_layouts.sql
+# ... continue for all migration files
+
+# Or use a script (if available)
+cd ../.. && npm run migrate
+```
+
+**Step 4: Start Development Servers**
+```bash
+# Terminal 1: Start backend (http://localhost:3001)
+cd server
+npm run dev
+
+# Terminal 2: Start frontend (http://localhost:3000)
+cd client
 npm run dev
 ```
 
-The client runs on `http://localhost:3000` and the server on `http://localhost:3001`.
+---
+
+### Production Deployment 🚀
+
+See [Deployment Guide](docs/deployment/README.md) for comprehensive production setup including:
+- Docker multi-stage builds with optimized images
+- Nginx reverse proxy configuration
+- Bitbucket Pipelines CI/CD automation
+- Health checks and monitoring setup
+- Environment-specific configurations (staging/production)
+
+**Quick production setup with Docker Compose:**
+```bash
+# Use production compose file
+docker-compose -f docker-compose.prod.yml up -d
+
+# View logs
+docker-compose -f docker-compose.prod.yml logs -f
+
+# Access the app
+# App: https://yourdomain.com
+# API Health: https://yourdomain.com/api/health
+# API Docs: https://yourdomain.com/api/docs
+```
+
+---
+
+### Verify Installation
+
+```bash
+# Check backend is running
+curl http://localhost:3001/api/health
+
+# Expected response:
+# {
+#   "status": "ok",
+#   "timestamp": "2026-04-28T18:00:00Z",
+#   "checks": { "database": "ok", "redis": "ok" }
+# }
+
+# Check frontend is running
+curl http://localhost:3000
+
+# API documentation
+# Visit http://localhost:3001/api/docs in your browser
+```
+
+---
+
+### Environment Variables Reference
+
+**Server Configuration:**
+```bash
+PORT=3001                              # Backend server port
+NODE_ENV=development|staging|production # Environment
+
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/stockrush
+DB_POOL_MIN=2
+DB_POOL_MAX=20
+
+# Cache
+REDIS_URL=redis://localhost:6379
+REDIS_CACHE_TTL=3600
+
+# Authentication
+JWT_SECRET=your-secret-key-min-32-characters
+JWT_EXPIRES_IN=24h
+
+# External APIs
+COINGECKO_API_KEY=free  # or paid key
+NEWS_API_KEY=your-key
+
+# CORS
+CORS_ORIGIN_STAGING=https://staging.example.com
+CORS_ORIGIN_PROD=https://example.com
+
+# Monitoring
+SLACK_WEBHOOK_URL=https://hooks.slack.com/...
+UPTIME_ROBOT_API_KEY=your-key
+
+# AI Features (optional)
+OPENAI_API_KEY=sk-...
+```
+
+**Client Configuration:**
+```bash
+VITE_API_BASE_URL=http://localhost:3001  # API endpoint
+VITE_SOCKET_URL=http://localhost:3001    # Socket.IO endpoint
+```
+
+---
+
+### Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| **Port 3000/3001 already in use** | `lsof -i :3000` then `kill -9 <PID>` or change PORT in .env |
+| **PostgreSQL connection refused** | Check if PostgreSQL is running: `pg_isready -h localhost` |
+| **Redis connection error** | Verify Redis is running: `redis-cli ping` (should return PONG) |
+| **Database migrations fail** | Ensure `createdb stockrush` ran successfully and user has permissions |
+| **Node modules issues** | Delete `node_modules` and `package-lock.json`, then `npm install --legacy-peer-deps` |
+| **Docker containers won't start** | Check logs: `docker-compose logs` and ensure ports 3000, 3001, 5432, 6379 are free |
+
+---
+
+### Running Tests
+
+```bash
+# Backend unit tests
+cd server && npm run test
+
+# Backend with coverage
+cd server && npm run test:coverage
+
+# Frontend tests (if configured)
+cd client && npm run test
+
+# Integration tests
+npm run test:integration
+```
+
+---
+
+### For More Information
+
+- **Architecture:** See [docs/architecture.md](docs/architecture.md)
+- **API Documentation:** Visit `http://localhost:3001/api/docs` after starting the server
+- **Deployment:** See [docs/deployment/README.md](docs/deployment/README.md)
+- **CI/CD:** See [docs/deployment/ci-pipeline.md](docs/deployment/ci-pipeline.md)
 
 ---
 
 ## Project Status
-**Sprint 2 Complete** ✅ — All core trading features implemented. Sprint 3 (Leaderboards & Gamification) underway.
+
+**Sprint 3 Complete** ✅ — Production-ready infrastructure, CI/CD pipelines, security hardening, and comprehensive deployment automation.
+
+### Summary
+StockRush is a **fully-functional real-time trading simulator** with:
+- ✅ User authentication (JWT + bcrypt)
+- ✅ Live stock & crypto trading with real market data
+- ✅ Portfolio tracking with historical performance charts
+- ✅ Real-time price updates via Socket.IO
+- ✅ Leaderboard system with time-window filtering
+- ✅ Social features (groups, invitations, achievements)
+- ✅ Production Docker setup with health checks
+- ✅ CI/CD automation (Bitbucket Pipelines)
+- ✅ Security hardening (Helmet, CORS, rate limiting, secrets management)
+- ✅ Comprehensive monitoring & logging (Pino, UptimeRobot, Slack alerts)
+- ✅ Database migrations with performance indexes
+- ✅ Unit testing framework for critical APIs
+
+### Tech Stack Summary
+| Component | Technology | Status |
+|-----------|-----------|--------|
+| Frontend | React 19 + TypeScript + Tailwind CSS v4 | ✅ Production-ready |
+| Backend | Node.js + Express + PostgreSQL + Redis | ✅ Production-ready |
+| Real-time | Socket.IO for live price updates & alerts | ✅ Deployed |
+| Charts | TradingView Lightweight Charts | ✅ Integrated |
+| Authentication | JWT + bcrypt | ✅ Secure |
+| Deployment | Docker + Nginx + Bitbucket Pipelines | ✅ Automated |
+| Monitoring | Pino logging + UptimeRobot + Slack | ✅ Active |
+| API Docs | Swagger UI (OpenAPI/Zod) | ✅ Available at `/api/docs` |
+
+### Ready for Production ✅
+The application is **deployment-ready** with:
+- Containerized microservices (Docker)
+- Automated CI/CD pipeline (linting, testing, building)
+- Kubernetes-ready with health checks
+- Production security headers and rate limiting
+- Structured logging and monitoring
+- Environment-based configuration
+- Rollback strategy and deployment automation
