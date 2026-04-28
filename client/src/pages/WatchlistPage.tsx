@@ -9,7 +9,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { getWatchlist, removeFromWatchlist } from '../services/watchlistService';
+import { getWatchlist, removeFromWatchlist, setAlertThreshold } from '../services/watchlistService';
 import { getStockMarkets, getCryptoMarkets } from '../services/marketService';
 import { toast } from 'sonner';
 import type { WatchlistItem } from '../types/watchlist';
@@ -82,7 +82,16 @@ const handleSetAlert = async (symbol: string) => {
     toast.error('Enter a valid price');
     return;
   }
-  toast.success(`Alert set for ${symbol} at $${price.toFixed(2)}`);
+
+  try {
+    await setAlertThreshold(symbol, price);
+    toast.success(`Alert set for ${symbol} at $${price.toFixed(2)}`);
+    // Clear the input after successful alert
+    setAlertPrices((prev) => ({ ...prev, [symbol]: '' }));
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Failed to set alert';
+    toast.error(message);
+  }
 };
 
   if (loading) {
