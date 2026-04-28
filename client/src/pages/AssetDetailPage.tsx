@@ -18,6 +18,7 @@ import AssetChart from '../components/AssetChart';
 import TradePanel from '../components/TradePanel';
 import { TechnicalIndicatorsPanel } from '../components/TechnicalIndicatorsPanel';
 import { TradingBotPanel } from '../components/TradingBotPanel';
+import { useLivePrice } from '../hooks/useLivePrice';
 import {
   getStockPrice,
   getStockHistory,
@@ -83,6 +84,16 @@ function AssetDetailPage() {
   // Extract params with fallback so TypeScript knows they are strings
   const assetType: string = params.type ?? '';
   const assetSymbol: string = params.symbol ?? '';
+
+  // Subscribe to live price updates
+  const { price: livePrice } = useLivePrice(assetType, assetSymbol);
+
+  // Update quote price when live price arrives
+  useEffect(() => {
+    if (livePrice !== null && quote) {
+      setQuote((prev) => (prev ? { ...prev, price: livePrice } : null));
+    }
+  }, [livePrice, quote]);
 
   useEffect(() => {
     if (!assetSymbol || !assetType) return;
