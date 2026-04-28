@@ -2,13 +2,16 @@
  * Leaderboard Controller
  * Queries leaderboard_mv (REFRESHed CONCURRENTLY per request). When
  * ?group=<uuid> is provided, delegates to groupService for a per-group
- * ranking by % return against the group's own starting_balance.
+ * ranking by % return against the group's own starting_balance. When
+ * ?filter=daily|weekly is provided, delegates to leaderboardService for
+ * a live windowed ranking; all-time stays on leaderboard_mv.
  * Author: Aleena (STOCK-128)
- * Co-author: Nikola
+ * Co-author: Nikola (STOCK-197)
  */
 
 const db = require('../config/db');
 const groupService = require('../services/groupService');
+const leaderboardService = require('../services/leaderboardService');
 
 const getLeaderboard = async (req, res, next) => {
   try {
@@ -18,6 +21,11 @@ const getLeaderboard = async (req, res, next) => {
       // shows the latest snapshot only.
       await groupService.getGroup(req.query.group, req.user.id);
       const leaderboard = await groupService.getGroupLeaderboard(req.query.group);
+      return res.json({ leaderboard });
+    }
+
+    if (req.query.filter === 'daily' || req.query.filter === 'weekly') {
+      const leaderboard = await leaderboardService.getWindowedLeaderboard(req.query.filter);
       return res.json({ leaderboard });
     }
 
