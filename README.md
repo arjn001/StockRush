@@ -482,18 +482,87 @@ stockrush/
 
 ---
 
-## Next Steps — Sprint 3
+## Next Steps — Production Roadmap & Scalability
 
-- Implement dynamic category/sector mapping for better asset organization
-- Add price alert functionality on watchlist with email notifications
-- Build global leaderboard ranked by portfolio return %
-- Implement XP and leveling system tied to trading activity
-- Add advanced charting features (moving averages, indicators)
-- Build user profile page with stats and achievements
-- Implement social features (follow users, share portfolios)
-- Add more payment methods and deposit/withdrawal simulation
-- Performance optimization and caching improvements
-- Comprehensive unit and integration test coverage
+### Phase 1: Real-Time Scalability
+**Problem:** Socket.IO connections are in-memory; scaling horizontally requires a message bus.
+- [ ] Implement Redis adapter for Socket.IO (`socket.io-redis`) to share subscriptions across multiple server instances
+- [ ] Add message queue (Bull/Redis queues) for decoupling price updates from WebSocket broadcasts
+- [ ] Implement connection pooling and graceful shutdown for WebSocket servers
+- [ ] Load test with k6 to find connection limits and optimize heartbeat intervals
+
+### Phase 2: Database Scaling & Optimization
+**Problem:** Portfolio snapshots and leaderboards can become bottlenecks under high load.
+- [ ] Implement **read replicas** for analytics queries (leaderboards, performance charts)
+- [ ] Add **table partitioning** by user_id or time for trades, snapshots, and alerts tables
+- [ ] Create **materialized views** for expensive queries (leaderboard rankings, portfolio P&L aggregates)
+- [ ] Implement **query result caching** for slow analytics endpoints (invalidated on data changes)
+- [ ] Archive old trades to cold storage after 2 years to keep hot tables lean
+
+### Phase 3: API & Service Separation
+**Problem:** Monolithic backend couples real-time, trading, and AI features; limits independent scaling.
+- [ ] Extract **Market Data Service** (stock/crypto prices) into separate Node service with dedicated DB connection pool
+- [ ] Extract **Trading Engine** as separate service with event-sourcing for trades (audit trail)
+- [ ] Extract **AI Features** (recommendations, sentiment analysis) into Python FastAPI service
+- [ ] Implement **API Gateway** (Kong/AWS API Gateway) to route requests to appropriate services
+- [ ] Use **gRPC** for inter-service communication (faster than REST, better for real-time)
+
+### Phase 4: Caching Strategy
+**Problem:** Cold cache misses on new user trades can cause latency spikes.
+- [ ] Implement **multi-tier caching**: Browser (localStorage) → Redis (1hr TTL) → DB
+- [ ] Add **cache warming** strategies: pre-load popular stocks, user portfolios on login
+- [ ] Implement **cache invalidation** using **Cache-Aside + Write-Through** patterns
+- [ ] Use **Redis Streams** for pub/sub instead of individual key invalidation
+- [ ] Monitor cache hit/miss ratios with Prometheus metrics
+
+### Phase 5: Kubernetes & Container Orchestration
+**Problem:** Manual Docker Compose scaling doesn't handle failures or load balancing.
+- [ ] Create **Kubernetes manifests** (Deployments, Services, ConfigMaps, Secrets)
+- [ ] Implement **Horizontal Pod Autoscaling (HPA)** based on CPU/memory or custom metrics
+- [ ] Add **Service Mesh** (Istio) for traffic management, circuit breaking, and observability
+- [ ] Configure **Persistent Volumes** for PostgreSQL and Redis data
+- [ ] Set up **multi-region deployment** with DNS failover (Route 53 / Cloudflare)
+
+### Phase 6: Distributed Observability
+**Problem:** Pino logs alone don't show cross-service latency or failure propagation.
+- [ ] Implement **Distributed Tracing** (Jaeger) to trace requests across services
+- [ ] Add **Prometheus metrics** for request latency, error rates, cache hit ratios
+- [ ] Create **Grafana dashboards** for real-time system health (CPU, memory, DB connections)
+- [ ] Add **APM tool** (DataDog or New Relic) for automatic error tracking and performance profiling
+- [ ] Implement **custom alerts** for SLA violations (e.g., p99 latency > 500ms)
+
+### Phase 7: Time-Series Data & Analytics
+**Problem:** PostgreSQL isn't optimized for time-series queries (market data, price history).
+- [ ] Integrate **InfluxDB** or **TimescaleDB** for efficient storage of price history and portfolio snapshots
+- [ ] Build **historical price lookup** from time-series DB (faster than querying raw API)
+- [ ] Create **analytics pipeline** to compute daily/weekly leaderboard aggregates (offline)
+- [ ] Implement **data retention policies** (e.g., 1-min candles for 1 year, hourly for 5 years)
+
+### Phase 8: Feature Enhancements
+**Problem:** Missing features limit user engagement and competitive advantage.
+- [ ] **Advanced charting:** Integrate TradingView Pro for technical indicators (moving averages, RSI, MACD)
+- [ ] **Dynamic category mapping:** ML model to auto-categorize stocks by sector/industry
+- [ ] **Price alerts with persistence:** Store unread alerts in DB, deliver via email/SMS/push
+- [ ] **Social features:** Follow users, share portfolios, leaderboard rankings by group
+- [ ] **AI recommendations:** LangChain pipeline to suggest trades based on market news + portfolio
+- [ ] **Paper trading tournaments:** Limited-time competitions with prize simulations
+- [ ] **Mobile app:** React Native client for iOS/Android with offline support
+
+### Phase 9: Security & Compliance
+**Problem:** Financial data requires strict security and audit trails.
+- [ ] Implement **encryption at rest** for sensitive fields (passwords, trade history)
+- [ ] Add **request signing** (HMAC-SHA256) for all API calls to prevent tampering
+- [ ] Create **audit logs** for all trade executions (immutable event log)
+- [ ] Implement **WAF** (Web Application Firewall) to block OWASP top 10 attacks
+- [ ] Set up **SOC 2 compliance** checklist (data backup, access control, incident response)
+
+### Phase 10: Cost Optimization
+**Problem:** Running multiple services + DBs + caches becomes expensive at scale.
+- [ ] Migrate to **Serverless** functions (AWS Lambda) for infrequent tasks (batch jobs, email)
+- [ ] Use **CDN** (CloudFlare / AWS CloudFront) for static assets (React bundle, images)
+- [ ] Implement **resource auto-scaling** to shut down non-prod environments at night
+- [ ] Use **spot instances** for non-critical workloads (batch processing, backups)
+- [ ] Regular **cost audits** using tools like CloudHealth or Cost Explorer
 
 ---
 
