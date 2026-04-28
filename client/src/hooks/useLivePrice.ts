@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { realtimeService, PriceUpdate } from '../services/realtimeService';
+import { realtimeService, type PriceUpdate } from '../services/realtimeService';
 
 interface LivePriceData {
   price: number | null;

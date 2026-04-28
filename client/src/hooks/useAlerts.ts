@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { toast } from 'sonner';
-import { realtimeService, AlertTriggered } from '../services/realtimeService';
+import { realtimeService, type AlertTriggered } from '../services/realtimeService';
 
 /**
  * Hook to listen for alert triggers and display toast notifications
