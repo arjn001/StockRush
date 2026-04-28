@@ -1,5 +1,3 @@
-import { getAuthHeaders } from './authService';
-
 export interface Group {
   id: string;
   name: string;
@@ -32,19 +30,23 @@ export interface GroupLeaderboardRow {
   rank: number;
 }
 
+function authHeader() {
+  return { Authorization: `Bearer ${localStorage.getItem('token')}` };
+}
+
 export async function listMyGroups(): Promise<Group[]> {
-  const res = await fetch('/api/v1/groups', { headers: getAuthHeaders() });
+  const res = await fetch('/api/v1/groups', { headers: authHeader() });
   const data = await res.json();
   return data.groups ?? [];
 }
 
 export async function getGroup(id: string): Promise<GroupDetail> {
-  const res = await fetch(`/api/v1/groups/${id}`, { headers: getAuthHeaders() });
+  const res = await fetch(`/api/v1/groups/${id}`, { headers: authHeader() });
   return res.json();
 }
 
 export async function getGroupLeaderboard(id: string): Promise<GroupLeaderboardRow[]> {
-  const res = await fetch(`/api/v1/leaderboard?group=${id}`, { headers: getAuthHeaders() });
+  const res = await fetch(`/api/v1/leaderboard?group=${id}`, { headers: authHeader() });
   const data = await res.json();
   return data.leaderboard ?? [];
 }
@@ -56,7 +58,7 @@ export async function createGroup(input: {
 }): Promise<Group> {
   const res = await fetch('/api/v1/groups', {
     method: 'POST',
-    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });
   return res.json();
@@ -68,7 +70,7 @@ export async function inviteToGroup(
 ): Promise<{ invitationId: string; acceptUrl: string; mailed: boolean }> {
   const res = await fetch(`/api/v1/groups/${id}/invitations`, {
     method: 'POST',
-    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    headers: { ...authHeader(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ email }),
   });
   return res.json();
@@ -77,7 +79,7 @@ export async function inviteToGroup(
 export async function acceptInvitation(token: string): Promise<{ groupId: string }> {
   const res = await fetch(`/api/v1/groups/invitations/${token}/accept`, {
     method: 'POST',
-    headers: getAuthHeaders(),
+    headers: authHeader(),
   });
   if (!res.ok) throw { status: res.status };
   return res.json();
@@ -86,6 +88,6 @@ export async function acceptInvitation(token: string): Promise<{ groupId: string
 export async function leaveGroup(id: string): Promise<void> {
   await fetch(`/api/v1/groups/${id}/leave`, {
     method: 'POST',
-    headers: getAuthHeaders(),
+    headers:authHeader(),
   });
 }
