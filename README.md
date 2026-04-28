@@ -397,6 +397,88 @@ stockrush/
 
 ![Burn-Up Chart Sprint 2](./img/burnup_sprint_2.png)
 
+---
+
+## Sprint 3 - Team Contributions
+
+### Arjun — "Architected production infrastructure and CI/CD automation, hardened security with Helmet/CORS/secrets management, implemented comprehensive monitoring and health checks, established structured logging with Pino, and created unit testing framework for critical APIs."
+
+- **[STOCK-144](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-144) — Create production Dockerfiles and Docker Compose setup**
+  - Branch: [`feature/STOCK-144-create-production-dockerfiles`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-144-create-production-dockerfiles)
+  - PR: [Pull Request #48](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/48)
+  - Deliverables: `client/Dockerfile.prod`, `server/Dockerfile.prod`, `docker-compose.prod.yml`, `docs/DOCKER_GUIDE.md`, multi-stage builds with optimized images
+  - Key Features: Production-grade containerization, health checks, optimized layer caching, comprehensive setup documentation
+
+- **[STOCK-145](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-145) — Build Bitbucket Pipelines CI workflow**
+  - Branch: [`STOCK-145-build-bitbucket-pipelines-ci-workflow`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-145-build-bitbucket-pipelines-ci-workflow)
+  - PR: [Pull Request #50](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/50)
+  - Deliverables: `bitbucket-pipelines.yml`, `docs/deployment/ci-pipeline.md`
+  - Key Features: Automated lint, type check, test, build steps on PRs and branches; Docker image building; comprehensive CI documentation
+
+- **[STOCK-146](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-146) — Build Bitbucket Pipelines CD with auto-deploy**
+  - Branch: [`STOCK-146-build-bitbucket-pipelines-cd-with-auto-deploy`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-146-build-bitbucket-pipelines-cd-with-auto-deploy)
+  - Deliverables: `docs/deployment/cd-pipeline.md`, `scripts/rollback.sh`, CD pipeline stages in `bitbucket-pipelines.yml`
+  - Key Features: Automated deployment stages, rollback script with health checks, environment promotion strategy
+
+- **[STOCK-147](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-147) — Configure Nginx reverse proxy and environment templates**
+  - Deliverables: `nginx/nginx.conf`, `.env.staging`, `.env.production`, `docs/deployment/infrastructure.md`
+  - Key Features: Production-grade Nginx configuration, environment-specific configs, infrastructure documentation
+
+- **[STOCK-148](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-148) — Replace all console.log with Pino structured logging**
+  - Branch: [`feature/STOCK-148-replace-all-console.log-with-pino-http-middleware`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-148-replace-all-console.log-with-pino-http-middleware)
+  - PR: [Pull Request #67](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/67)
+  - Deliverables: `server/src/config/logger.js`, updates across all controllers and services, `docs/deployment/logging.md`
+  - Key Features: Structured JSON logging, proper log levels (error, warn, info, debug), centralized logger configuration
+
+- **[STOCK-149](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-149) — Create health check endpoints**
+  - Branch: [`feature/STOCK-149-create-health-check-endpoints`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-149-create-health-check-endpoints)
+  - PR: [Pull Request #51](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/51)
+  - Deliverables: `server/src/controllers/healthController.js`, `server/src/routes/health.js`
+  - Key Features: Liveness and readiness probe endpoints, used by Docker/Kubernetes for orchestration
+
+- **[STOCK-150](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-150) — Set up UptimeRobot and Slack monitoring with alerts**
+  - Deliverables: `docs/deployment/monitoring-setup.md`, `server/src/utils/slackNotifier.js`, `server/.env.example` (monitoring vars)
+  - Key Features: Slack webhook integration, color-coded severity alerts, comprehensive monitoring guide
+
+- **[STOCK-151](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-151) — Install and configure Helmet.js security**
+  - Branch: [`feature/STOCK-151-install-and-configure-helmet.js`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-151-install-and-configure-helmet.js)
+  - PR: [Pull Request #57](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/57)
+  - Deliverables: Helmet middleware in `server/src/app.js`
+  - Key Features: Security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, etc.)
+
+- **[STOCK-152](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-152) — Configure CORS to restrict to allowed origins**
+  - Branch: [`feature/STOCK-152-configure-cors-to-restrict-to-allowed-origins`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-152-configure-cors-to-restrict-to-allowed-origins)
+  - PR: [Pull Request #58](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/58)
+  - Deliverables: CORS configuration in `server/src/app.js`, `server/.env.example`
+  - Key Features: Environment-specific CORS origins, credential support, restrictive default policy
+
+- **[STOCK-153](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-153) — Dependency scanning and vulnerability management**
+  - Deliverables: `.github/dependabot.yml`, `.github/workflows/npm-audit.yml`, `docs/security/dependency-management.md`
+  - Key Features: Automated dependency updates via Dependabot, weekly npm audit workflow, vulnerability documentation
+
+- **[STOCK-154](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-154) — Secrets management and onboarding**
+  - Branch: [`feature/STOCK-154-secrets-management-onboarding`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-154-secrets-management-onboarding)
+  - PR: [Pull Request #63](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/63)
+  - Deliverables: `scripts/pre-commit-hook.sh`, `docs/setup/environment-setup.md`
+  - Key Features: Pre-commit hooks to prevent secret commits, team onboarding guide for secrets management
+
+- **[STOCK-177](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-177) — Fix CoinGecko watchlist integration**
+  - Branch: [`bugfix/STOCK-177-fix-coingecko-watchlist-issues`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-177-fix-coingecko-watchlist-issues)
+  - PR: [Pull Request #56](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/56)
+  - Deliverables: `server/src/utils/symbolMapper.js`, `server/src/services/snapshotService.js`, `client/src/components/PriceCard.tsx`
+  - Key Features: Dynamic symbol mapping for CoinGecko IDs, consistent API response format, fixed watchlist snapshots
+
+- **[STOCK-181](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-181) — Unit testing plan for Auth and Trade APIs**
+  - Branch: [`STOCK-181-unit-testing-plan-for-auth-trade-apis`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-181-unit-testing-plan-for-auth-trade-apis)
+  - PR: [Pull Request #76](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/76)
+  - Deliverables: `tests/assignments/arjun/testing-plan.md`
+  - Key Features: Comprehensive test coverage plan, test scenarios for auth and trading endpoints
+
+- **[STOCK-182](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-182) — Test execution and results for Auth and Trade APIs**
+  - Branch: [`feature/STOCK-182-test-execution-and-results-for-auth-trade-apis`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-182-test-execution-and-results-for-auth-trade-apis)
+  - PR: [Pull Request #77](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/77)
+  - Deliverables: `server/tests/assignments/arjun/arjun-auth-trade.test.js`, `server/tests/assignments/arjun/test-results.md`
+  - Key Features: Full test suite with Jest, comprehensive test results documentation, verified passing tests
 
 ---
 
