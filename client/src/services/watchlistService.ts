@@ -79,7 +79,7 @@ export async function setAlertThreshold(symbol: string, threshold: number): Prom
     headers: getAuthHeaders({
       'Content-Type': 'application/json',
     }),
-    body: JSON.stringify({ threshold }),
+    body: JSON.stringify({ alert_price: threshold }),
   });
 
   const response = await handleResponse(res);
