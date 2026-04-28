@@ -482,6 +482,11 @@ stockrush/
 
 ---
 
+
+## Burn-Up Chart
+
+![Burn-Up Chart Sprint 3](./img/burnup_sprint_3.png)
+
 ## Next Steps — Production Roadmap & Scalability
 
 ### Phase 1: Real-Time Scalability
