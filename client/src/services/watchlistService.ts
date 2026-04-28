@@ -68,3 +68,20 @@ export async function removeFromWatchlist(symbol: string): Promise<void> {
     throw new Error(message);
   }
 }
+
+/**
+ * PATCH /api/v1/watchlist/:symbol/alert
+ * Set a price alert for a watchlist item
+ */
+export async function setAlertThreshold(symbol: string, threshold: number): Promise<WatchlistItem> {
+  const res = await fetch(`${BASE_URL}/${symbol}/alert`, {
+    method: 'PATCH',
+    headers: getAuthHeaders({
+      'Content-Type': 'application/json',
+    }),
+    body: JSON.stringify({ threshold }),
+  });
+
+  const response = await handleResponse(res);
+  return response.watchlist[0];
+}
