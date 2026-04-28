@@ -64,20 +64,18 @@ class RealtimeService {
       });
 
       this.socket.on('connect', () => {
-        console.log('Socket.IO connected');
         this.isConnecting = false;
         this.resubscribeAll();
         resolve();
       });
 
       this.socket.on('connect_error', (error) => {
-        console.error('Socket.IO connection error:', error);
         this.isConnecting = false;
         reject(error);
       });
 
       this.socket.on('disconnect', () => {
-        console.log('Socket.IO disconnected');
+        // Socket disconnected
       });
     });
   }
@@ -94,7 +92,6 @@ class RealtimeService {
     callback: (update: PriceUpdate) => void
   ): () => void {
     if (!this.socket) {
-      console.warn('Socket.IO not connected');
       return () => {};
     }
 
@@ -131,7 +128,6 @@ class RealtimeService {
    */
   subscribeAlerts(callback: (alert: AlertTriggered) => void): () => void {
     if (!this.socket) {
-      console.warn('Socket.IO not connected');
       return () => {};
     }
 

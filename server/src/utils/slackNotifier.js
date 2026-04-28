@@ -24,8 +24,8 @@ const sendSlackAlert = async (message, severity = 'info') => {
         },
       ],
     });
-  } catch (error) {
-    console.error('Failed to send Slack alert:', error.message);
+  } catch {
+    // Failed to send Slack alert - continue without blocking
   }
 };
 
