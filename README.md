@@ -397,7 +397,6 @@ stockrush/
 
 ![Burn-Up Chart Sprint 2](./img/burnup_sprint_2.png)
 
-<<<<<<< HEAD
 ---
 
 ## Sprint 3 - Team Contributions
@@ -439,10 +438,8 @@ stockrush/
   - Deliverables: `client/src/components/TradingBotPanel.tsx`, `client/src/components/TechnicalIndicatorsPanel.tsx`, `server/src/services/tradingBotService.js`, `server/src/controllers/tradingBotController.js`, `server/src/routes/tradingBot.js`
   - Key Features: Visual technical indicators panel on asset detail, AI-powered trading bot suggestions using GPT, POST `/api/v1/trading-bot/suggest` endpoint, bot context includes user holdings, indicators, price history, and watchlist candidates
 
-=======
 ---
 
-## Sprint 3 - Team Contributions
 
 ### Arjun — "Architected production infrastructure and CI/CD automation, hardened security with Helmet/CORS/secrets management, implemented comprehensive monitoring and health checks, established structured logging with Pino, and created unit testing framework for critical APIs."
 
@@ -522,6 +519,58 @@ stockrush/
   - PR: [Pull Request #77](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/77)
   - Deliverables: `server/tests/assignments/arjun/arjun-auth-trade.test.js`, `server/tests/assignments/arjun/test-results.md`
   - Key Features: Full test suite with Jest, comprehensive test results documentation, verified passing tests
+
+### Aleena — "Architected the backend data infrastructure for Sprint 3, delivering a leaderboard analytics engine, scheduled market data pipeline, portfolio snapshot service, user preferences API, XP achievement data layer, and database performance optimizations."
+
+- **[STOCK-128](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-128) — Build Leaderboard Materialized View and Ranking Query**
+  - Branch: [`feature/STOCK-128-build-leaderboard-materialized-view`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-128-build-leaderboard-materialized-view)
+  - Deliverables: `database/migrations/005_create_leaderboard_view.sql`, `server/src/controllers/leaderboardController.js`
+  - Key Features: Materialized views for efficient ranking queries, user portfolio return % calculations, real-time leaderboard performance optimization
+
+- **[STOCK-129](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-129) — Build Trade Analytics API Endpoints**
+  - Branch: [`feature/STOCK-129-build-trade-analytics-api-endpoints`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-129-build-trade-analytics-api-endpoints)
+  - Deliverables: `server/src/services/analyticsService.js`, `server/src/controllers/analyticsController.js`, `server/src/routes/portfolio.js`
+  - Key Features: Trade frequency analysis, win rate calculations, portfolio return aggregations, historical analytics for user insights
+
+- **[STOCK-155](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-155) — Build Scheduled Market Data Sync Pipeline**
+  - Branch: [`feature/STOCK-155-build-scheduled-market-data-sync-pipeline`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-155-build-scheduled-market-data-sync-pipeline)
+  - Deliverables: `server/src/services/marketSyncService.js`, `server/src/jobs/marketSyncJob.js`, `server/server.js`
+  - Key Features: Scheduled cron jobs for updating market data, background sync pipeline, cached data management, job orchestration
+
+- **[STOCK-156](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-156) — Add Database Indexes for Query Performance**
+  - Branch: [`STOCK-156-add-database-indexes-for-query-performance`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-156-add-database-indexes-for-query-performance)
+  - Deliverables: `database/migrations/006_add_performance_indexes.sql`
+  - Key Features: Strategic index placement on frequently queried columns, query plan optimization, reduced full table scans
+
+- **[STOCK-157](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-157) — Design and Implement XP and Achievement System Data Layer**
+  - Branch: [`feature/STOCK-157-design-xp-and-achievement-system-datalayer`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-157-design-xp-and-achievement-system-datalayer)
+  - Deliverables: `database/migrations/008_xp_achievement_system.sql`, `server/src/services/xpService.js`, `server/src/routes/achievements.js`, `server/src/routes/learning.js`, `server/src/services/tradeService.js`, `client/src/pages/ProfilePage.tsx`, `client/src/components/Navbar.tsx`, `client/src/components/TradePanel.tsx`
+  - Key Features: XP tracking tied to trading activity, achievement badges, user level progression system, XP display in UI components
+
+- **[STOCK-158](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-158) — Build Portfolio Snapshot Analytics Service**
+  - Branch: [`feature/STOCK-158-build-portfolio-snapshot-analytics-service`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-158-build-portfolio-snapshot-analytics-service)
+  - Deliverables: `server/src/services/portfolioSnapshotService.js`
+  - Key Features: Time-series portfolio state snapshots, historical portfolio value tracking, P&L calculation over time, data foundation for performance charts
+
+- **[STOCK-159](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-159) — Add User Preferences Database Layer and API**
+  - Branch: [`feature/STOCK-159-add-user-preferences-database`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-159-add-user-preferences-database)
+  - Deliverables: `database/migrations/007_add_user_preferences.sql`, `server/src/services/preferenceService.js`, `server/src/controllers/authController.js`, `server/src/routes/auth.js`
+  - Key Features: User theme preferences, notification settings, API for getting/updating preferences, persistent user settings
+
+- **[STOCK-185](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-185) — SPRING-ASSIGN-14-PLAN-Aleena**
+  - Branch: [`feature/STOCK-185-spring-assign-14-plan-aleena`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-185-spring-assign-14-plan-aleena)
+  - Deliverables: `server/tests/assignments/aleena/testing-plan.md`
+  - Key Features: Comprehensive test plan for market and portfolio endpoints, test scenario documentation
+
+- **[STOCK-186](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-186) — SPRING-ASSIGN-14-EXEC-Aleena**
+  - Branch: [`feature/STOCK-186-SPRING-ASSIGN-14-EXEC-Aleena`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-186-SPRING-ASSIGN-14-EXEC-Aleena)
+  - Deliverables: `server/tests/assignments/aleena/aleena-market-portfolio.test.js`, `server/tests/assignments/aleena/test-results.md`
+  - Key Features: Full test execution suite for market/portfolio endpoints, detailed test results and coverage metrics
+
+- **[STOCK-207](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-207) — Fix Database Migration Issues**
+  - Branch: [`bugfix/STOCK-207-fix-migration-issues`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-207-fix-migration-issues)
+  - Deliverables: `server/scripts/reset-new-migrations.js`, `docs/dev-setup.md`
+  - Key Features: Migration reset script for development, updated setup documentation, reliable database initialization
 
 ---
 
