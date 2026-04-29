@@ -397,21 +397,47 @@ stockrush/
 
 ![Burn-Up Chart Sprint 2](./img/burnup_sprint_2.png)
 
-
 ---
 
-## Next Steps — Sprint 3
+## Sprint 3 - Team Contributions
 
-- Implement dynamic category/sector mapping for better asset organization
-- Add price alert functionality on watchlist with email notifications
-- Build global leaderboard ranked by portfolio return %
-- Implement XP and leveling system tied to trading activity
-- Add advanced charting features (moving averages, indicators)
-- Build user profile page with stats and achievements
-- Implement social features (follow users, share portfolios)
-- Add more payment methods and deposit/withdrawal simulation
-- Performance optimization and caching improvements
-- Comprehensive unit and integration test coverage
+### Sampada — "Built the AI-powered learning infrastructure with RAG pipeline and chat functionality, implemented daily article fetching system, and engineered technical analysis indicators with advanced trading bot suggestions."
+
+- **[STOCK-140](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-140) — Build Daily article fetch job**
+  - Branch: [`feature/STOCK-140-build-daily-article-fetch-job`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-140-build-daily-article-fetch-job)
+  - Deliverables: `server/src/jobs/articleFetchJob.js`, `server/src/services/articleService.js`, `server/src/controllers/articleController.js`, `server/src/routes/articles.js`
+  - Key Features: Cron-scheduled daily article fetching at 9 AM, deduplication logic, article caching strategy, REST endpoints for recent articles and symbol-specific filtering
+
+- **[STOCK-135](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-135) — Build OpenAI setup & RAG pipeline**
+  - Branch: [`feature/STOCK-135-build-openai-setup-rag-pipeli`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-135-build-openai-setup-rag-pipeli)
+  - Deliverables: `server/src/services/ragService.js`, `server/src/data/learningData.js`
+  - Key Features: LangChain integration with OpenAI embeddings, vector similarity search on trading lessons and key articles, in-memory embedding cache for performance, semantic document retrieval
+
+- **[STOCK-138](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-138) — Technical indicators — API endpoint**
+  - Branch: [`feature/STOCK-138-technical-indicators-api-endp`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-138-technical-indicators-api-endp)
+  - Deliverables: `server/src/services/technicalAnalysisService.js`, `server/src/controllers/marketController.js` (getTechnicalIndicators), `server/src/routes/markets.js`
+  - Key Features: RSI, SMA, MACD, and Bollinger Bands calculations, Redis caching with 60-second TTL, historical price integration with Yahoo Finance, `/api/v1/markets/:symbol/indicators` endpoint
+
+- **[STOCK-139](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-139) — Technical indicators — MACD & Bollinger Bands**
+  - Branch: [`feature/STOCK-139-technical-indicators-macd-bol`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-139-technical-indicators-macd-bol)
+  - Deliverables: `server/src/services/technicalAnalysisService.js`, `client/src/components/TechnicalIndicatorsPanel.tsx`
+  - Key Features: MACD histogram and signal line calculations, Bollinger Bands with upper/middle/lower bands, real-time indicator visualization on asset detail pages, threshold-based trading signals
+
+- **[STOCK-136](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-136) — Create Chat API endpoint**
+  - Branch: [`feature/STOCK-136-create-chat-api-endpoint`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-136-create-chat-api-endpoint)
+  - Deliverables: `server/src/controllers/aiController.js`, `server/src/routes/ai.js`, `server/src/middleware/aiLimiter.js`
+  - Key Features: POST `/api/v1/ai/chat` endpoint for user trading questions, RAG-powered responses grounded in trading education, rate limiter (10 req/min per user), JWT authentication required
+
+- **[STOCK-178](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-178) — Build Chat UI Component**
+  - Branch: [`feature/STOCK-178-build-chat-ui-component`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-178-build-chat-ui-component)
+  - Deliverables: `client/src/components/learning/AIChatPanel.tsx`, `client/src/pages/LearnPage.tsx` (chat tab integration)
+  - Key Features: Message-based chat interface, streaming message support, context-aware responses, integrated into learning lab with tabs for path, articles, API docs, and chat
+
+- **[STOCK-202](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-202) — Add technical indicators and trading bot UI to Asset Detail page**
+  - Branch: [`feature/STOCK-202-add-indicators-trading-bot-ui`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-202-add-indicators-trading-bot-ui)
+  - Deliverables: `client/src/components/TradingBotPanel.tsx`, `client/src/components/TechnicalIndicatorsPanel.tsx`, `server/src/services/tradingBotService.js`, `server/src/controllers/tradingBotController.js`, `server/src/routes/tradingBot.js`
+  - Key Features: Visual technical indicators panel on asset detail, AI-powered trading bot suggestions using GPT, POST `/api/v1/trading-bot/suggest` endpoint, bot context includes user holdings, indicators, price history, and watchlist candidates
+
 
 ---
 
