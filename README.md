@@ -519,6 +519,7 @@ stockrush/
   - PR: [Pull Request #77](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/77)
   - Deliverables: `server/tests/assignments/arjun/arjun-auth-trade.test.js`, `server/tests/assignments/arjun/test-results.md`
   - Key Features: Full test suite with Jest, comprehensive test results documentation, verified passing tests
+---
 
 ### Aleena — "Architected the backend data infrastructure for Sprint 3, delivering a leaderboard analytics engine, scheduled market data pipeline, portfolio snapshot service, user preferences API, XP achievement data layer, and database performance optimizations."
 
@@ -571,6 +572,57 @@ stockrush/
   - Branch: [`bugfix/STOCK-207-fix-migration-issues`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-207-fix-migration-issues)
   - Deliverables: `server/scripts/reset-new-migrations.js`, `docs/dev-setup.md`
   - Key Features: Migration reset script for development, updated setup documentation, reliable database initialization
+---
+
+### Angelica — "Built the complete frontend UX for Sprint 3: leaderboard enhancements, UI customization system with multi-theme support, portfolio analytics charts, trade confirmation flow, and the full groups/leagues feature."
+
+- **[STOCK-173](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-173) — Finish Learning Tab with Progress Tracking and Quiz UI**
+  - Branch: [`STOCK-173-finish-learning-tab-with-progr`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-173-finish-learning-tab-with-progr)
+  - PR: [Pull Request #55](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/55)
+  - Deliverables: `client/src/pages/LearnPage.tsx`, `client/src/components/learning/LearningPathTree.tsx`, `client/src/components/learning/LearningLessonDetail.tsx`
+  - Key Features: Interactive learning path visualization, lesson progress tracking, quiz UI components, lesson detail panels with comprehensive content
+
+- **[STOCK-170](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-170) — Build Trade Confirmation Modal and Toast Notifications**
+  - Branch: [`STOCK-170-Build-Trade-Confirmation-Modal-and-Toast-Notifications`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-170-Build-Trade-Confirmation-Modal-and-Toast-Notifications)
+  - PR: [Pull Request #66](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/66)
+  - Deliverables: `client/src/components/ConfirmOrderModal.tsx`, `client/src/components/ToastNotification.tsx`, `client/src/pages/AssetDetailPage.tsx`
+  - Key Features: Modal confirmation flow for buy/sell orders, toast notifications for trade success/error states, order summary display before confirmation
+
+- **[STOCK-172](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-172) — Add Price Alert Triggers, Notification Bell and Settings Page**
+  - Branch: [`STOCK-172-Add-Price-Alert-Triggers-Notification-Bell-and-Settings-Page`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-172-Add-Price-Alert-Triggers-Notification-Bell-and-Settings-Page)
+  - PR: [Pull Request #71](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/71)
+  - Deliverables: `client/src/pages/SettingsPage.tsx`, `client/src/components/Navbar.tsx` (notification bell), `client/src/services/alertService.ts`
+  - Key Features: Price alert creation and management UI, notification bell with unread badge, settings page for user preferences, real-time alert trigger display
+
+- **[STOCK-174](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-174) — Add P&L Charts, Asset Allocation and CSV Export to Portfolio**
+  - Branch: [`STOCK-174-Add-PL-Charts-Asset-Allocation-and-CSV-Export-to-Portfolio`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-174-Add-PL-Charts-Asset-Allocation-and-CSV-Export-to-Portfolio)
+  - PR: [Pull Request #85](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/85)
+  - Deliverables: `client/src/pages/PortfolioPage.tsx`, `client/src/components/AssetChart.tsx`, `client/src/utils/csvExporter.ts`
+  - Key Features: Dynamic P&L performance charts, asset allocation pie chart, portfolio composition visualization, CSV export functionality for tax reporting
+
+- **[STOCK-167](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-167) — Build Leaderboard Page with Live API and Time Filters**
+  - Branch: [`STOCK-167-build-leaderboard-page-with-li`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-167-build-leaderboard-page-with-li)
+  - PR: [Pull Request #87](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/87)
+  - Deliverables: `client/src/pages/LeaderboardPage.tsx`, `client/src/components/LeaderboardTable.tsx`, `client/src/services/leaderboardService.ts`
+  - Key Features: Live leaderboard rankings with real-time API integration, time period filters (1d, 1w, 1m, all-time), user rank display, portfolio return % calculations
+
+- **[STOCK-168](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-168) — Build UI Customization System and Preferences Panel**
+  - Branch: [`STOCK-168-build-ui-customization-system-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-168-build-ui-customization-system-)
+  - PR: [Pull Request #96](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/96)
+  - Deliverables: `client/src/context/ThemeContext.tsx`, `client/src/pages/SettingsPage.tsx`, `client/src/utils/themeManager.ts`
+  - Key Features: Multi-theme support (light, dark, custom), user preference persistence, live theme switching without page reload, accent color customization
+
+- **[STOCK-196](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-196) — Leaderboard presentation: self-badge + avatar fallback + neutral subtitle**
+  - Branch: [`STOCK-196-leaderboard-presentation-self-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-196-leaderboard-presentation-self-)
+  - PR: [Pull Request #101](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/101)
+  - Deliverables: `client/src/pages/LeaderboardPage.tsx`, `client/src/components/UserAvatar.tsx`
+  - Key Features: Self-highlighting badge on user's own position, avatar image fallback system, neutral/consistent subtitle presentation, improved leaderboard UX
+
+- **[STOCK-193](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-193) — Group leaderboards frontend — pages, accept flow, switcher**
+  - Branch: [`STOCK-193-group-leaderboards-frontend-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-193-group-leaderboards-frontend-)
+  - PR: [Pull Request #104](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/104)
+  - Deliverables: `client/src/pages/GroupDetailPage.tsx`, `client/src/pages/GroupsPage.tsx`, `client/src/pages/AcceptInvitePage.tsx`, `client/src/components/GroupSwitcher.tsx`
+  - Key Features: Group/league leaderboards with separate rankings, group switcher in navbar, accept group invitations flow, group-specific portfolio comparison
 
 ---
 
