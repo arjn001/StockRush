@@ -397,6 +397,7 @@ stockrush/
 
 ![Burn-Up Chart Sprint 2](./img/burnup_sprint_2.png)
 
+<<<<<<< HEAD
 ---
 
 ## Sprint 3 - Team Contributions
@@ -438,42 +439,444 @@ stockrush/
   - Deliverables: `client/src/components/TradingBotPanel.tsx`, `client/src/components/TechnicalIndicatorsPanel.tsx`, `server/src/services/tradingBotService.js`, `server/src/controllers/tradingBotController.js`, `server/src/routes/tradingBot.js`
   - Key Features: Visual technical indicators panel on asset detail, AI-powered trading bot suggestions using GPT, POST `/api/v1/trading-bot/suggest` endpoint, bot context includes user holdings, indicators, price history, and watchlist candidates
 
+=======
+---
+
+## Sprint 3 - Team Contributions
+
+### Arjun — "Architected production infrastructure and CI/CD automation, hardened security with Helmet/CORS/secrets management, implemented comprehensive monitoring and health checks, established structured logging with Pino, and created unit testing framework for critical APIs."
+
+- **[STOCK-144](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-144) — Create production Dockerfiles and Docker Compose setup**
+  - Branch: [`feature/STOCK-144-create-production-dockerfiles`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-144-create-production-dockerfiles)
+  - PR: [Pull Request #48](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/48)
+  - Deliverables: `client/Dockerfile.prod`, `server/Dockerfile.prod`, `docker-compose.prod.yml`, `docs/DOCKER_GUIDE.md`, multi-stage builds with optimized images
+  - Key Features: Production-grade containerization, health checks, optimized layer caching, comprehensive setup documentation
+
+- **[STOCK-145](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-145) — Build Bitbucket Pipelines CI workflow**
+  - Branch: [`STOCK-145-build-bitbucket-pipelines-ci-workflow`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-145-build-bitbucket-pipelines-ci-workflow)
+  - PR: [Pull Request #50](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/50)
+  - Deliverables: `bitbucket-pipelines.yml`, `docs/deployment/ci-pipeline.md`
+  - Key Features: Automated lint, type check, test, build steps on PRs and branches; Docker image building; comprehensive CI documentation
+
+- **[STOCK-146](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-146) — Build Bitbucket Pipelines CD with auto-deploy**
+  - Branch: [`STOCK-146-build-bitbucket-pipelines-cd-with-auto-deploy`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-146-build-bitbucket-pipelines-cd-with-auto-deploy)
+  - Deliverables: `docs/deployment/cd-pipeline.md`, `scripts/rollback.sh`, CD pipeline stages in `bitbucket-pipelines.yml`
+  - Key Features: Automated deployment stages, rollback script with health checks, environment promotion strategy
+
+- **[STOCK-147](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-147) — Configure Nginx reverse proxy and environment templates**
+  - Deliverables: `nginx/nginx.conf`, `.env.staging`, `.env.production`, `docs/deployment/infrastructure.md`
+  - Key Features: Production-grade Nginx configuration, environment-specific configs, infrastructure documentation
+
+- **[STOCK-148](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-148) — Replace all console.log with Pino structured logging**
+  - Branch: [`feature/STOCK-148-replace-all-console.log-with-pino-http-middleware`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-148-replace-all-console.log-with-pino-http-middleware)
+  - PR: [Pull Request #67](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/67)
+  - Deliverables: `server/src/config/logger.js`, updates across all controllers and services, `docs/deployment/logging.md`
+  - Key Features: Structured JSON logging, proper log levels (error, warn, info, debug), centralized logger configuration
+
+- **[STOCK-149](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-149) — Create health check endpoints**
+  - Branch: [`feature/STOCK-149-create-health-check-endpoints`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-149-create-health-check-endpoints)
+  - PR: [Pull Request #51](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/51)
+  - Deliverables: `server/src/controllers/healthController.js`, `server/src/routes/health.js`
+  - Key Features: Liveness and readiness probe endpoints, used by Docker/Kubernetes for orchestration
+
+- **[STOCK-150](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-150) — Set up UptimeRobot and Slack monitoring with alerts**
+  - Deliverables: `docs/deployment/monitoring-setup.md`, `server/src/utils/slackNotifier.js`, `server/.env.example` (monitoring vars)
+  - Key Features: Slack webhook integration, color-coded severity alerts, comprehensive monitoring guide
+
+- **[STOCK-151](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-151) — Install and configure Helmet.js security**
+  - Branch: [`feature/STOCK-151-install-and-configure-helmet.js`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-151-install-and-configure-helmet.js)
+  - PR: [Pull Request #57](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/57)
+  - Deliverables: Helmet middleware in `server/src/app.js`
+  - Key Features: Security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options, etc.)
+
+- **[STOCK-152](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-152) — Configure CORS to restrict to allowed origins**
+  - Branch: [`feature/STOCK-152-configure-cors-to-restrict-to-allowed-origins`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-152-configure-cors-to-restrict-to-allowed-origins)
+  - PR: [Pull Request #58](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/58)
+  - Deliverables: CORS configuration in `server/src/app.js`, `server/.env.example`
+  - Key Features: Environment-specific CORS origins, credential support, restrictive default policy
+
+- **[STOCK-153](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-153) — Dependency scanning and vulnerability management**
+  - Deliverables: `.github/dependabot.yml`, `.github/workflows/npm-audit.yml`, `docs/security/dependency-management.md`
+  - Key Features: Automated dependency updates via Dependabot, weekly npm audit workflow, vulnerability documentation
+
+- **[STOCK-154](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-154) — Secrets management and onboarding**
+  - Branch: [`feature/STOCK-154-secrets-management-onboarding`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-154-secrets-management-onboarding)
+  - PR: [Pull Request #63](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/63)
+  - Deliverables: `scripts/pre-commit-hook.sh`, `docs/setup/environment-setup.md`
+  - Key Features: Pre-commit hooks to prevent secret commits, team onboarding guide for secrets management
+
+- **[STOCK-177](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-177) — Fix CoinGecko watchlist integration**
+  - Branch: [`bugfix/STOCK-177-fix-coingecko-watchlist-issues`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/bugfix/STOCK-177-fix-coingecko-watchlist-issues)
+  - PR: [Pull Request #56](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/56)
+  - Deliverables: `server/src/utils/symbolMapper.js`, `server/src/services/snapshotService.js`, `client/src/components/PriceCard.tsx`
+  - Key Features: Dynamic symbol mapping for CoinGecko IDs, consistent API response format, fixed watchlist snapshots
+
+- **[STOCK-181](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-181) — Unit testing plan for Auth and Trade APIs**
+  - Branch: [`STOCK-181-unit-testing-plan-for-auth-trade-apis`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-181-unit-testing-plan-for-auth-trade-apis)
+  - PR: [Pull Request #76](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/76)
+  - Deliverables: `tests/assignments/arjun/testing-plan.md`
+  - Key Features: Comprehensive test coverage plan, test scenarios for auth and trading endpoints
+
+- **[STOCK-182](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-182) — Test execution and results for Auth and Trade APIs**
+  - Branch: [`feature/STOCK-182-test-execution-and-results-for-auth-trade-apis`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/feature/STOCK-182-test-execution-and-results-for-auth-trade-apis)
+  - PR: [Pull Request #77](https://bitbucket.org/cs3398-jawa-s26/stockrush/pull-requests/77)
+  - Deliverables: `server/tests/assignments/arjun/arjun-auth-trade.test.js`, `server/tests/assignments/arjun/test-results.md`
+  - Key Features: Full test suite with Jest, comprehensive test results documentation, verified passing tests
+
+---
+
+
+## Burn-Up Chart
+
+![Burn-Up Chart Sprint 3](./img/burnup_sprint_3.png)
+
+## Next Steps — Production Roadmap & Scalability
+
+### Phase 1: Real-Time Scalability
+**Problem:** Socket.IO connections are in-memory; scaling horizontally requires a message bus.
+- [ ] Implement Redis adapter for Socket.IO (`socket.io-redis`) to share subscriptions across multiple server instances
+- [ ] Add message queue (Bull/Redis queues) for decoupling price updates from WebSocket broadcasts
+- [ ] Implement connection pooling and graceful shutdown for WebSocket servers
+- [ ] Load test with k6 to find connection limits and optimize heartbeat intervals
+
+### Phase 2: Database Scaling & Optimization
+**Problem:** Portfolio snapshots and leaderboards can become bottlenecks under high load.
+- [ ] Implement **read replicas** for analytics queries (leaderboards, performance charts)
+- [ ] Add **table partitioning** by user_id or time for trades, snapshots, and alerts tables
+- [ ] Create **materialized views** for expensive queries (leaderboard rankings, portfolio P&L aggregates)
+- [ ] Implement **query result caching** for slow analytics endpoints (invalidated on data changes)
+- [ ] Archive old trades to cold storage after 2 years to keep hot tables lean
+
+### Phase 3: API & Service Separation
+**Problem:** Monolithic backend couples real-time, trading, and AI features; limits independent scaling.
+- [ ] Extract **Market Data Service** (stock/crypto prices) into separate Node service with dedicated DB connection pool
+- [ ] Extract **Trading Engine** as separate service with event-sourcing for trades (audit trail)
+- [ ] Extract **AI Features** (recommendations, sentiment analysis) into Python FastAPI service
+- [ ] Implement **API Gateway** (Kong/AWS API Gateway) to route requests to appropriate services
+- [ ] Use **gRPC** for inter-service communication (faster than REST, better for real-time)
+
+### Phase 4: Caching Strategy
+**Problem:** Cold cache misses on new user trades can cause latency spikes.
+- [ ] Implement **multi-tier caching**: Browser (localStorage) → Redis (1hr TTL) → DB
+- [ ] Add **cache warming** strategies: pre-load popular stocks, user portfolios on login
+- [ ] Implement **cache invalidation** using **Cache-Aside + Write-Through** patterns
+- [ ] Use **Redis Streams** for pub/sub instead of individual key invalidation
+- [ ] Monitor cache hit/miss ratios with Prometheus metrics
+
+### Phase 5: Kubernetes & Container Orchestration
+**Problem:** Manual Docker Compose scaling doesn't handle failures or load balancing.
+- [ ] Create **Kubernetes manifests** (Deployments, Services, ConfigMaps, Secrets)
+- [ ] Implement **Horizontal Pod Autoscaling (HPA)** based on CPU/memory or custom metrics
+- [ ] Add **Service Mesh** (Istio) for traffic management, circuit breaking, and observability
+- [ ] Configure **Persistent Volumes** for PostgreSQL and Redis data
+- [ ] Set up **multi-region deployment** with DNS failover (Route 53 / Cloudflare)
+
+### Phase 6: Distributed Observability
+**Problem:** Pino logs alone don't show cross-service latency or failure propagation.
+- [ ] Implement **Distributed Tracing** (Jaeger) to trace requests across services
+- [ ] Add **Prometheus metrics** for request latency, error rates, cache hit ratios
+- [ ] Create **Grafana dashboards** for real-time system health (CPU, memory, DB connections)
+- [ ] Add **APM tool** (DataDog or New Relic) for automatic error tracking and performance profiling
+- [ ] Implement **custom alerts** for SLA violations (e.g., p99 latency > 500ms)
+
+### Phase 7: Time-Series Data & Analytics
+**Problem:** PostgreSQL isn't optimized for time-series queries (market data, price history).
+- [ ] Integrate **InfluxDB** or **TimescaleDB** for efficient storage of price history and portfolio snapshots
+- [ ] Build **historical price lookup** from time-series DB (faster than querying raw API)
+- [ ] Create **analytics pipeline** to compute daily/weekly leaderboard aggregates (offline)
+- [ ] Implement **data retention policies** (e.g., 1-min candles for 1 year, hourly for 5 years)
+
+### Phase 8: Feature Enhancements
+**Problem:** Missing features limit user engagement and competitive advantage.
+- [ ] **Advanced charting:** Integrate TradingView Pro for technical indicators (moving averages, RSI, MACD)
+- [ ] **Dynamic category mapping:** ML model to auto-categorize stocks by sector/industry
+- [ ] **Price alerts with persistence:** Store unread alerts in DB, deliver via email/SMS/push
+- [ ] **Social features:** Follow users, share portfolios, leaderboard rankings by group
+- [ ] **AI recommendations:** LangChain pipeline to suggest trades based on market news + portfolio
+- [ ] **Paper trading tournaments:** Limited-time competitions with prize simulations
+- [ ] **Mobile app:** React Native client for iOS/Android with offline support
+
+### Phase 9: Security & Compliance
+**Problem:** Financial data requires strict security and audit trails.
+- [ ] Implement **encryption at rest** for sensitive fields (passwords, trade history)
+- [ ] Add **request signing** (HMAC-SHA256) for all API calls to prevent tampering
+- [ ] Create **audit logs** for all trade executions (immutable event log)
+- [ ] Implement **WAF** (Web Application Firewall) to block OWASP top 10 attacks
+- [ ] Set up **SOC 2 compliance** checklist (data backup, access control, incident response)
+
+### Phase 10: Cost Optimization
+**Problem:** Running multiple services + DBs + caches becomes expensive at scale.
+- [ ] Migrate to **Serverless** functions (AWS Lambda) for infrequent tasks (batch jobs, email)
+- [ ] Use **CDN** (CloudFlare / AWS CloudFront) for static assets (React bundle, images)
+- [ ] Implement **resource auto-scaling** to shut down non-prod environments at night
+- [ ] Use **spot instances** for non-critical workloads (batch processing, backups)
+- [ ] Regular **cost audits** using tools like CloudHealth or Cost Explorer
+>>>>>>> origin/docs
 
 ---
 
 
 ## Setup
 
-### Prerequisites
-- Node.js v18+
-- PostgreSQL 14+
-- Redis 7+
-- Docker (optional)
+### Quick Start with Docker 🐳 (Recommended)
 
-### Installation
+**Prerequisites:**
+- Docker 20+
+- Docker Compose 2+
 
 ```bash
 # Clone the repository
 git clone https://bitbucket.org/cs3398-jawa-s26/stockrush.git
 cd stockrush
 
-# Install all dependencies (client + server)
-npm install
+# Build and start all services (PostgreSQL, Redis, Frontend, Backend)
+docker-compose -f docker-compose.prod.yml up -d
 
-# Set up environment variables
+# Run database migrations inside the container
+docker exec stockrush-server npm run migrate
+
+# Visit the app
+# Client: http://localhost:3000
+# API Docs: http://localhost:3001/api/docs
+# Health Check: http://localhost:3001/api/health
+```
+
+**Stop everything:**
+```bash
+docker-compose -f docker-compose.prod.yml down
+```
+
+---
+
+### Manual Setup (Local Development) 🖥️
+
+**Prerequisites:**
+- Node.js v18+
+- PostgreSQL 14+ (running locally)
+- Redis 7+ (running locally)
+
+**Step 1: Clone & Install**
+```bash
+git clone https://bitbucket.org/cs3398-jawa-s26/stockrush.git
+cd stockrush
+
+# Install client dependencies
+cd client && npm install && cd ..
+
+# Install server dependencies
+cd server && npm install && cd ..
+```
+
+**Step 2: Set Up Environment Variables**
+```bash
+# Copy the example env file
 cp server/.env.example server/.env
-# Fill in your PostgreSQL, Redis, JWT secret, and API keys in server/.env
 
-# Run database migrations
-psql -U postgres -d stockrush -f database/migrations/001_create_users_table.sql
+# Edit server/.env with your local credentials:
+# DATABASE_URL=postgresql://postgres:password@localhost:5432/stockrush
+# REDIS_URL=redis://localhost:6379
+# JWT_SECRET=your-secret-key-here-min-32-chars
+# COINGECKO_API_KEY=free  # (or get from coingecko.com)
+# NEWS_API_KEY=your-key   # (get from newsapi.org)
+```
 
-# Start development servers (both client and server)
+**Step 3: Create Database & Run Migrations**
+```bash
+# Create the database
+createdb stockrush
+
+# Run all migrations (in order)
+cd database/migrations
+psql -U postgres -d stockrush -f 001_create_users_table.sql
+psql -U postgres -d stockrush -f 002_verify_indexes.sql
+psql -U postgres -d stockrush -f 003_create_dashboard_layouts.sql
+# ... continue for all migration files
+
+# Or use a script (if available)
+cd ../.. && npm run migrate
+```
+
+**Step 4: Start Development Servers**
+```bash
+# Terminal 1: Start backend (http://localhost:3001)
+cd server
+npm run dev
+
+# Terminal 2: Start frontend (http://localhost:3000)
+cd client
 npm run dev
 ```
 
-The client runs on `http://localhost:3000` and the server on `http://localhost:3001`.
+---
+
+### Production Deployment 🚀
+
+See [Deployment Guide](docs/deployment/README.md) for comprehensive production setup including:
+- Docker multi-stage builds with optimized images
+- Nginx reverse proxy configuration
+- Bitbucket Pipelines CI/CD automation
+- Health checks and monitoring setup
+- Environment-specific configurations (staging/production)
+
+**Quick production setup with Docker Compose:**
+```bash
+# Use production compose file
+docker-compose -f docker-compose.prod.yml up -d
+
+# View logs
+docker-compose -f docker-compose.prod.yml logs -f
+
+# Access the app
+# App: https://yourdomain.com
+# API Health: https://yourdomain.com/api/health
+# API Docs: https://yourdomain.com/api/docs
+```
+
+---
+
+### Verify Installation
+
+```bash
+# Check backend is running
+curl http://localhost:3001/api/health
+
+# Expected response:
+# {
+#   "status": "ok",
+#   "timestamp": "2026-04-28T18:00:00Z",
+#   "checks": { "database": "ok", "redis": "ok" }
+# }
+
+# Check frontend is running
+curl http://localhost:3000
+
+# API documentation
+# Visit http://localhost:3001/api/docs in your browser
+```
+
+---
+
+### Environment Variables Reference
+
+**Server Configuration:**
+```bash
+PORT=3001                              # Backend server port
+NODE_ENV=development|staging|production # Environment
+
+# Database
+DATABASE_URL=postgresql://user:pass@localhost:5432/stockrush
+DB_POOL_MIN=2
+DB_POOL_MAX=20
+
+# Cache
+REDIS_URL=redis://localhost:6379
+REDIS_CACHE_TTL=3600
+
+# Authentication
+JWT_SECRET=your-secret-key-min-32-characters
+JWT_EXPIRES_IN=24h
+
+# External APIs
+COINGECKO_API_KEY=free  # or paid key
+NEWS_API_KEY=your-key
+
+# CORS
+CORS_ORIGIN_STAGING=https://staging.example.com
+CORS_ORIGIN_PROD=https://example.com
+
+# Monitoring
+SLACK_WEBHOOK_URL=https://hooks.slack.com/...
+UPTIME_ROBOT_API_KEY=your-key
+
+# AI Features (optional)
+OPENAI_API_KEY=sk-...
+```
+
+**Client Configuration:**
+```bash
+VITE_API_BASE_URL=http://localhost:3001  # API endpoint
+VITE_SOCKET_URL=http://localhost:3001    # Socket.IO endpoint
+```
+
+---
+
+### Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| **Port 3000/3001 already in use** | `lsof -i :3000` then `kill -9 <PID>` or change PORT in .env |
+| **PostgreSQL connection refused** | Check if PostgreSQL is running: `pg_isready -h localhost` |
+| **Redis connection error** | Verify Redis is running: `redis-cli ping` (should return PONG) |
+| **Database migrations fail** | Ensure `createdb stockrush` ran successfully and user has permissions |
+| **Node modules issues** | Delete `node_modules` and `package-lock.json`, then `npm install --legacy-peer-deps` |
+| **Docker containers won't start** | Check logs: `docker-compose logs` and ensure ports 3000, 3001, 5432, 6379 are free |
+
+---
+
+### Running Tests
+
+```bash
+# Backend unit tests
+cd server && npm run test
+
+# Backend with coverage
+cd server && npm run test:coverage
+
+# Frontend tests (if configured)
+cd client && npm run test
+
+# Integration tests
+npm run test:integration
+```
+
+---
+
+### For More Information
+
+- **Architecture:** See [docs/architecture.md](docs/architecture.md)
+- **API Documentation:** Visit `http://localhost:3001/api/docs` after starting the server
+- **Deployment:** See [docs/deployment/README.md](docs/deployment/README.md)
+- **CI/CD:** See [docs/deployment/ci-pipeline.md](docs/deployment/ci-pipeline.md)
 
 ---
 
 ## Project Status
-**Sprint 2 Complete** ✅ — All core trading features implemented. Sprint 3 (Leaderboards & Gamification) underway.
+
+**Sprint 3 Complete** ✅ — Production-ready infrastructure, CI/CD pipelines, security hardening, and comprehensive deployment automation.
+
+### Summary
+StockRush is a **fully-functional real-time trading simulator** with:
+- ✅ User authentication (JWT + bcrypt)
+- ✅ Live stock & crypto trading with real market data
+- ✅ Portfolio tracking with historical performance charts
+- ✅ Real-time price updates via Socket.IO
+- ✅ Leaderboard system with time-window filtering
+- ✅ Social features (groups, invitations, achievements)
+- ✅ Production Docker setup with health checks
+- ✅ CI/CD automation (Bitbucket Pipelines)
+- ✅ Security hardening (Helmet, CORS, rate limiting, secrets management)
+- ✅ Comprehensive monitoring & logging (Pino, UptimeRobot, Slack alerts)
+- ✅ Database migrations with performance indexes
+- ✅ Unit testing framework for critical APIs
+
+### Tech Stack Summary
+| Component | Technology | Status |
+|-----------|-----------|--------|
+| Frontend | React 19 + TypeScript + Tailwind CSS v4 | ✅ Production-ready |
+| Backend | Node.js + Express + PostgreSQL + Redis | ✅ Production-ready |
+| Real-time | Socket.IO for live price updates & alerts | ✅ Deployed |
+| Charts | TradingView Lightweight Charts | ✅ Integrated |
+| Authentication | JWT + bcrypt | ✅ Secure |
+| Deployment | Docker + Nginx + Bitbucket Pipelines | ✅ Automated |
+| Monitoring | Pino logging + UptimeRobot + Slack | ✅ Active |
+| API Docs | Swagger UI (OpenAPI/Zod) | ✅ Available at `/api/docs` |
+
+### Ready for Production ✅
+The application is **deployment-ready** with:
+- Containerized microservices (Docker)
+- Automated CI/CD pipeline (linting, testing, building)
+- Kubernetes-ready with health checks
+- Production security headers and rate limiting
+- Structured logging and monitoring
+- Environment-based configuration
+- Rollback strategy and deployment automation
