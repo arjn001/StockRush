@@ -626,6 +626,85 @@ stockrush/
 
 ---
 
+### Nikola — "Built the realtime price-streaming and alerting backbone over Socket.IO, hardened the API surface with rate limiting, a standardized error envelope, and request validation, shipped the invite-only group leaderboards end-to-end (backend, email, and auth flow), and laid down the XP idempotency, mailer, migration, and server-test tooling that the rest of Sprint 3 depended on."
+
+- **[STOCK-161](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-161) — Live price push with socket.io**
+  - Branch: [`STOCK-161-live-price-push-with-socket.io`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-161-live-price-push-with-socket.io)
+  - Deliverables: `server/src/realtime/socketServer.js`, `server/src/realtime/socketAuth.js`, `server/src/realtime/subscriptionRegistry.js`, `server/src/realtime/broadcastChannel.js`, `server/src/realtime/providers/cryptoProvider.js`, `server/src/realtime/providers/stockProvider.js`, `server/tests/realtime/*`
+  - Key Features: Authenticated Socket.IO server, per-user subscription registry, internal broadcast channel for fan-out, CoinGecko and Yahoo Finance live providers, full unit-test coverage of the realtime layer
+
+- **[STOCK-176](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-176) — Realtime orchestration layer**
+  - Branch: [`STOCK-176-realtime-orchestration-layer`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-176-realtime-orchestration-layer)
+  - Deliverables: `server/src/realtime/priceOrchestrator.js`, `server/src/realtime/priceStreamService.js`, `server/src/realtime/events.js`, `docs/architecture/realtime-price-stream.md`, `server/tests/realtime/priceOrchestrator.test.js`, `server/tests/realtime/priceStreamService.test.js`
+  - Key Features: Centralized orchestrator that ties providers, subscriptions, and broadcasts together; back-pressure-aware price stream service; documented realtime architecture; lifecycle wiring in `server.js`
+
+- **[STOCK-162](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-162) — Price alerts service**
+  - Branch: [`STOCK-162-price-alerts-service`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-162-price-alerts-service)
+  - Deliverables: `database/migrations/006_add_alert_columns.sql`, `server/src/services/alertService.js`, `server/src/jobs/alertCheckJob.js`, `server/src/controllers/watchlistController.js`, `server/src/routes/watchlist.js`, `docs/architecture/price-alerts.md`
+  - Key Features: User-defined upper/lower price thresholds on watchlist entries, scheduled alert evaluation job, realtime delivery via the socket broadcast channel, Redis-backed cooldown to prevent duplicate fires
+
+- **[STOCK-164](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-164) — Inbound API rate limiting**
+  - Branch: [`STOCK-164-inbound-api-rate-limiting`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-164-inbound-api-rate-limiting)
+  - Deliverables: `server/src/middleware/rateLimiter.js`, `server/src/app.js`, `server/src/routes/auth.js`, `server/.env.example`, `server/tests/rateLimiter.test.js`
+  - Key Features: Per-IP and per-route rate limits, stricter thresholds on auth endpoints, environment-driven configuration, unit tests covering limit and reset behavior
+
+- **[STOCK-165](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-165) — Standardize error envelope + request input validation**
+  - Branch: [`STOCK-165-standardize-error-envelope-req`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-165-standardize-error-envelope-req)
+  - Deliverables: `server/src/middleware/errorHandler.js`, `server/src/middleware/validate.js`, `server/src/utils/errors.js`, `server/src/validation/authSchemas.js`, `server/src/validation/tradeSchemas.js`, `docs/api-contracts/error-envelope.md`, `docs/api-contracts/auth-endpoints.md`, `docs/api-contracts/trading-endpoints.md`
+  - Key Features: Single error envelope shape across all endpoints, typed `AppError` hierarchy, schema-based input validation middleware, refactored auth/trade/portfolio/leaderboard controllers onto the new contract, documented API contracts
+
+- **[STOCK-163](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-163) — Leaderboard groups: invite-only groups with per-group % return normalization**
+  - Branch: [`STOCK-163-leaderboard-system-update`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-163-leaderboard-system-update)
+  - Deliverables: `database/migrations/014_create_groups.sql`, `server/src/controllers/groupsController.js`, `server/src/services/groupService.js`, `server/src/routes/groups.js`, `server/src/validation/groupSchemas.js`, `server/src/controllers/leaderboardController.js`, `server/tests/groups.test.js`
+  - Key Features: Invite-only group creation and membership model, per-group leaderboard with % return normalization across uneven join dates, group-scoped leaderboard endpoint, full validation and unit-test coverage
+
+- **[STOCK-203](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-203) — Email Invite Authentication logic**
+  - Branch: [`STOCK-203-email-invite-authentication-lo`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-203-email-invite-authentication-lo)
+  - Deliverables: `client/src/pages/AcceptInvitePage.tsx`, `client/src/pages/LoginPage.tsx`, `client/src/pages/RegisterPage.tsx`, `client/src/components/LoginForm.tsx`, `client/src/services/groupService.ts`, `server/src/controllers/groupsController.js`, `server/src/services/groupService.js`
+  - Key Features: `?redirect=` query param honored through login/register, post-login invite banner, 401 / `EMAIL_MISMATCH` handling with a switch-account flow, server-side block on self-invites
+
+- **[STOCK-190](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-190) — Mailer service: Resend adapter + dev-log adapter + transactional templates**
+  - Branch: [`STOCK-190-mailer-service-resend-adapter-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-190-mailer-service-resend-adapter-)
+  - Deliverables: `server/src/services/mailer/index.js`, `server/src/services/mailer/resendAdapter.js`, `server/src/services/mailer/devLogAdapter.js`, `server/src/services/mailer/templates/groupInviteEmail.js`, `server/src/services/mailer/templates/verificationEmail.js`, `server/tests/mailer.test.js`, `server/.env.example`
+  - Key Features: Pluggable mailer with Resend adapter for prod and a dev-log adapter for local runs, transactional templates for verification and group invites, env-driven adapter selection, unit tests on rendering and dispatch
+
+- **[STOCK-191](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-191) — Extend XP service: idempotency + article-read source + leaderboard-rank source**
+  - Branch: [`STOCK-191-extend-xp-service-idempotency-`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-191-extend-xp-service-idempotency-)
+  - Deliverables: `database/migrations/013_xp_idempotency.sql`, `server/src/services/xpService.js`, `server/tests/xpService.test.js`
+  - Key Features: Idempotency keys on XP grants to prevent double-credit, new XP sources for article reads and leaderboard rank changes, schema-level uniqueness guard, unit tests covering replay and source-specific paths
+
+- **[STOCK-198](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-198) — Persist external-resource moderation state to Postgres**
+  - Branch: [`STOCK-198-persist-external-resource-mode`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-198-persist-external-resource-mode)
+  - Deliverables: `database/migrations/015_create_external_resource_moderation.sql`, `server/src/services/externalLearningService.js`, `server/src/controllers/learningController.js`
+  - Key Features: Durable moderation state for external learning resources (replacing in-memory state), approve/reject/hide transitions persisted across restarts, query path updated to filter by moderation status
+
+- **[STOCK-199](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-199) — Add db:migrate script for sequential SQL migrations**
+  - Branch: [`STOCK-199-add-dbmigrate-script-for-seque`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-199-add-dbmigrate-script-for-seque)
+  - Deliverables: `server/scripts/migrate.js`, `server/package.json`
+  - Key Features: `npm run db:migrate` runner that applies `database/migrations/*.sql` in lexical order, tracks applied migrations, and is safe to re-run; replaces ad-hoc manual SQL execution for the team
+
+- **[STOCK-179](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-179) — Adding standardized server testing tools**
+  - Branch: [`STOCK-179-adding-standardized-server-tes`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-179-adding-standardized-server-tes)
+  - Deliverables: `server/package.json`, `server/src/app.js`, `server/src/docs/openapi.js`, `server/src/validation/authSchemas.js`
+  - Key Features: Standardized Jest configuration and shared test harness for the server, OpenAPI doc scaffolding, validation-schema reuse between runtime and tests
+
+- **[STOCK-180](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-180) — Adding Comprehensive Unit Test Proof and Documentation**
+  - Branch: [`STOCK-180-adding-comprehensive-unit-test`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-180-adding-comprehensive-unit-test)
+  - Deliverables: `client/src/__tests__/angelica-components.test.tsx`, `server/tests/assignments/angelica/*`, `client/html/*`
+  - Key Features: jest-html-reporters integration for shareable HTML coverage artifacts, captured client + server coverage outputs, standardized assignment test layout for the team
+
+- **[STOCK-187](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-187) — SPRING-ASSIGN-14-EXEC-Nikola**
+  - Branch: [`STOCK-187-spring-assign-14-exec-nikola`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-187-spring-assign-14-exec-nikola)
+  - Deliverables: `tests/assignments/nikola/test-results.md`, `tests/reports/server-coverage.html`, `tests/reports/jest-html-reporters-attach/server-coverage/*`
+  - Key Features: Test-execution writeup for the assignment, generated HTML coverage report, attached coverage assets for review
+
+- **[STOCK-127](https://cs3398-jawa-s26.atlassian.net/browse/STOCK-127) — Learning Page Decoupling**
+  - Branch: [`STOCK-127-learning-page-decoupling`](https://bitbucket.org/cs3398-jawa-s26/stockrush/branch/STOCK-127-learning-page-decoupling)
+  - Deliverables: `client/src/pages/LearnPage.tsx`, `client/src/components/learning/LearningPathTab.tsx`, `client/src/components/learning/LearningArticlesTab.tsx`, `client/src/components/learning/LearningApiResourcesTab.tsx`, `client/src/components/learning/LearningLessonDetail.tsx`, `client/src/hooks/useExternalLearningResources.ts`, `client/src/hooks/useLearningLessonSelection.ts`, `client/src/hooks/useCurrentUser.ts`
+  - Key Features: Split the monolithic LearnPage into per-tab components (path, articles, API resources), extracted reusable hooks for the current user, lesson selection, and external resources, leaving `LearnPage` as a thin shell
+
+---
+
 
 ## Burn-Up Chart
 
