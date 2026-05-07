@@ -74,12 +74,9 @@ export function TechnicalIndicatorsPanel({ symbol, assetType = 'stock' }: Props)
 
   return (
     <div className="rounded-[28px] border border-border bg-surface p-6">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <p className="text-[10px] uppercase tracking-widest text-muted font-semibold">Technical Analysis</p>
-          <h2 className="text-lg font-bold text-text mt-0.5">Indicators</h2>
-        </div>
-        <span className="text-[10px] text-muted">Cached · 60s</span>
+      <div className="mb-4">
+        <p className="text-[10px] uppercase tracking-widest text-muted font-semibold">Technical Analysis</p>
+        <h2 className="text-lg font-bold text-text mt-0.5">Indicators</h2>
       </div>
 
       {loading && (
