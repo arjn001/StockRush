@@ -86,72 +86,125 @@ export function FundamentalsWidget({ symbol, assetType = 'stock' }: Fundamentals
   return (
     <div className="rounded-xl border border-border bg-surface-alt p-6">
       <h3 className="text-xs uppercase tracking-widest text-muted font-bold mb-6">
-        Fundamentals
+        {assetType === 'crypto' ? 'Crypto Market Data' : 'Fundamentals'}
       </h3>
 
       <div className="grid grid-cols-3 gap-x-6 gap-y-6">
-        <FundamentalItem label="Market Cap" value={fundamentals.marketCap} />
-        <FundamentalItem
-          label="PE Ratio (TTM)"
-          value={fundamentals.peRatio ? fundamentals.peRatio.toFixed(2) : null}
-        />
-        <FundamentalItem
-          label="Forward PE"
-          value={fundamentals.forwardPE ? fundamentals.forwardPE.toFixed(2) : null}
-        />
-        <FundamentalItem
-          label="EPS (TTM)"
-          value={fundamentals.eps ? `$${fundamentals.eps.toFixed(2)}` : null}
-        />
-        <FundamentalItem
-          label="Price to Book"
-          value={fundamentals.priceToBook ? fundamentals.priceToBook.toFixed(2) : null}
-        />
-        <FundamentalItem
-          label="Book Value"
-          value={fundamentals.bookValue ? `$${fundamentals.bookValue.toFixed(2)}` : null}
-        />
-        <FundamentalItem label="52W Range" value={fiftyTwoWeekRange} />
-        <FundamentalItem
-          label="52W Change %"
-          value={
-            fundamentals.fiftyTwoWeekChangePercent
-              ? `${fundamentals.fiftyTwoWeekChangePercent.toFixed(2)}%`
-              : null
-          }
-        />
-        <FundamentalItem
-          label="Dividend Yield"
-          value={
-            fundamentals.dividendYield
-              ? `${fundamentals.dividendYield.toFixed(2)}%`
-              : null
-          }
-        />
-        <FundamentalItem
-          label="Earnings Date"
-          value={
-            fundamentals.earningsDate
-              ? new Date(fundamentals.earningsDate).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                })
-              : null
-          }
-        />
-        <FundamentalItem
-          label="Shares Outstanding"
-          value={fundamentals.sharesOutstanding}
-        />
-        <FundamentalItem
-          label="Avg Volume (3M)"
-          value={fundamentals.averageDailyVolume3Month}
-        />
-        <FundamentalItem
-          label="Analyst Rating"
-          value={fundamentals.averageAnalystRating ? fundamentals.averageAnalystRating.toFixed(2) : null}
-        />
+        {assetType === 'stock' ? (
+          <>
+            <FundamentalItem label="Market Cap" value={fundamentals.marketCap} />
+            <FundamentalItem
+              label="PE Ratio (TTM)"
+              value={fundamentals.peRatio ? fundamentals.peRatio.toFixed(2) : null}
+            />
+            <FundamentalItem
+              label="Forward PE"
+              value={fundamentals.forwardPE ? fundamentals.forwardPE.toFixed(2) : null}
+            />
+            <FundamentalItem
+              label="EPS (TTM)"
+              value={fundamentals.eps ? `$${fundamentals.eps.toFixed(2)}` : null}
+            />
+            <FundamentalItem
+              label="Price to Book"
+              value={fundamentals.priceToBook ? fundamentals.priceToBook.toFixed(2) : null}
+            />
+            <FundamentalItem
+              label="Book Value"
+              value={fundamentals.bookValue ? `$${fundamentals.bookValue.toFixed(2)}` : null}
+            />
+            <FundamentalItem label="52W Range" value={fiftyTwoWeekRange} />
+            <FundamentalItem
+              label="52W Change %"
+              value={
+                fundamentals.fiftyTwoWeekChangePercent
+                  ? `${fundamentals.fiftyTwoWeekChangePercent.toFixed(2)}%`
+                  : null
+              }
+            />
+            <FundamentalItem
+              label="Dividend Yield"
+              value={
+                fundamentals.dividendYield
+                  ? `${fundamentals.dividendYield.toFixed(2)}%`
+                  : null
+              }
+            />
+            <FundamentalItem
+              label="Earnings Date"
+              value={
+                fundamentals.earningsDate
+                  ? new Date(fundamentals.earningsDate).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })
+                  : null
+              }
+            />
+            <FundamentalItem
+              label="Shares Outstanding"
+              value={fundamentals.sharesOutstanding}
+            />
+            <FundamentalItem
+              label="Avg Volume (3M)"
+              value={fundamentals.averageDailyVolume3Month}
+            />
+            <FundamentalItem
+              label="Analyst Rating"
+              value={fundamentals.averageAnalystRating ? fundamentals.averageAnalystRating.toFixed(2) : null}
+            />
+          </>
+        ) : (
+          <>
+            {fundamentals.marketCap && <FundamentalItem label="Market Cap" value={fundamentals.marketCap} />}
+            {fundamentals.marketCapRank && (
+              <FundamentalItem label="Market Cap Rank" value={`#${fundamentals.marketCapRank}`} />
+            )}
+            {fundamentals.volume24h && <FundamentalItem label="24h Volume" value={fundamentals.volume24h} />}
+            {fundamentals.athUsd && <FundamentalItem label="ATH" value={fundamentals.athUsd} />}
+            {fundamentals.atlUsd && <FundamentalItem label="ATL" value={fundamentals.atlUsd} />}
+            {fundamentals.circulatingSupply && (
+              <FundamentalItem
+                label="Circulating Supply"
+                value={fundamentals.circulatingSupply.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+              />
+            )}
+            {fundamentals.totalSupply && (
+              <FundamentalItem
+                label="Total Supply"
+                value={fundamentals.totalSupply.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+              />
+            )}
+            {fundamentals.maxSupply && (
+              <FundamentalItem
+                label="Max Supply"
+                value={fundamentals.maxSupply.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+              />
+            )}
+            {fundamentals.priceChangePercent24h !== undefined && fundamentals.priceChangePercent24h !== null && (
+              <FundamentalItem
+                label="24h Change %"
+                value={`${fundamentals.priceChangePercent24h > 0 ? '+' : ''}${fundamentals.priceChangePercent24h.toFixed(2)}%`}
+              />
+            )}
+            {fundamentals.priceChangePercent7d !== undefined && fundamentals.priceChangePercent7d !== null && (
+              <FundamentalItem
+                label="7d Change %"
+                value={`${fundamentals.priceChangePercent7d > 0 ? '+' : ''}${fundamentals.priceChangePercent7d.toFixed(2)}%`}
+              />
+            )}
+            {fundamentals.priceChangePercent30d !== undefined && fundamentals.priceChangePercent30d !== null && (
+              <FundamentalItem
+                label="30d Change %"
+                value={`${fundamentals.priceChangePercent30d > 0 ? '+' : ''}${fundamentals.priceChangePercent30d.toFixed(2)}%`}
+              />
+            )}
+            {fundamentals.communityScore && (
+              <FundamentalItem label="Community Score" value={fundamentals.communityScore.toFixed(2)} />
+            )}
+          </>
+        )}
       </div>
     </div>
   );
