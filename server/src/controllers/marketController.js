@@ -169,19 +169,26 @@ const search = async (req, res) => {
 };
 
 /**
- * GET /markets/:symbol/indicators
- * Returns RSI, SMA, MACD, and Bollinger Bands for a stock symbol.
- * Results are cached for 60 seconds. Stocks only — crypto not supported.
+ * GET /markets/:symbol/indicators?type=stock|crypto
+ * Returns RSI, SMA, MACD, and Bollinger Bands for a symbol.
+ * Works for both stocks and crypto. Results are cached for 60 seconds.
  */
 const getTechnicalIndicators = async (req, res) => {
   try {
     const { symbol } = req.params;
+    const { type = 'stock' } = req.query;
 
     if (!symbol || symbol.length > 10) {
       return res.status(400).json({ error: 'Invalid symbol' });
     }
 
-    const indicators = await getIndicators(symbol.toUpperCase());
+    if (type !== 'crypto' && type !== 'stock') {
+      return res.status(400).json({ error: "Type must be 'crypto' or 'stock'" });
+    }
+
+    // For crypto, use lowercase symbol; for stock, use uppercase
+    const normalizedSymbol = type === 'crypto' ? symbol.toLowerCase() : symbol.toUpperCase();
+    const indicators = await getIndicators(normalizedSymbol, type);
     res.json(indicators);
   } catch (error) {
     logger.error({ error: error.message }, 'Error fetching technical indicators');
@@ -215,4 +222,31 @@ const getFundamentals = async (req, res) => {
   }
 };
 
-module.exports = { getCryptoMarkets, getStockMarkets, search, getPrice, getHistory, getTechnicalIndicators, getFundamentals };
+/**
+ * GET /markets/:symbol/fundamentals?type=crypto
+ * Returns fundamental crypto data (market cap, volume, supply, etc.)
+ * Only for crypto — stocks use different endpoint
+ */
+const getCryptoFundamentals = async (req, res) => {
+  try {
+    const { symbol } = req.params;
+
+    if (!symbol || symbol.length > 20) {
+      return res.status(400).json({ error: 'Invalid symbol' });
+    }
+
+    const coinGeckoService = require('../services/coinGeckoService');
+    const fundamentals = await coinGeckoService.getCryptoFundamentals(symbol.toLowerCase());
+
+    if (!fundamentals) {
+      return res.status(404).json({ error: 'Crypto fundamentals not found' });
+    }
+
+    res.json(fundamentals);
+  } catch (error) {
+    logger.error({ error: error.message }, 'Error fetching crypto fundamentals');
+    res.status(500).json({ error: 'Failed to fetch crypto fundamentals' });
+  }
+};
+
+module.exports = { getCryptoMarkets, getStockMarkets, search, getPrice, getHistory, getTechnicalIndicators, getFundamentals, getCryptoFundamentals };
