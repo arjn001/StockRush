@@ -20,7 +20,7 @@ export interface Fundamentals {
   targetMeanPrice: number | null;
 }
 
-const API_BASE_URL = process.env.VITE_API_BASE_URL || 'http://localhost:3001';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
 export async function getFundamentals(symbol: string): Promise<Fundamentals | null> {
   try {

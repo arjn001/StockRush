@@ -4,7 +4,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Fundamentals, getFundamentals } from '../services/fundamentalsService';
+import type { Fundamentals } from '../services/fundamentalsService';
+import { getFundamentals } from '../services/fundamentalsService';
 
 interface FundamentalsWidgetProps {
   symbol: string;
