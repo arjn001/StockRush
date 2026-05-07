@@ -5,23 +5,39 @@
 
 export interface Fundamentals {
   symbol: string;
+  name?: string;
   marketCap: string | null;
-  peRatio: number | null;
-  forwardPE: number | null;
-  eps: number | null;
-  priceToBook: number | null;
-  bookValue: number | null;
-  dividendRate: number | null;
-  dividendYield: number | null;
-  fiftyTwoWeekRange: {
+  marketCapRaw?: number | null;
+  marketCapRank?: number | null;
+  peRatio?: number | null;
+  forwardPE?: number | null;
+  eps?: number | null;
+  priceToBook?: number | null;
+  bookValue?: number | null;
+  dividendRate?: number | null;
+  dividendYield?: number | null;
+  fiftyTwoWeekRange?: {
     low: number | null;
     high: number | null;
   };
-  fiftyTwoWeekChangePercent: number | null;
-  earningsDate: string | null;
-  sharesOutstanding: string | null;
-  averageDailyVolume3Month: string | null;
-  averageAnalystRating: number | null;
+  fiftyTwoWeekChangePercent?: number | null;
+  earningsDate?: string | null;
+  sharesOutstanding?: string | null;
+  averageDailyVolume3Month?: string | null;
+  averageAnalystRating?: number | null;
+  volume24h?: string | null;
+  volume24hRaw?: number | null;
+  volumeChangePercent24h?: number | null;
+  athUsd?: string | null;
+  atlUsd?: string | null;
+  athChangePercent?: number | null;
+  circulatingSupply?: number | null;
+  totalSupply?: number | null;
+  maxSupply?: number | null;
+  priceChangePercent24h?: number | null;
+  priceChangePercent7d?: number | null;
+  priceChangePercent30d?: number | null;
+  communityScore?: number | null;
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
