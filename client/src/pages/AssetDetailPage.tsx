@@ -277,20 +277,16 @@ function AssetDetailPage() {
         />
       </div>
 
-      {/* ── Fundamentals Widget (stocks only) ───────────────── */}
-      {assetType === 'stock' && (
-        <div className="mb-6">
-          <FundamentalsWidget symbol={assetSymbol} />
-        </div>
-      )}
+      {/* ── Fundamentals Widget ───────────────────────────────── */}
+      <div className="mb-6">
+        <FundamentalsWidget symbol={assetSymbol} assetType={assetType as 'stock' | 'crypto'} />
+      </div>
 
-      {/* ── Technical Indicators + Trading Bot (stocks only) ─── */}
-      {assetType === 'stock' && (
-        <div className="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <TechnicalIndicatorsPanel symbol={assetSymbol} />
-          <TradingBotPanel />
-        </div>
-      )}
+      {/* ── Technical Indicators + Trading Bot ──────────────── */}
+      <div className="mt-6 grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <TechnicalIndicatorsPanel symbol={assetSymbol} assetType={assetType as 'stock' | 'crypto'} />
+        <TradingBotPanel />
+      </div>
     </div>
   );
 }
