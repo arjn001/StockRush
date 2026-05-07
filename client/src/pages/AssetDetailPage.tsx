@@ -18,6 +18,7 @@ import AssetChart from '../components/AssetChart';
 import TradePanel from '../components/TradePanel';
 import { TechnicalIndicatorsPanel } from '../components/TechnicalIndicatorsPanel';
 import { TradingBotPanel } from '../components/TradingBotPanel';
+import { FundamentalsWidget } from '../components/FundamentalsWidget';
 import { useLivePrice } from '../hooks/useLivePrice';
 import {
   getStockPrice,
@@ -249,7 +250,7 @@ function AssetDetailPage() {
       </div>
 
       {/* ── Stats Grid ───────────────────────────────────────── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
         <StatCard
           label="Current Price"
           value={formatUSD(quote.price)}
@@ -275,6 +276,13 @@ function AssetDetailPage() {
           }
         />
       </div>
+
+      {/* ── Fundamentals Widget (stocks only) ───────────────── */}
+      {assetType === 'stock' && (
+        <div className="mb-6">
+          <FundamentalsWidget symbol={assetSymbol} />
+        </div>
+      )}
 
       {/* ── Technical Indicators + Trading Bot (stocks only) ─── */}
       {assetType === 'stock' && (
