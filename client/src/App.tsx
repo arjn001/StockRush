@@ -11,7 +11,7 @@ function App() {
     const rawUser = localStorage.getItem('user');
 
     if (token && rawUser) {
-      realtimeService.connect(token).catch((error) => {
+      realtimeService.connect(token).catch(() => {
         // Socket.IO connection failed - user can still use app without realtime features
       });
     }

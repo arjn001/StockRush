@@ -3,7 +3,7 @@ import { useTheme } from '../context/ThemeContext';
 import { toast } from 'sonner';
 
 function SettingsPage() {
-  const { theme: appliedTheme, setTheme, applySettings } = useTheme();
+  const { setTheme, applySettings } = useTheme();
 const [theme, setLocalTheme] = useState(() => {
   const saved = localStorage.getItem('settings');
   return saved ? JSON.parse(saved).theme ?? 'dark' : 'dark';

@@ -73,19 +73,24 @@ const fetchFundamentals = async (symbol) => {
       high: quote.fiftyTwoWeekHigh,
     };
 
+    // Convert earnings timestamp to date string
+    const earningsDate = quote.earningsTimestamp
+      ? new Date(quote.earningsTimestamp).toISOString().split('T')[0]
+      : null;
+
     return {
       symbol: quote.symbol,
       marketCap: quote.marketCap ? formatMarketCap(quote.marketCap) : null,
       marketCapRaw: quote.marketCap,
       peRatio: quote.trailingPE ? parseFloat(quote.trailingPE.toFixed(2)) : null,
-      eps: quote.trailingEps ? parseFloat(quote.trailingEps.toFixed(2)) : null,
-      beta: quote.beta ? parseFloat(quote.beta.toFixed(2)) : null,
+      eps: quote.epsTrailingTwelveMonths ? parseFloat(quote.epsTrailingTwelveMonths.toFixed(2)) : null,
+      beta: null,  // Yahoo Finance API doesn't provide beta in quote endpoint
       dividendRate: quote.trailingAnnualDividendRate ? parseFloat(quote.trailingAnnualDividendRate.toFixed(2)) : null,
       dividendYield: quote.trailingAnnualDividendYield ? parseFloat((quote.trailingAnnualDividendYield * 100).toFixed(2)) : null,
       fiftyTwoWeekRange,
       fiftyTwoWeekChangePercent: quote.fiftyTwoWeekChangePercent ? parseFloat(quote.fiftyTwoWeekChangePercent.toFixed(2)) : null,
-      earningsDate: quote.earningsDate?.[0] ? new Date(quote.earningsDate[0] * 1000).toISOString().split('T')[0] : null,
-      targetMeanPrice: quote.targetMeanPrice ? parseFloat(quote.targetMeanPrice.toFixed(2)) : null,
+      earningsDate,
+      targetMeanPrice: null,  // Yahoo Finance API doesn't provide target price in quote endpoint
     };
   } catch (error) {
     console.error(`Error fetching fundamentals for ${symbol}:`, error.message);
