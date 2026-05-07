@@ -1,5 +1,6 @@
 const cache = require('./cacheService');
 const { fetchStockHistory } = require('./yahooFinanceAdapter');
+const { getCryptoHistory } = require('./coinGeckoService');
 
 const INDICATORS_TTL = 60; // seconds
 
@@ -121,12 +122,19 @@ function calcBollingerBands(prices, period = 20, stdDevMultiplier = 2) {
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
-async function getIndicators(symbol) {
-  const cacheKey = `indicators:${symbol.toUpperCase()}`;
+async function getIndicators(symbol, assetType = 'stock') {
+  const cacheKey = `indicators:${assetType}:${symbol.toLowerCase()}`;
   const cached = await cache.get(cacheKey);
   if (cached) return cached;
 
-  const history = await fetchStockHistory(symbol);
+  // Fetch history based on asset type
+  let history;
+  if (assetType === 'crypto') {
+    history = await getCryptoHistory(symbol, '90d');
+  } else {
+    history = await fetchStockHistory(symbol);
+  }
+
   if (!history || history.length < 30) {
     throw new Error(`Not enough historical data for ${symbol}`);
   }
@@ -136,6 +144,7 @@ async function getIndicators(symbol) {
 
   const indicators = {
     symbol: symbol.toUpperCase(),
+    assetType,
     currentPrice: parseFloat(currentPrice.toFixed(2)),
     sma20: calcSMA(prices, 20),
     rsi14: calcRSI(prices, 14),
