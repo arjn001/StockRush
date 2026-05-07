@@ -26,18 +26,19 @@ export interface Fundamentals {
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
-export async function getFundamentals(symbol: string): Promise<Fundamentals | null> {
+export async function getFundamentals(symbol: string, assetType: 'stock' | 'crypto' = 'stock'): Promise<Fundamentals | null> {
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/api/v1/markets/${symbol}/fundamentals`,
-      {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        credentials: 'include',
-      }
-    );
+    const endpoint = assetType === 'crypto'
+      ? `/api/v1/markets/${symbol}/crypto-fundamentals`
+      : `/api/v1/markets/${symbol}/fundamentals`;
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+    });
 
     if (!response.ok) {
       console.error(`Failed to fetch fundamentals for ${symbol}:`, response.statusText);
