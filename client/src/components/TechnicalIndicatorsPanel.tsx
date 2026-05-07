@@ -4,6 +4,7 @@ import type { TechnicalIndicators } from '../services/marketService';
 
 interface Props {
   symbol: string;
+  assetType?: 'stock' | 'crypto';
 }
 
 type Signal = 'bullish' | 'bearish' | 'overbought' | 'oversold' | 'neutral';
@@ -46,7 +47,7 @@ function IndicatorRow({ label, value, signal, subtext }: IndicatorRowProps) {
   );
 }
 
-export function TechnicalIndicatorsPanel({ symbol }: Props) {
+export function TechnicalIndicatorsPanel({ symbol, assetType = 'stock' }: Props) {
   const [data, setData] = useState<TechnicalIndicators | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +59,7 @@ export function TechnicalIndicatorsPanel({ symbol }: Props) {
       try {
         setLoading(true);
         setError(null);
-        const result = await getIndicators(symbol);
+        const result = await getIndicators(symbol, assetType);
         if (!cancelled) setData(result);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Failed to load indicators');
@@ -69,7 +70,7 @@ export function TechnicalIndicatorsPanel({ symbol }: Props) {
 
     fetch();
     return () => { cancelled = true; };
-  }, [symbol]);
+  }, [symbol, assetType]);
 
   return (
     <div className="rounded-[28px] border border-border bg-surface p-6">
