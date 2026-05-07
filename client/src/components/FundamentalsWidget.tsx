@@ -9,6 +9,7 @@ import { getFundamentals } from '../services/fundamentalsService';
 
 interface FundamentalsWidgetProps {
   symbol: string;
+  assetType?: 'stock' | 'crypto';
 }
 
 function FundamentalItem({
@@ -30,7 +31,7 @@ function FundamentalItem({
   );
 }
 
-export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
+export function FundamentalsWidget({ symbol, assetType = 'stock' }: FundamentalsWidgetProps) {
   const [fundamentals, setFundamentals] = useState<Fundamentals | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
     const fetchData = async () => {
       setLoading(true);
       setError(null);
-      const data = await getFundamentals(symbol);
+      const data = await getFundamentals(symbol, assetType);
 
       if (!data) {
         setError('Unable to load fundamentals');
@@ -51,7 +52,7 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
     };
 
     fetchData();
-  }, [symbol]);
+  }, [symbol, assetType]);
 
   if (loading) {
     return (
