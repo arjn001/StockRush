@@ -42,9 +42,9 @@ const fetchStockHistory = async (symbol) => {
     }, {
       validateResult: false,
     });
-  
+
     if (!result || result.length === 0) return [];
-  
+
     return result
       .filter((entry) => entry.close !== null && entry.close !== undefined)
       .map((entry) => ({
@@ -52,5 +52,60 @@ const fetchStockHistory = async (symbol) => {
         price: entry.close,
       }));
   };
-  
-  module.exports = { fetchStockPrice, fetchStockPriceBatch, fetchStockHistory };
+
+const fetchFundamentals = async (symbol) => {
+  try {
+    const quote = await yahooFinance.quote(symbol);
+    if (!quote) return null;
+
+    // Format large numbers with suffix (B for billions, T for trillions, M for millions)
+    const formatNumber = (value) => {
+      if (!value) return null;
+      if (value >= 1_000_000_000_000) return `${(value / 1_000_000_000_000).toFixed(2)}T`;
+      if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(2)}B`;
+      if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
+      if (value >= 1_000) return `${(value / 1_000).toFixed(2)}K`;
+      return value.toFixed(2);
+    };
+
+    const formatMarketCap = (value) => {
+      const formatted = formatNumber(value);
+      return formatted ? `$${formatted}` : null;
+    };
+
+    // Extract 52-week range
+    const fiftyTwoWeekRange = {
+      low: quote.fiftyTwoWeekLow,
+      high: quote.fiftyTwoWeekHigh,
+    };
+
+    // Convert earnings timestamp to date string
+    const earningsDate = quote.earningsTimestamp
+      ? new Date(quote.earningsTimestamp).toISOString().split('T')[0]
+      : null;
+
+    return {
+      symbol: quote.symbol,
+      marketCap: quote.marketCap ? formatMarketCap(quote.marketCap) : null,
+      marketCapRaw: quote.marketCap,
+      peRatio: quote.trailingPE ? parseFloat(quote.trailingPE.toFixed(2)) : null,
+      forwardPE: quote.forwardPE ? parseFloat(quote.forwardPE.toFixed(2)) : null,
+      eps: quote.epsTrailingTwelveMonths ? parseFloat(quote.epsTrailingTwelveMonths.toFixed(2)) : null,
+      priceToBook: quote.priceToBook ? parseFloat(quote.priceToBook.toFixed(2)) : null,
+      bookValue: quote.bookValue ? parseFloat(quote.bookValue.toFixed(2)) : null,
+      dividendRate: quote.trailingAnnualDividendRate ? parseFloat(quote.trailingAnnualDividendRate.toFixed(2)) : null,
+      dividendYield: quote.trailingAnnualDividendYield ? parseFloat((quote.trailingAnnualDividendYield * 100).toFixed(2)) : null,
+      fiftyTwoWeekRange,
+      fiftyTwoWeekChangePercent: quote.fiftyTwoWeekChangePercent ? parseFloat(quote.fiftyTwoWeekChangePercent.toFixed(2)) : null,
+      earningsDate,
+      sharesOutstanding: quote.sharesOutstanding ? formatNumber(quote.sharesOutstanding) : null,
+      averageDailyVolume3Month: quote.averageDailyVolume3Month ? formatNumber(quote.averageDailyVolume3Month) : null,
+      averageAnalystRating: quote.averageAnalystRating ? parseFloat(parseFloat(quote.averageAnalystRating).toFixed(2)) : null,
+    };
+  } catch (error) {
+    console.error(`Error fetching fundamentals for ${symbol}:`, error.message);
+    return null;
+  }
+};
+
+module.exports = { fetchStockPrice, fetchStockPriceBatch, fetchStockHistory, fetchFundamentals };

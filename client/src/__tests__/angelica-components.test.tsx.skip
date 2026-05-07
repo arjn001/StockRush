@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, test, expect } from 'vitest';
-import NotFoundPage from '../../../client/src/pages/NotFoundPage';
-import ConfirmOrderModal from '../../../client/src/components/ConfirmOrderModal';
+import NotFoundPage from '../pages/NotFoundPage';
+import ConfirmOrderModal from '../components/ConfirmOrderModal';
 
 // Test 1: NotFoundPage renders 404 message
 describe('NotFoundPage', () => {
