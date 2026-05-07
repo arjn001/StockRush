@@ -235,11 +235,11 @@ export interface TechnicalIndicators {
 }
 
 /**
- * Fetches technical indicators for a stock symbol.
- * GET /api/v1/markets/:symbol/indicators
+ * Fetches technical indicators for a stock or crypto symbol.
+ * GET /api/v1/markets/:symbol/indicators?type=stock|crypto
  */
-export async function getIndicators(symbol: string): Promise<TechnicalIndicators> {
-  const res = await fetch(`${BASE_URL}/${symbol}/indicators`);
+export async function getIndicators(symbol: string, assetType: 'stock' | 'crypto' = 'stock'): Promise<TechnicalIndicators> {
+  const res = await fetch(`${BASE_URL}/${symbol}/indicators?type=${assetType}`);
 
   if (!res.ok) {
     throw new Error(`Failed to fetch indicators for ${symbol}`);
