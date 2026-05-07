@@ -189,4 +189,30 @@ const getTechnicalIndicators = async (req, res) => {
   }
 };
 
-module.exports = { getCryptoMarkets, getStockMarkets, search, getPrice, getHistory, getTechnicalIndicators };
+/**
+ * GET /markets/:symbol/fundamentals
+ * Returns fundamental stock data (PE ratio, EPS, market cap, dividend, etc.)
+ * Only for stocks (not crypto yet)
+ */
+const getFundamentals = async (req, res) => {
+  try {
+    const { symbol } = req.params;
+
+    if (!symbol || symbol.length > 10) {
+      return res.status(400).json({ error: 'Invalid symbol' });
+    }
+
+    const fundamentals = await yahooFinance.fetchFundamentals(symbol.toUpperCase());
+
+    if (!fundamentals) {
+      return res.status(404).json({ error: 'Fundamentals not found' });
+    }
+
+    res.json(fundamentals);
+  } catch (error) {
+    logger.error({ error: error.message }, 'Error fetching fundamentals');
+    res.status(500).json({ error: 'Failed to fetch fundamentals' });
+  }
+};
+
+module.exports = { getCryptoMarkets, getStockMarkets, search, getPrice, getHistory, getTechnicalIndicators, getFundamentals };

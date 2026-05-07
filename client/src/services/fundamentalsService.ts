@@ -1,0 +1,49 @@
+/**
+ * Fundamentals Service
+ * Fetches fundamental stock data (PE ratio, EPS, market cap, etc.)
+ */
+
+export interface Fundamentals {
+  symbol: string;
+  marketCap: string | null;
+  peRatio: number | null;
+  eps: number | null;
+  beta: number | null;
+  dividendRate: number | null;
+  dividendYield: number | null;
+  fiftyTwoWeekRange: {
+    low: number | null;
+    high: number | null;
+  };
+  fiftyTwoWeekChangePercent: number | null;
+  earningsDate: string | null;
+  targetMeanPrice: number | null;
+}
+
+const API_BASE_URL = process.env.VITE_API_BASE_URL || 'http://localhost:3001';
+
+export async function getFundamentals(symbol: string): Promise<Fundamentals | null> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/markets/${symbol}/fundamentals`,
+      {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+      }
+    );
+
+    if (!response.ok) {
+      console.error(`Failed to fetch fundamentals for ${symbol}:`, response.statusText);
+      return null;
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error(`Error fetching fundamentals for ${symbol}:`, error);
+    return null;
+  }
+}
