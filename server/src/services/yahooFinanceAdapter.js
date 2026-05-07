@@ -58,13 +58,19 @@ const fetchFundamentals = async (symbol) => {
     const quote = await yahooFinance.quote(symbol);
     if (!quote) return null;
 
-    // Format market cap with suffix (B for billions, T for trillions)
-    const formatMarketCap = (value) => {
+    // Format large numbers with suffix (B for billions, T for trillions, M for millions)
+    const formatNumber = (value) => {
       if (!value) return null;
-      if (value >= 1_000_000_000_000) return `$${(value / 1_000_000_000_000).toFixed(2)}T`;
-      if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
-      if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`;
-      return `$${value.toFixed(2)}`;
+      if (value >= 1_000_000_000_000) return `${(value / 1_000_000_000_000).toFixed(2)}T`;
+      if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(2)}B`;
+      if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`;
+      if (value >= 1_000) return `${(value / 1_000).toFixed(2)}K`;
+      return value.toFixed(2);
+    };
+
+    const formatMarketCap = (value) => {
+      const formatted = formatNumber(value);
+      return formatted ? `$${formatted}` : null;
     };
 
     // Extract 52-week range
@@ -83,14 +89,18 @@ const fetchFundamentals = async (symbol) => {
       marketCap: quote.marketCap ? formatMarketCap(quote.marketCap) : null,
       marketCapRaw: quote.marketCap,
       peRatio: quote.trailingPE ? parseFloat(quote.trailingPE.toFixed(2)) : null,
+      forwardPE: quote.forwardPE ? parseFloat(quote.forwardPE.toFixed(2)) : null,
       eps: quote.epsTrailingTwelveMonths ? parseFloat(quote.epsTrailingTwelveMonths.toFixed(2)) : null,
-      beta: null,  // Yahoo Finance API doesn't provide beta in quote endpoint
+      priceToBook: quote.priceToBook ? parseFloat(quote.priceToBook.toFixed(2)) : null,
+      bookValue: quote.bookValue ? parseFloat(quote.bookValue.toFixed(2)) : null,
       dividendRate: quote.trailingAnnualDividendRate ? parseFloat(quote.trailingAnnualDividendRate.toFixed(2)) : null,
       dividendYield: quote.trailingAnnualDividendYield ? parseFloat((quote.trailingAnnualDividendYield * 100).toFixed(2)) : null,
       fiftyTwoWeekRange,
       fiftyTwoWeekChangePercent: quote.fiftyTwoWeekChangePercent ? parseFloat(quote.fiftyTwoWeekChangePercent.toFixed(2)) : null,
       earningsDate,
-      targetMeanPrice: null,  // Yahoo Finance API doesn't provide target price in quote endpoint
+      sharesOutstanding: quote.sharesOutstanding ? formatNumber(quote.sharesOutstanding) : null,
+      averageDailyVolume3Month: quote.averageDailyVolume3Month ? formatNumber(quote.averageDailyVolume3Month) : null,
+      averageAnalystRating: quote.averageAnalystRating ? parseFloat(parseFloat(quote.averageAnalystRating).toFixed(2)) : null,
     };
   } catch (error) {
     console.error(`Error fetching fundamentals for ${symbol}:`, error.message);

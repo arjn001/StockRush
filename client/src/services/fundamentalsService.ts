@@ -7,8 +7,10 @@ export interface Fundamentals {
   symbol: string;
   marketCap: string | null;
   peRatio: number | null;
+  forwardPE: number | null;
   eps: number | null;
-  beta: number | null;
+  priceToBook: number | null;
+  bookValue: number | null;
   dividendRate: number | null;
   dividendYield: number | null;
   fiftyTwoWeekRange: {
@@ -17,7 +19,9 @@ export interface Fundamentals {
   };
   fiftyTwoWeekChangePercent: number | null;
   earningsDate: string | null;
-  targetMeanPrice: number | null;
+  sharesOutstanding: string | null;
+  averageDailyVolume3Month: string | null;
+  averageAnalystRating: number | null;
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';

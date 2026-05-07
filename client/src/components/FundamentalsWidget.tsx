@@ -57,8 +57,8 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
     return (
       <div className="rounded-xl border border-border bg-surface-alt p-6 animate-pulse">
         <div className="h-4 bg-surface/50 rounded w-32 mb-6" />
-        <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-          {[...Array(8)].map((_, i) => (
+        <div className="grid grid-cols-3 gap-x-6 gap-y-6">
+          {[...Array(12)].map((_, i) => (
             <div key={i} className="space-y-2">
               <div className="h-3 bg-surface/50 rounded w-24" />
               <div className="h-4 bg-surface/50 rounded w-20" />
@@ -88,41 +88,42 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
         Fundamentals
       </h3>
 
-      <div className="grid grid-cols-2 gap-x-8 gap-y-6">
+      <div className="grid grid-cols-3 gap-x-6 gap-y-6">
         <FundamentalItem label="Market Cap" value={fundamentals.marketCap} />
         <FundamentalItem
           label="PE Ratio (TTM)"
-          value={
-            fundamentals.peRatio
-              ? fundamentals.peRatio.toFixed(2)
-              : null
-          }
+          value={fundamentals.peRatio ? fundamentals.peRatio.toFixed(2) : null}
+        />
+        <FundamentalItem
+          label="Forward PE"
+          value={fundamentals.forwardPE ? fundamentals.forwardPE.toFixed(2) : null}
         />
         <FundamentalItem
           label="EPS (TTM)"
-          value={
-            fundamentals.eps
-              ? `$${fundamentals.eps.toFixed(2)}`
-              : null
-          }
+          value={fundamentals.eps ? `$${fundamentals.eps.toFixed(2)}` : null}
         />
         <FundamentalItem
-          label="52W Range"
-          value={fiftyTwoWeekRange}
+          label="Price to Book"
+          value={fundamentals.priceToBook ? fundamentals.priceToBook.toFixed(2) : null}
+        />
+        <FundamentalItem
+          label="Book Value"
+          value={fundamentals.bookValue ? `$${fundamentals.bookValue.toFixed(2)}` : null}
+        />
+        <FundamentalItem label="52W Range" value={fiftyTwoWeekRange} />
+        <FundamentalItem
+          label="52W Change %"
+          value={
+            fundamentals.fiftyTwoWeekChangePercent
+              ? `${fundamentals.fiftyTwoWeekChangePercent.toFixed(2)}%`
+              : null
+          }
         />
         <FundamentalItem
           label="Dividend Yield"
           value={
             fundamentals.dividendYield
               ? `${fundamentals.dividendYield.toFixed(2)}%`
-              : null
-          }
-        />
-        <FundamentalItem
-          label="Beta (5Y)"
-          value={
-            fundamentals.beta
-              ? fundamentals.beta.toFixed(2)
               : null
           }
         />
@@ -139,12 +140,16 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
           }
         />
         <FundamentalItem
-          label="1Y Target Est"
-          value={
-            fundamentals.targetMeanPrice
-              ? `$${fundamentals.targetMeanPrice.toFixed(2)}`
-              : null
-          }
+          label="Shares Outstanding"
+          value={fundamentals.sharesOutstanding}
+        />
+        <FundamentalItem
+          label="Avg Volume (3M)"
+          value={fundamentals.averageDailyVolume3Month}
+        />
+        <FundamentalItem
+          label="Analyst Rating"
+          value={fundamentals.averageAnalystRating ? fundamentals.averageAnalystRating.toFixed(2) : null}
         />
       </div>
     </div>
