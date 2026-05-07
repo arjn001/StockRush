@@ -167,8 +167,68 @@ const getCryptoHistory = async (symbol, range = '7d') => {
   }
 };
 
+/**
+ * Get fundamental data for a cryptocurrency
+ * @param {string} symbol - Crypto symbol (e.g., 'bitcoin')
+ * @returns {Promise<Object|null>} - Crypto fundamentals
+ */
+const getCryptoFundamentals = async (symbol) => {
+  const cacheKey = `crypto:fundamentals:${symbol}`;
+
+  const cached = await cache.get(cacheKey);
+  if (cached) {
+    logger.debug({ symbol }, 'Cache hit: crypto fundamentals');
+    return cached;
+  }
+
+  try {
+    const response = await axios.get(`${COINGECKO_BASE_URL}/coins/${symbol}`, {
+      params: {
+        localization: false,
+        tickers: false,
+        market_data: true,
+        community_data: true,
+        developer_data: false,
+        x_cg_demo_api_key: API_KEY
+      }
+    });
+
+    const coin = response.data;
+    const marketData = coin.market_data;
+
+    const fundamentals = {
+      symbol: coin.symbol.toUpperCase(),
+      name: coin.name,
+      marketCap: marketData.market_cap?.usd ? `$${(marketData.market_cap.usd / 1_000_000_000).toFixed(2)}B` : null,
+      marketCapRaw: marketData.market_cap?.usd || null,
+      marketCapRank: coin.market_cap_rank,
+      volume24h: marketData.total_volume?.usd ? `$${(marketData.total_volume.usd / 1_000_000).toFixed(2)}M` : null,
+      volume24hRaw: marketData.total_volume?.usd || null,
+      volumeChangePercent24h: marketData.volume_change_percentage_24h,
+      athUsd: marketData.ath?.usd ? `$${marketData.ath.usd.toFixed(2)}` : null,
+      atlUsd: marketData.atl?.usd ? `$${marketData.atl.usd.toFixed(2)}` : null,
+      athChangePercent: marketData.ath_change_percentage?.usd,
+      circulatingSupply: coin.market_data.circulating_supply,
+      totalSupply: coin.market_data.total_supply,
+      maxSupply: coin.market_data.max_supply,
+      priceChangePercent24h: marketData.price_change_percentage_24h,
+      priceChangePercent7d: marketData.price_change_percentage_7d,
+      priceChangePercent30d: marketData.price_change_percentage_30d,
+      communityScore: coin.community_data?.community_score || null,
+    };
+
+    await cache.set(cacheKey, fundamentals, 300); // 5 minutes
+
+    return fundamentals;
+  } catch (error) {
+    logger.error({ symbol, error: error.message }, 'CoinGecko fundamentals error');
+    return null;
+  }
+};
+
 module.exports = {
   getCryptoList,
   getCryptoPrice,
-  getCryptoHistory
+  getCryptoHistory,
+  getCryptoFundamentals
 };
