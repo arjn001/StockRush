@@ -1,6 +1,6 @@
 /**
  * FundamentalsWidget — Display fundamental stock data
- * Shows PE ratio, EPS, market cap, dividend, etc.
+ * 2-column grid layout similar to Yahoo Finance
  */
 
 import { useEffect, useState } from 'react';
@@ -11,7 +11,7 @@ interface FundamentalsWidgetProps {
   symbol: string;
 }
 
-function FundamentalRow({
+function FundamentalItem({
   label,
   value,
 }: {
@@ -19,13 +19,13 @@ function FundamentalRow({
   value: string | null | undefined;
 }) {
   return (
-    <div className="flex justify-between items-center py-2 border-b border-border/50 last:border-0">
-      <span className="text-xs uppercase tracking-widest text-muted font-medium">
+    <div>
+      <p className="text-xs uppercase tracking-widest text-muted font-medium mb-1">
         {label}
-      </span>
-      <span className="text-sm font-semibold text-text">
+      </p>
+      <p className="text-sm font-semibold text-text">
         {value ?? '—'}
-      </span>
+      </p>
     </div>
   );
 }
@@ -55,12 +55,15 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-border bg-surface-alt p-4 animate-pulse">
-        <div className="h-4 bg-surface/50 rounded w-20 mb-3" />
-        <div className="space-y-2">
-          <div className="h-3 bg-surface/50 rounded" />
-          <div className="h-3 bg-surface/50 rounded" />
-          <div className="h-3 bg-surface/50 rounded" />
+      <div className="rounded-xl border border-border bg-surface-alt p-6 animate-pulse">
+        <div className="h-4 bg-surface/50 rounded w-32 mb-6" />
+        <div className="grid grid-cols-2 gap-x-8 gap-y-6">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="space-y-2">
+              <div className="h-3 bg-surface/50 rounded w-24" />
+              <div className="h-4 bg-surface/50 rounded w-20" />
+            </div>
+          ))}
         </div>
       </div>
     );
@@ -68,7 +71,7 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
 
   if (error || !fundamentals) {
     return (
-      <div className="rounded-xl border border-border bg-surface-alt p-4 text-center">
+      <div className="rounded-xl border border-border bg-surface-alt p-6 text-center">
         <p className="text-xs text-muted">{error || 'No fundamentals available'}</p>
       </div>
     );
@@ -80,14 +83,14 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
       : null;
 
   return (
-    <div className="rounded-xl border border-border bg-surface-alt p-4">
-      <h3 className="text-xs uppercase tracking-widest text-muted font-bold mb-3">
-        📊 Fundamentals
+    <div className="rounded-xl border border-border bg-surface-alt p-6">
+      <h3 className="text-xs uppercase tracking-widest text-muted font-bold mb-6">
+        Fundamentals
       </h3>
 
-      <div className="space-y-0">
-        <FundamentalRow label="Market Cap" value={fundamentals.marketCap} />
-        <FundamentalRow
+      <div className="grid grid-cols-2 gap-x-8 gap-y-6">
+        <FundamentalItem label="Market Cap" value={fundamentals.marketCap} />
+        <FundamentalItem
           label="PE Ratio (TTM)"
           value={
             fundamentals.peRatio
@@ -95,7 +98,7 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
               : null
           }
         />
-        <FundamentalRow
+        <FundamentalItem
           label="EPS (TTM)"
           value={
             fundamentals.eps
@@ -103,11 +106,11 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
               : null
           }
         />
-        <FundamentalRow
+        <FundamentalItem
           label="52W Range"
           value={fiftyTwoWeekRange}
         />
-        <FundamentalRow
+        <FundamentalItem
           label="Dividend Yield"
           value={
             fundamentals.dividendYield
@@ -115,7 +118,7 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
               : null
           }
         />
-        <FundamentalRow
+        <FundamentalItem
           label="Beta (5Y)"
           value={
             fundamentals.beta
@@ -123,7 +126,7 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
               : null
           }
         />
-        <FundamentalRow
+        <FundamentalItem
           label="Earnings Date"
           value={
             fundamentals.earningsDate
@@ -135,7 +138,7 @@ export function FundamentalsWidget({ symbol }: FundamentalsWidgetProps) {
               : null
           }
         />
-        <FundamentalRow
+        <FundamentalItem
           label="1Y Target Est"
           value={
             fundamentals.targetMeanPrice
